@@ -215,7 +215,7 @@ $("#fmAdd").onclick=function(){
  S.formulas[key]=S.formulas[key]||[];S.formulas[key].push({n:n,x:x,d:d});
  S.stats.fadd=(S.stats.fadd||0)+1;
  $("#fmNin").value=$("#fmFin").value=$("#fmDin").value="";
- save();fmRender();addXp(5,$("#fmAdd"));toast("Formula saved · +5 XP","sigma2");
+ save();fmRender();xpAward("formula|"+FM.sub+"|"+FM.ch+"|"+n,$("#fmAdd"));toast("Formula saved · +"+XP_RATE+" XP","sigma2");
 };
 
 /* public surface used by the main app */
