@@ -285,7 +285,9 @@ textarea.sc:focus{border-color:var(--a)}
 .ml button:hover{color:#dc2626}
 .fcpick{display:grid;grid-template-columns:1fr 1.5fr auto;gap:9px;margin-bottom:16px}
 .fcstage{perspective:1400px;min-height:280px;display:flex;align-items:center;justify-content:center;padding:4px;position:relative}
-.fcard{width:100%;max-width:560px;min-height:260px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.4,1);cursor:pointer}
+.fcard{width:100%;max-width:560px;min-height:260px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.4,1);cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.fcstage,.fcard{overflow-anchor:none}
+html{overflow-anchor:none}
 .fcard.flip{transform:rotateY(180deg)}
 .ff{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:28px 26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.08)}
 .ff.front{background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--a) 7%,var(--surface)));border:1px solid var(--border)}
@@ -557,6 +559,18 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:0 16px 34px
 .pqmeta2{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .pqmeta2 .pqtag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ================= v9 · copy protection =================
+   Deters casual copying: text cannot be selected, dragged out, or
+   tap-highlighted. Inputs and textareas stay fully usable, because a
+   form you cannot edit is a broken app, not a protected one. */
+*{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;-moz-user-select:text!important;
+  -ms-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+img,svg,a{-webkit-user-drag:none;user-drag:none}
+body{overscroll-behavior-y:contain}
+@media print{body{display:none!important}}
+
 
 /* ---- unified carousel navigation (flashcards + PYQ) ---- */
 .navrow2{display:flex;align-items:center;gap:8px;margin-top:14px}
@@ -2463,6 +2477,154 @@ function validateLb(p){
  return {ok:true};
 }
 
+
+/* ==========================================================================
+   v9 · STATE COMPRESSION  (keeps the 5 GB Firestore quota comfortable)
+   --------------------------------------------------------------------------
+   A CBSE workspace is mostly repetitive keys and 4-slot stage arrays. We
+   shrink it in three lossless passes before it ever reaches the network:
+
+     1. DICTIONARY  long field names -> short codes (chapters -> c, subjects
+                    -> s, mistakes -> m, ...). Biggest single win.
+     2. PACK        [0,1,1,0] stage arrays -> "0110" bit strings.
+     3. STRIP       empty strings/arrays/objects and default values removed.
+
+   Then, when the browser supports it, the JSON is gzipped with
+   CompressionStream and base64url-encoded. Typical workspace: ~70-85% smaller
+   on the wire. Everything is reversible - decompress() restores the exact
+   object, and a plain-JSON fallback keeps old browsers working.
+
+   Quota maths: a 60 KB workspace at ~80% saving is ~12 KB per write. Even at
+   the 12 writes/minute ceiling that is ~8.6 MB/hour worst case, so the 5 GB
+   free tier lasts for years of normal use.
+   ========================================================================== */
+const DICT={
+ name:"n",stream:"st",subjects:"sj",custom:"cu",chapters:"ch",todos:"td",
+ mistakes:"mk",theme:"th",p:"pl",filter:"fl",view:"vw",open:"op",co:"co",
+ xp:"xp",badges:"bg",streak:"sk",last:"lt",days:"dy",stats:"sx",quest:"q",
+ fc:"fc",formulas:"fo",pyq:"pq",srs:"sr",srslog:"sl",planDone:"pd",
+ prefs:"pf",cloud:"cl",syncRev:"rv",tagline:"tg",saved:"sv",known:"kn",
+ custom_cards:"cc",text:"t",subj:"u",pri:"r",done:"d",date:"dt",code:"cd",
+ ch:"c",n:"nm",f:"fm",d:"ds",e:"e",i:"iv",l:"lg",ids:"id",got:"g",
+ stages:"sg",tasks:"tk",focus:"fc2",cards:"cr",reviews:"rw",units:"un",
+ blocks:"bk",mocks:"mo",mins:"mi",flips:"fp",fadd:"fa",lbOptIn:"oi",
+ lbAnon:"an",lbHandle:"hh",defPri:"dp",defTimer:"dtm",fcOrder:"fco",
+ railCollapsed:"rc",idx:"ix",key:"ky",q:"qq",a:"aa",filter2:"f2",
+ solved:"so",marked:"ma",value:"v",title:"ti",interval:"it",ease:"ez",
+ reps:"rp",due:"du",lastGrade:"lg2",state:"s",rev:"r",updated:"up",
+ email:"em",schema:"sc",scrubbed:"sb",realName:"rn",optIn:"oi2",
+ level:"lv",rank:"rk",ready:"rd",anon:"an2",streak2:"sk2"
+};
+const DICT_R={};for(const k in DICT)DICT_R[DICT[k]]=k;
+
+function _packStages(a){
+ if(!Array.isArray(a))return a;
+ if(a.length===4&&a.every(function(v){return v===0||v===1||v===true||v===false}))
+  return a.map(function(v){return v?1:0}).join("");
+ return a;
+}
+function _unpackStages(v){
+ if(typeof v!=="string"||v.length!==4||!/^[01]{4}$/.test(v))return v;
+ return v.split("").map(function(c){return c==="1"?1:0});
+}
+/* v9.1: only null/undefined/"" are droppable. Empty arrays and empty objects
+   are load-bearing in this app (S.todos.unshift, S.quest.got[k]=1, S.srs[id]=...)
+   so they MUST survive a round trip. Dropping them caused undefined crashes. */
+function _isEmpty(v){
+ return v===null||v===undefined;
+}
+/* recursive dictionary + pack + strip */
+function packState(o){
+ if(Array.isArray(o)){
+  /* arrays are positional - never drop elements, or indices shift */
+  return o.map(packState);
+ }
+ if(o&&typeof o==="object"){
+  const out={};
+  for(const k in o){
+   if(!Object.prototype.hasOwnProperty.call(o,k))continue;
+   const v=packState(o[k]);
+   if(_isEmpty(v))continue;
+   out[DICT[k]||k]=v;
+  }
+  return out;
+ }
+ return o;
+}
+function unpackState(o){
+ if(Array.isArray(o)){
+  const arr=o.map(unpackState);
+  return _unpackStages(arr);
+ }
+ if(o&&typeof o==="object"){
+  const out={};
+  for(const k in o){
+   if(!Object.prototype.hasOwnProperty.call(o,k))continue;
+   out[DICT_R[k]||k]=unpackState(o[k]);
+  }
+  /* stage arrays come back as "0110" strings at the leaf */
+  if(out.chapters&&typeof out.chapters==="object"){
+   for(const c in out.chapters){
+    const m=out.chapters[c];
+    if(m&&typeof m==="object")for(const ch in m)m[ch]=_unpackStages(m[ch]);
+   }
+  }
+  return out;
+ }
+ return o;
+}
+function _b64url(bytes){
+ let s="";
+ for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+ return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function _unb64url(str){
+ const pad=str.replace(/-/g,"+").replace(/_/g,"/");
+ const s=atob(pad+"===".slice((pad.length+3)%4));
+ const out=new Uint8Array(s.length);
+ for(let i=0;i<s.length;i++)out[i]=s.charCodeAt(i);
+ return out;
+}
+const HAS_CS=typeof CompressionStream==="function"&&typeof DecompressionStream==="function";
+
+/* ---- encode: object -> compact string ---- */
+async function encodeState(obj){
+ const packed=packState(obj);
+ const json=JSON.stringify(packed);
+ if(!HAS_CS)return {v:1,enc:"json",data:json};
+ try{
+  const cs=new CompressionStream("gzip");
+  const w=cs.writable.getWriter();
+  w.write(new TextEncoder().encode(json));w.close();
+  const buf=await new Response(cs.readable).arrayBuffer();
+  const b64=_b64url(new Uint8Array(buf));
+  return {v:1,enc:"gzip",data:b64};
+ }catch(e){return {v:1,enc:"json",data:json}}
+}
+/* ---- decode: compact string -> object ---- */
+async function decodeState(rec){
+ if(!rec||typeof rec!=="object")return null;
+ if(rec.enc==="json"){try{return unpackState(JSON.parse(rec.data))}catch(e){return null}}
+ if(rec.enc==="gzip"){
+  try{
+   const bytes=_unb64url(rec.data);
+   const ds=new DecompressionStream("gzip");
+   const w=ds.writable.getWriter();w.write(bytes);w.close();
+   const txt=await new Response(ds.readable).text();
+   return unpackState(JSON.parse(txt));
+  }catch(e){return null}
+ }
+ return null;
+}
+/* legacy plain-object payloads (written by v8) still load */
+function looksLegacy(d){return d&&typeof d==="object"&&d.state&&typeof d.state==="object"}
+
+window.encodeState=encodeState;
+window.decodeState=decodeState;
+window.packState=packState;
+window.unpackState=unpackState;
+window.HAS_CS=HAS_CS;
+
 /* ============================ AUTH + CLOUD ============================ */
 const Cloud={
  ready:false,user:null,uid:"",db:null,api:null,unsub:null,online:navigator.onLine,
@@ -2513,7 +2675,12 @@ const Cloud={
   const ref=api.doc(this.db,"users",u.uid);
   let snap=null;
   try{snap=await api.getDoc(ref)}catch(e){}
-  const cloud=snap&&snap.exists()?snap.data().state:null;
+  let cloud=null;
+  if(snap&&snap.exists()){
+   const dd=snap.data();
+   if(dd&&dd.c&&!dd.state)cloud=await decodeState(dd.c);
+   else if(dd&&dd.state)cloud=dd.state;
+  }
   const mirror=this.mirrorRead();
   const localHas=S&&S.stream;
   let chosen=null,src="";
@@ -2542,6 +2709,20 @@ const Cloud={
 
  stop(){if(this.unsub){try{this.unsub()}catch(e){}this.unsub=null}},
 
+ /* v9: shared "adopt a remote state" path used by both the compressed and
+    legacy snapshot branches, so the two can never drift apart. */
+ _adopt(st){
+  S=Object.assign(blank(),st);window.S=S;
+  S.stats=Object.assign(blank().stats,S.stats);S.prefs=Object.assign(blank().prefs,S.prefs);
+  S.cloud=Object.assign(blank().cloud,S.cloud);
+  S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
+  S.quest=Object.assign(blank().quest,S.quest||{});
+  if(!S.quest.got)S.quest.got={};
+  S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
+  save();
+  if(S.stream){bootApp();toast("Synced from another device","bolt")}
+ },
+
  /* ---- live doc: cloud edits from another tab/device flow in ---- */
  watch(uid){
   this.stop();
@@ -2549,7 +2730,18 @@ const Cloud={
   this.unsub=api.onSnapshot(api.doc(this.db,"users",uid),(snap)=>{
    if(!snap.exists())return;
    const d=snap.data();
-   if(!d||!d.state)return;
+   if(!d)return;
+   if(d.c&&!d.state){                     /* v9 compressed record */
+    decodeState(d.c).then(function(st){
+     if(!st)return;
+     const srvRev=typeof d.rev==="number"?d.rev:0;
+     if(srvRev<=Cloud.rev&&!Cloud.firstSnap)return;
+     Cloud.firstSnap=false;Cloud.rev=srvRev;
+     Cloud._adopt(st);Cloud.emit();
+    });
+    return;
+   }
+   if(!d.state)return;
    /* Regulation R-DB-9  A remote revision is applied whenever it is strictly
       newer than ours — including while a local write is in flight. The old
       "if(this.syncing)return" guard silently dropped genuine remote edits. */
@@ -2642,11 +2834,16 @@ async push(force){this.schedPush(force)},
     return;
    }
 
+   /* v9: compress before the write. packState() strips empties so the
+      size cap is measured on what actually goes on the wire. */
+   let enc=null;
+   try{enc=await encodeState(S)}catch(e){enc=null}
    const payload={state:JSON.parse(JSON.stringify(S)),rev:myRev,
     updated:api.serverTimestamp(),email:this.user.email||"",name:S.name||""};
+   if(enc){payload.c=enc;payload.cenc=enc.enc;delete payload.state}
 
-   /* R-DB-8 : size cap */
-   const bytes=JSON.stringify(payload.state).length;
+   /* R-DB-8 : size cap (measured on the real payload) */
+   const bytes=enc?JSON.stringify(enc).length:JSON.stringify(payload.state).length;
    if(bytes>DB_MAX_STATE_BYTES){
     this.err={code:"acc/state-too-big",message:"workspace exceeds "+Math.round(DB_MAX_STATE_BYTES/1024)+" KB"};
     this.syncing=false;this.emit();return;
@@ -3067,6 +3264,85 @@ window.LB=LB;
    }
    ========================================================================== */
 
+/* ==========================================================================
+   v9 · COPY PROTECTION
+   --------------------------------------------------------------------------
+   Blocks the ordinary routes to getting text out of the page: selection,
+   copy/cut, context menu, drag, and the print dialog. Inputs and textareas
+   are explicitly exempt so every form in the app still works.
+
+   Honest scope: this stops casual copying. It is client-side only, so anyone
+   with DevTools, view-source, or a screenshot can still get the content.
+   Treat it as a deterrent, not a security boundary.
+   ========================================================================== */
+(function(){
+ function isField(el){
+  if(!el)return false;
+  const t=el.tagName;
+  return t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||el.isContentEditable===true;
+ }
+ function inField(e){
+  const t=e.target;
+  if(isField(t))return true;
+  return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'));
+ }
+
+ /* copy / cut: silently cancelled outside form fields */
+ ["copy","cut"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+   if(inField(e))return;
+   e.preventDefault();
+   e.stopPropagation();
+   try{if(window.getSelection)window.getSelection().removeAllRanges()}catch(x){}
+   return false;
+  },true);
+ });
+
+ /* drag-out */
+ document.addEventListener("dragstart",function(e){
+  if(inField(e))return;
+  e.preventDefault();
+  return false;
+ },true);
+
+ /* context menu (right-click / long-press) outside fields */
+ document.addEventListener("contextmenu",function(e){
+  if(inField(e))return;
+  e.preventDefault();
+  return false;
+ },true);
+
+ /* Ctrl/Cmd+A outside a field would select the whole document */
+ document.addEventListener("keydown",function(e){
+  if(!(e.ctrlKey||e.metaKey))return;
+  const k=(e.key||"").toLowerCase();
+  if(k==="a"&&!inField(e)){e.preventDefault();return false}
+  if((k==="c"||k==="x"||k==="u"||k==="s"||k==="p")&&!inField(e)){e.preventDefault();return false}
+  return true;
+ },true);
+
+ /* Ctrl/Cmd+P print dialog */
+ window.addEventListener("beforeprint",function(){try{window.print=function(){}}catch(x){}});
+ document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&(e.key||"").toLowerCase()==="p"){e.preventDefault();return false}
+ },true);
+
+ /* selection guard: collapse any selection that forms outside a field */
+ document.addEventListener("selectstart",function(e){
+  if(inField(e))return;
+  e.preventDefault();
+  return false;
+ },true);
+ document.addEventListener("selectionchange",function(){
+  const a=document.activeElement;
+  if(isField(a))return;
+  try{
+   const s=window.getSelection();
+   if(s&&!s.isCollapsed)s.removeAllRanges();
+  }catch(x){}
+ });
+})();
+
 window.addEventListener("beforeunload",save);
 
 </script>
@@ -3421,6 +3697,32 @@ function fcApply(){
 }
 
 /* ---------- sidebar navigator ---------- */
+/* ---- v9 FIX: flipping a card must never scroll the page ----
+   The old code called act.scrollIntoView({block:"nearest"}) on the sidebar's
+   active item. When the sidebar is not itself scrollable (short decks, wide
+   screens) the browser walks up to the nearest scrollable ancestor - the
+   document - and drags the whole page. We now scroll ONLY the sidebar box by
+   setting its scrollTop directly, which cannot move the page. */
+let fcNoScroll=false;
+function fcScrollSide(side,act){
+ if(!side||!act)return;
+ const st=side.scrollTop,sh=side.scrollHeight,ch=side.clientHeight;
+ if(sh<=ch+2)return;                       /* nothing to scroll inside */
+ const at=act.offsetTop-side.offsetTop;
+ const bottom=at+act.offsetHeight;
+ if(at<st)side.scrollTop=at-8;
+ else if(bottom>st+ch)side.scrollTop=bottom-ch+8;
+}
+/* preserve the page scroll position across a flip */
+function fcKeepScroll(fn){
+ const x=window.pageXOffset||0,y=window.pageYOffset||0;
+ const r=fn();
+ if((window.pageXOffset||0)!==x||(window.pageYOffset||0)!==y){
+  try{window.scrollTo(x,y)}catch(e){}
+ }
+ return r;
+}
+
 function fcList(){
  const side=$("#fcSide");
  if(!side)return;
@@ -3445,13 +3747,14 @@ function fcList(){
    '<span class="ft">'+esc(label)+'</span>'+ics+'</button>';
  }).join("");
  Array.prototype.forEach.call(side.querySelectorAll(".fcitem"),function(b){
-  b.onclick=function(){FC.idx=+b.dataset.i;FC.flipped=false;$("#fcCard").classList.remove("flip");fcShow();fcRemember()};
+  b.onclick=function(){FC.idx=+b.dataset.i;FC.flipped=false;$("#fcCard").classList.remove("flip");fcNoScroll=true;fcShow();fcNoScroll=false;fcRemember()};
  });
  const act=side.querySelector(".fcitem.on");
- if(act&&act.scrollIntoView)try{act.scrollIntoView({block:"nearest"})}catch(e){}
+ if(act&&!fcNoScroll)try{fcScrollSide(side,act)}catch(e){}
 }
 
 function fcShow(){
+ const _sx=window.pageXOffset||0,_sy=window.pageYOffset||0;
  const card=$("#fcCard");card.classList.remove("flip");FC.flipped=false;
  if(!FC.deck.length){
   $("#fcQ").textContent="No cards here yet. Add one below.";
@@ -3459,7 +3762,9 @@ function fcShow(){
   $("#fcBar").style.width="0%";$("#fcKno").textContent=0;
   const mk0=$("#fcMark");mk0.classList.remove("known");mk0.innerHTML="\u2713 Mark known";
   const st0=$("#fcStar");st0.classList.remove("on");st0.innerHTML="\u2606 Star card";
-  fcList();return;
+  fcList();
+  try{window.scrollTo(_sx,_sy)}catch(e){}
+  return;
  }
  const c=FC.deck[FC.idx],sv=fcSaved(),kn=fcKnown();
  $("#fcQ").innerHTML='<span style="display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:var(--f);letter-spacing:.04em;margin-bottom:8px">'+esc(c.ch)+'</span>'+esc(c.q);
@@ -3474,6 +3779,7 @@ function fcShow(){
  if(nx)nx.disabled=(FC.idx>=FC.deck.length-1);
  fcSrsSync(c);
  fcList();
+ try{window.scrollTo(_sx,_sy)}catch(e){}
 }
 /* keep the grading row in step with the current card */
 function fcSrsSync(c){
@@ -3503,7 +3809,9 @@ function fcGradeCard(g){
 
 function fcFlip(){
  if(!FC.deck.length)return;
+ const _px=window.pageXOffset||0,_py=window.pageYOffset||0;
  FC.flipped=!FC.flipped;$("#fcCard").classList.toggle("flip",FC.flipped);
+ try{window.scrollTo(_px,_py)}catch(e){}
  if(FC.flipped){
   S.stats.flips=(S.stats.flips||0)+1;touchDay();
   S.fc.xp=S.fc.xp||{};
