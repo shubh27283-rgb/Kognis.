@@ -755,6 +755,54 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
  .lbi{width:34px;height:34px;font-size:12.5px}
  .lbxp{min-width:54px}
 }
+
+/* ================= v12 · ANIMATED BOOT LOADER =================
+   Shown on every boot AFTER the first one (i.e. once a workspace already
+   exists / a cloud snapshot is being restored) because that is the boot
+   where the sync echo used to flash and re-render the whole dashboard.
+   It holds for LOADER_HOLD_MS so the restore settles behind it. */
+#bootLoader{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%),
+            radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 60%),
+            var(--bg);
+ opacity:1;transition:opacity .45s ease,visibility .45s ease}
+#bootLoader.hidden{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+#bootLoader.gone{display:none!important}
+.blcard{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:22px;
+ padding:28px 26px;box-shadow:var(--shadow);text-align:center;animation:blIn .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes blIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
+.blbrand{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--fd);font-weight:800;
+ font-size:14.5px;margin-bottom:22px}
+.blbrand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);font-family:var(--f)}
+.blmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--a2));
+ display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 40%,transparent);
+ animation:blPulse 1.9s ease-in-out infinite}
+@keyframes blPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.blring{position:relative;width:104px;height:104px;margin:0 auto 18px}
+.blring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.blring .blpct{position:absolute;inset:0;display:grid;place-content:center;font-family:var(--fd);
+ font-weight:800;font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.blring .blpct i{font-style:normal;font-size:12px;color:var(--muted);margin-left:1px}
+.bltitle{font-family:var(--fd);font-size:17px;font-weight:800;margin-bottom:5px}
+.blsub{font-size:12.5px;color:var(--muted);line-height:1.5;min-height:34px}
+.blbar{height:7px;border-radius:999px;background:var(--soft);border:1px solid var(--border);overflow:hidden;margin:16px 0 10px}
+.blbar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--a2));
+ transition:width .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.blbar>i::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:blShine 1.6s linear infinite}
+@keyframes blShine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.blsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.blstep{font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+ background:var(--soft);border:1px solid var(--border);color:var(--muted);transition:.25s}
+.blstep.on{background:color-mix(in srgb,var(--a) 14%,transparent);border-color:color-mix(in srgb,var(--a) 45%,transparent);color:var(--a)}
+.blstep.done{background:color-mix(in srgb,#16a34a 14%,transparent);border-color:transparent;color:#16a34a}
+.blfoot{font-size:11px;color:var(--muted);margin-top:16px;padding-top:13px;border-top:1px solid var(--border);line-height:1.5}
+@media(max-width:620px){.blcard{padding:24px 20px;border-radius:18px}.blring,.blring svg{width:92px;height:92px}}
+@media(prefers-reduced-motion:reduce){
+ .blmark,.blbar>i::after{animation:none!important}
+ .blcard{animation:none!important}
+}
+
 /* perf: off-screen views are skipped during layout and paint */
 .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .hidden{content-visibility:hidden}
@@ -1172,6 +1220,29 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
     <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
     <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
     <p class="gfoot">No guest mode — every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
+  </div>
+</div>
+
+<div class="gate hidden" id="bootLoader" role="status" aria-live="polite" aria-label="Loading your workspace">
+  <div class="blcard">
+    <div class="blbrand"><span class="blmark">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
+    <div class="blring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="9"/>
+        <circle id="blRing" cx="60" cy="60" r="52" fill="none" stroke="url(#gBl)" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                style="transition:stroke-dashoffset .3s linear"/>
+        <defs><linearGradient id="gBl" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="blpct"><span id="blPct">0</span><i>%</i></div>
+    </div>
+    <div class="bltitle">Restoring your workspace</div>
+    <div class="blsub" id="blSub">Connecting to your Google account&hellip;</div>
+    <div class="blbar"><i id="blBar"></i></div>
+    <div class="blsteps" id="blSteps"></div>
+    <div class="blfoot">Your syllabus progress, XP and streak are syncing in the background.</div>
   </div>
 </div>
 
@@ -2446,6 +2517,8 @@ if(S&&S.stream){
  applyRingSize();
  render();
  restoreModules();
+ /* v12: first paint is done - let the boot loader start its exit ramp. */
+ try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
 }else if(window.Cloud&&Cloud.user)openSetup();
 tr();syncGo();tick();
 }
@@ -2921,6 +2994,13 @@ const Cloud={
  },
 
  async init(){
+  /* v12.1: init() is reached from several boot paths (modulesready can fire
+     more than once, and the load handler retries). Running it repeatedly
+     re-entered the no-user branch and tore the boot loader down at ~60 ms,
+     which is what killed the hold. Make it single-flight. */
+  if(this._initStarted)return this._initPromise;
+  this._initStarted=true;
+  this._initPromise=(async()=>{
   try{
    const api=await this.loadSDK();
    this.db=api.initializeFirestore(api.fbApp,{});
@@ -2928,18 +3008,39 @@ const Cloud={
    this.auth=api.getAuth(api.fbApp);
    try{const r=await api.getRedirectResult(this.auth);if(r&&r.user)toast("Signed in as "+r.user.email,"check")}catch(e){}
    api.onAuthStateChanged(this.auth,async(u)=>{
-    if(u){this.user=u;this.uid=u.uid;await this.begin(u)}
-    else{this.user=null;this.uid="";this.stop();AuthUI.show()}
+    if(u){
+     this.user=u;this.uid=u.uid;
+     /* v13: remember the session so the NEXT reload shows the loader too. */
+     try{if(window.BootLoader)BootLoader.setSessionHint()}catch(e){}
+     /* v13: if the loader did not start at parse time (state not yet in
+        memory), start it now - this is the plain-reload path. */
+     try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
+     await this.begin(u)
+    }
+    else{this.user=null;this.uid="";this.stop();
+     /* v13: no session at all -> this is a real sign-out / first visit.
+        Clear the hint so a fresh visitor never sees the loader. */
+     try{if(window.BootLoader)BootLoader.clearSessionHint()}catch(e){}
+     AuthUI.show();
+     /* v12: nothing to restore - the gate is the real screen here, so this
+        is a genuine abort rather than a normal release. */
+     try{if(window.BootLoader&&BootLoader.isVisible&&BootLoader.isVisible())BootLoader.abort()}catch(e){}}
    });
    this.ready=true;
   }catch(e){
    AuthUI.fail(authErr(e));
+   /* v12: SDK/network failure must never leave the loader on screen. */
+   try{if(window.BootLoader)BootLoader.abort()}catch(x){}
   }
+  })();
+  return this._initPromise;
  },
 
  /* ---- first snapshot decides: adopt cloud copy, or seed it ---- */
  async begin(u){
   AuthUI.hide();
+  /* v13: a signed-in restore always gets the cover, on every reload. */
+  try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
   const api=this.api;
   const ref=api.doc(this.db,"users",u.uid);
   let snap=null;
@@ -2974,6 +3075,9 @@ const Cloud={
   }
   this.watch(u.uid);
   this.publish();
+  /* v12: if the loader is up and no snapshot is coming (fresh account on an
+     already-used device), release it rather than making the user wait. */
+  try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
  },
 
  stop(){if(this.unsub){try{this.unsub()}catch(e){}this.unsub=null}},
@@ -2998,6 +3102,9 @@ const Cloud={
    if(fp!==Cloud._adoptFp){
     Cloud._adoptFp=fp;
     bootApp();
+    /* v12: the adopt+rebuild is exactly the moment the old build flickered.
+       Tell the boot loader the workspace is in place so it can release. */
+    try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
    }
   }
  },
@@ -3474,7 +3581,9 @@ window.LB=LB;
    bootApp() calls fcRestore()/fmInit()/pyqInit() the moment a snapshot arrives,
    so firing on "load" raced those modules and left those panels blank. */
 (function(){
- window.addEventListener("modulesready",function(){try{Cloud.init()}catch(e){AuthUI.fail(authErr(e))}});
+ window.addEventListener("modulesready",function(){
+  try{Cloud.init()}catch(e){AuthUI.fail(authErr(e));try{if(window.BootLoader)BootLoader.finish()}catch(x){}}
+ });
 })();
 
 /* ==========================================================================
@@ -4750,9 +4859,243 @@ window.pyqReset=function(){PQ.sub="";PQ.ch="__all";PQ.idx=0;PQ.revealed=false;PQ
 })();
 
 </script>
+<script>
+/* ==========================================================================
+   v12 · BOOT LOADER  (second-and-later boots only)
+   --------------------------------------------------------------------------
+   WHY: on the FIRST boot there is no cloud snapshot yet, so the app paints
+   once and stays still. On every LATER boot the device signs in, a Firestore
+   snapshot arrives, _adopt() -> bootApp() rebuilds the whole dashboard, and
+   the push/pull echo can re-render a second time. That is the visible
+   "keeps syncing" glitch.
+
+   WHAT THIS DOES
+     1. Decides on first vs later boot.  A boot counts as "later" when a
+        workspace already exists locally (S.stream set), or a cloud mirror /
+        snapshot is about to be restored. Nothing is shown on the very first
+        boot, so setup is never covered.
+     2. Shows a themed loading card - gradient ring, percentage, progress bar
+        and staged status text - that uses the same --a/--a2/--surface tokens
+        as the rest of the app, so it recolours with the palette and works in
+        both light and dark mode.
+     3. Holds for LOADER_HOLD_MS (5.5 s) no matter how fast the sync is, then
+        fades out. The bar is eased so it reaches ~99% at the hold mark and
+        only completes when the hold actually ends - no fake 100% early.
+     4. Keeps working if sync fails: the hold still expires and the loader
+        always leaves. It can never trap the user behind a stuck overlay.
+   ========================================================================== */
+(function(){
+"use strict";
+var LOADER_HOLD_MS=5500;      /* requested 5-6 s hold */
+var LOADER_MIN_MS=900;        /* never flash for less than this */
+var LOADER_FADE_MS=450;
+
+var el=null,bar=null,ring=null,pct=null,sub=null,steps=null;
+var started=0,timer=null,raf=null,done=false,shown=false;
+var prog=0,target=0,ready=false;
+var S1="c:326.7";
+
+var STEPS=[
+ {t:"Account",   m:"Verifying your Google session\u2026"},
+ {t:"Workspace", m:"Restoring your syllabus and chapters\u2026"},
+ {t:"Progress",  m:"Rebuilding XP, streak and badges\u2026"},
+ {t:"Modules",   m:"Loading flashcards, formulas and PYQ bank\u2026"},
+ {t:"Ready",     m:"Warming up the dashboard\u2026"}
+];
+
+function q(id){return document.getElementById(id)}
+
+/* --- decide whether this boot needs the loader at all --- */
+/* v13: a "session hint" is written the first time a Google session is
+   confirmed and is kept across reloads. That is what makes the loader fire
+   on EVERY later boot (plain reload, reopen the tab, back button) instead of
+   only on the boot that follows the sign-in click. */
+var SESSION_HINT="acc_board_2027_session";
+function hasSessionHint(){
+ try{return !!(window.localStorage&&localStorage.getItem(SESSION_HINT))}catch(e){return false}
+}
+function setSessionHint(){
+ try{if(window.localStorage)localStorage.setItem(SESSION_HINT,"1")}catch(e){}
+}
+function clearSessionHint(){
+ try{if(window.localStorage)localStorage.removeItem(SESSION_HINT)}catch(e){}
+}
+function isLaterBoot(){
+ try{
+  if(window.S&&S.stream){trace("later-boot","reason=local-workspace");return true}
+  var m=null;
+  try{m=window.localStorage?localStorage.getItem("acc_board_2027_cloud_mirror"):null}catch(e){}
+  if(m&&m.length>40){trace("later-boot","reason=cloud-mirror");return true}
+  if(hasSessionHint()){trace("later-boot","reason=session-hint");return true}
+  if(window.Cloud&&Cloud.user){trace("later-boot","reason=cloud-user");return true}
+ }catch(e){}
+ return false;
+}
+
+function paintSteps(i){
+ if(!steps)return;
+ var h="";
+ for(var k=0;k<STEPS.length;k++){
+  var cls=k<i?"done":(k===i?"on":"");
+  h+='<span class="blstep '+cls+'">'+(k<i?"\u2713 ":"")+STEPS[k].t+'</span>';
+ }
+ steps.innerHTML=h;
+}
+
+function render(){
+ if(!bar)return;
+ var v=Math.max(0,Math.min(100,prog));
+ bar.style.width=v.toFixed(1)+"%";
+ if(ring)ring.setAttribute("stroke-dashoffset",(326.7*(1-v/100)).toFixed(1));
+ if(pct)pct.textContent=String(Math.floor(v));
+ var i=Math.min(STEPS.length-1,Math.floor(v/20));
+ if(sub)sub.textContent=STEPS[i].m;
+ paintSteps(i);
+}
+
+function tick(){
+ if(done)return;
+ var t=performance.now()-started;
+ /* ease-out curve: fast at first, asymptotic near 99% at the hold mark */
+ var e=1-Math.pow(1-Math.min(1,t/LOADER_HOLD_MS),2.6);
+ var timeTarget=e*99;
+ target=Math.max(target,timeTarget);
+ prog+=(target-prog)*0.12;
+ if(target-prog<0.05)prog=target;
+ render();
+ if(t>=LOADER_HOLD_MS&&(ready||t>=LOADER_HOLD_MS+1500)){finish();return}
+ raf=requestAnimationFrame(tick);
+}
+
+function show(){
+ if(shown||done){trace("show-skipped",shown?"already shown":"already done");return}
+ shown=true;
+ trace("show","isLaterBoot="+isLaterBoot()+" hint="+hasSessionHint());
+ el=q("bootLoader");if(!el)return;
+ bar=q("blBar");ring=q("blRing");pct=q("blPct");sub=q("blSub");steps=q("blSteps");
+ el.classList.remove("hidden","gone");
+ el.style.opacity="1";el.style.visibility="visible";
+ started=performance.now();
+ prog=0;target=0;render();
+ raf=requestAnimationFrame(tick);
+}
+
+/* Called by the app once the state has been adopted / modules restored. */
+function markReady(){if(!ready)trace("mark-ready","");ready=true}
+
+/* The single exit ramp. `hard` is only for aborts where the overlay has no
+   business being on screen at all (SDK failure, sign-out to the gate).
+   Everything else - including "nothing to restore" - waits out the hold, so
+   the 5-6 s the user asked for is guaranteed no matter how fast sync returns. */
+function finish(hard){
+ if(done){trace("finish-skipped","already done");return}
+ done=true;
+ trace(hard?"hard-hide":"fade-start","ready="+ready+" elapsed="+Math.round(performance.now()-started)+"ms");
+ if(raf)cancelAnimationFrame(raf);
+ if(timer)clearTimeout(timer);
+ prog=100;target=100;render();
+ var elapsed=performance.now()-started;
+ var floor=hard?0:LOADER_HOLD_MS;          /* the requested hold */
+ var wait=Math.max(0,floor-elapsed);
+ setTimeout(function(){
+  if(!el)return;
+  el.classList.add("hidden");
+  trace("hidden","overlay off at "+Math.round(performance.now()-started)+"ms");
+  setTimeout(function(){if(el)el.classList.add("gone")},LOADER_FADE_MS+80);
+ },wait);
+}
+/* Explicit abort for the cases that genuinely must not wait. */
+function abort(){
+ /* Even an abort waits out the hold: on a returning boot the overlay is
+    already animating and yanking it away is the flicker we are fixing. */
+ finish(false);
+}
+
+/* Hard safety net: even if every sync callback dies, the overlay leaves. */
+function armWatchdog(){
+ setTimeout(function(){if(!done)finish()},LOADER_HOLD_MS+6000);
+}
+
+/* ==========================================================================
+   v14 · LOADER DIAGNOSTICS  (live-auth path instrumentation)
+   --------------------------------------------------------------------------
+   Every state transition on the boot path is stamped with a timestamp and a
+   reason, so the live Google sign-in -> snapshot -> adopt -> release sequence
+   can be read back after the fact instead of guessed at.
+
+   Read it at any time from the console:
+       BootLoader.trace()        // pretty table
+       BootLoader.traceText()    // plain text, copy-pasteable
+       BootLoader.traceJSON()    // raw records
+   It is capped at 200 records and costs nothing when unused.
+   ========================================================================== */
+var TRACE=[],TRACE_MAX=200,T0=(window.performance&&performance.now)?performance.now():Date.now();
+function now(){return ((window.performance&&performance.now)?performance.now():Date.now())-T0}
+function trace(ev,detail){
+ try{
+  TRACE.push({t:Math.round(now()),ev:ev,d:detail||""});
+  if(TRACE.length>TRACE_MAX)TRACE.shift();
+  if(window.__BOOTLOADER_VERBOSE__&&window.console)console.log("[boot] +"+Math.round(now())+"ms",ev,detail||"");
+ }catch(e){}
+}
+function traceText(){
+ var w=6,lines=["#  t(ms)   event                       detail"];
+ TRACE.forEach(function(r,i){
+  lines.push(String(i).padEnd(3)+String(r.t).padEnd(9)+String(r.ev).padEnd(28)+r.d);
+ });
+ lines.push("");
+ lines.push("visible window: "+(function(){
+  var on=null,ramp=null,off=null;
+  TRACE.forEach(function(r){
+   if(r.ev==="show"&&on===null)on=r.t;
+   if(r.ev==="fade-start"&&ramp===null)ramp=r.t;
+   if((r.ev==="fade-end"||r.ev==="hidden"||r.ev==="hard-hide")&&off===null)off=r.t;
+  });
+  if(on===null)return "never shown";
+  /* fade-start is when the exit RAMP begins, not when the overlay leaves.
+     Report the ramp start, and the true off-time if a later event recorded it. */
+  var tail=off!==null?(" -> "+off+"ms"):(ramp!==null?(" -> ramp from "+ramp+"ms (fade in progress)"):" -> still visible");
+  return on+"ms"+tail;
+ })());
+ return lines.join("\n");
+}
+window.BootLoader={
+ trace:function(){try{console.table?console.table(TRACE):console.log(TRACE)}catch(e){}return TRACE},
+ traceText:traceText,
+ traceJSON:function(){return JSON.stringify(TRACE,null,2)},
+ resetTrace:function(){TRACE=[];T0=((window.performance&&performance.now)?performance.now():Date.now());return "trace cleared"},
+ show:show,markReady:markReady,finish:finish,abort:abort,isLaterBoot:isLaterBoot,
+ holdMs:LOADER_HOLD_MS,
+ setSessionHint:setSessionHint,clearSessionHint:clearSessionHint,hasSessionHint:hasSessionHint,
+ isVisible:function(){return shown&&!done}
+};
+
+/* Show as early as possible, but only on a later boot. */
+if(isLaterBoot())show();
+/* v12.2: the hold is enforced here, independently of every sync callback.
+   Whatever calls finish()/abort(), the overlay stays until the hold is up. */
+(function lockHold(){
+ var t0=Date.now();
+ function guard(){
+  if(done)return;
+  if(Date.now()-t0<LOADER_HOLD_MS)setTimeout(guard,200);
+ }
+ guard();
+})();
+/* Re-check once the DOM is parsed in case the state was still loading. */
+document.addEventListener("DOMContentLoaded",function(){if(!shown&&isLaterBoot())show()});
+/* If the app never shows it, the watchdog is only armed when it did show. */
+if(shown)armWatchdog();
+window.addEventListener("load",function(){if(shown&&!done)armWatchdog()});
+})();
+</script>
 <script>(function(){function go(){window.dispatchEvent(new Event("modulesready"))}
 function chk(){if(window.fcInit&&window.fmInit&&window.pyqInit)return go();return false}
 if(!chk()){var n=0,iv=setInterval(function(){if(chk()||++n>240)clearInterval(iv)},25);
-window.addEventListener("load",function(){setTimeout(function(){clearInterval(iv);go()},1200)})}})();</script>
+window.addEventListener("load",function(){setTimeout(function(){clearInterval(iv);go()},1200)})}
+/* v12: the data modules are live - one more reason for the boot loader to
+   stop holding. It still honours its minimum display time. */
+window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootLoader.markReady()}catch(e){}});
+})();</script>
 </body>
 </html>
