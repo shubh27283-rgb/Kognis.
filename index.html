@@ -400,7 +400,12 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:0 16px 34px
 .sw.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:800}
 @media(max-width:900px){.hero,.two{grid-template-columns:1fr}.fcpick{grid-template-columns:1fr 1fr}.fcpick .btn{grid-column:1/-1}.addform{grid-template-columns:1fr 1fr}.addform .btn{grid-column:1/-1}}
 @media(max-width:620px){
- .hrow{padding:8px 12px;gap:8px}.brand .full{display:none}.brand small{display:none}
+ .hrow{padding:8px 12px;gap:8px}
+ /* v10: hamburger left, logo pinned to the extreme right */
+ .brand{order:9;margin-left:auto}
+ .brand .full{display:none}.brand small{display:none}
+ .ib.railOpen{order:0}
+ .hrow>.sp{display:none}
  .chip.lv .tx{display:none}.chip.lv{padding:4px}
  .wrap{padding:14px 12px 56px;gap:13px}.card{padding:15px;border-radius:14px}
  .cd{padding:17px}.cd .sj{font-size:21px}.cdc b{font-size:22px}
@@ -759,12 +764,11 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
 <body data-theme="light" data-p="indigo">
 
 <header><div class="hrow">
-  <div class="brand"><span class="logo">◆</span><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
-  <div class="sp"></div>
   <button class="ib railOpen" id="railOpen" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span></button>
+  <div class="sp"></div>
   <div class="chip lv"><span class="rg"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"/><circle id="lvRing" cx="18" cy="18" r="15" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><b id="lvNum">1</b></span><span class="tx" id="lvXp">0 XP</span></div>
   <div class="chip fire" id="stChip"></div>
-  <button class="ib" id="hdrSet" title="Settings" aria-label="Settings"><span id="hdrSetIc"></span></button>
+  <div class="brand"><span class="logo">◆</span><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
 </div></header>
 
 <div class="railScrim" id="railScrim"></div>
@@ -1813,14 +1817,12 @@ function toggleRail(){
 function dispName(){return (S&&S.name)?S.name:"Student"}
 function renderChip(){
  const g=$("#gearIc");if(g&&!g.innerHTML)g.innerHTML=sv("shield");
- const hs=$("#hdrSetIc");if(hs&&!hs.innerHTML)hs.innerHTML=sv("shield");
 }
 
 function skin(){document.body.setAttribute("data-theme",S.theme||"light");document.body.setAttribute("data-p",S.p||"indigo")}
 
 /* ===== SETTINGS ===== */
 $("#setBtn").onclick=function(){openSettings()};
-$("#hdrSet").onclick=function(){openSettings()};
 function renderPal(){
  $("#setPal").innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
  $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
