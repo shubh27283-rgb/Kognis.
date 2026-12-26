@@ -1031,7 +1031,7 @@ body.locked .voltdock,.ov:not(.hidden)~.voltdock{display:none!important}
 .voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
 .voltdock .volt{opacity:.94;transition:opacity .3s var(--ease),transform .3s var(--ease2)}
 .voltdock .volt:hover{opacity:1;transform:translateY(-2px)}
-@media(max-width:620px){.voltdock{right:6px;bottom:6px}.voltdock .volt{transform:scale(.58);transform-origin:bottom right;opacity:.55}.voltdock .volt:hover{opacity:1}}
+@media(max-width:620px){.voltdock{right:8px!important;bottom:70px!important;left:auto!important;top:auto!important}.voltdock .volt{transform:scale(.58);transform-origin:bottom right;opacity:.55}.voltdock .volt:hover{opacity:1}}
 @media(max-height:520px) and (orientation:landscape){.voltdock{display:none}}
 html.gpu-lite .voltdock .volt-body{animation:none!important}
 @media(prefers-reduced-motion:reduce){.voltdock .volt-body{animation:none!important}}
@@ -1486,22 +1486,32 @@ html.gpu-lite .pqautobadge,html.gpu-lite .pqopt.pick,html.gpu-lite .pqitem.done 
 @media(prefers-reduced-motion:reduce){.fselglide{transition:none!important}}
 
 
-/* ═══ v33 · AMBIENT STARS (calmed: smaller, fewer, subtler) ═══ */
-#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important}
-#starfield,#starfield *{background:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important;filter:none!important;mix-blend-mode:normal!important}
-#starfield .st{position:absolute;color:#fff;opacity:0;background:none!important;text-shadow:0 0 6px currentColor;
- will-change:transform,opacity;
- animation:stw 16s ease-in-out infinite}
+/* ═══ v35 · AMBIENT STARS — FIXED TO THE RIGHT EDGE, NO MOTION ═══ */
+#starfield{position:fixed;top:0;right:0;bottom:0;left:auto;width:190px;height:100vh;
+ pointer-events:none;z-index:0;overflow:hidden;
+ background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ box-shadow:none!important;border:0!important}
+#starfield,#starfield *{background:none!important;background-color:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;
+ border:0!important;filter:none!important;mix-blend-mode:normal!important}
+#starfield .st{position:absolute;color:#fff;opacity:.5;background:none!important;
+ text-shadow:0 0 6px currentColor;
+ animation:none!important;transform:none!important;will-change:auto!important}
 #starfield .st.g{color:#8fa0bd}
 #starfield .st.b{color:#ffffff}
-@keyframes stw{
- 0%,100%{opacity:0;transform:translateY(0) scale(.9)}
- 50%{opacity:.5;transform:translateY(-2px) scale(1)}
-}
-#starfield .tw{animation:twk 14s ease-in-out infinite}
-@keyframes twk{0%,100%{opacity:.18}50%{opacity:.55}}
+#starfield .tw{animation:none!important}
+@media (max-width:640px){#starfield{width:110px}}
+@media (prefers-reduced-motion:reduce){#starfield .st{animation:none!important}}
 /* mascot drag */
-.volt{cursor:grab;touch-action:none}
+/* v35 · MASCOT LOCKED: fixed to the bottom-right corner, cannot be moved.
+   Drag handlers are removed in JS; these rules make the position immovable
+   even if a stray inline style or class is applied. */
+.volt{cursor:default;touch-action:auto}
+.voltdock{position:fixed!important;right:18px!important;bottom:26px!important;left:auto!important;top:auto!important;
+ transform:none!important;z-index:60}
+.voltdock.is-floating{right:18px!important;bottom:26px!important;left:auto!important;top:auto!important}
+.voltdock .volt-body{animation:none!important}
+.volt.is-dragging{cursor:default;transition:none!important}
 .volt.is-dragging{cursor:grabbing;transition:none!important}
 .voltdock.is-floating{right:auto!important;bottom:auto!important}
 .volt.is-dragging .volt-head3d{--ry:0deg!important;--rx:0deg!important}
@@ -5950,18 +5960,13 @@ document.addEventListener("input",function(e){
  function quipPick(a){return a[Math.floor(Math.random()*a.length)]}
 
  function onDown(e){
+  /* v35 · MASCOT LOCKED — the mascot is fixed to the bottom-right corner and
+     must never move. Dragging is disabled entirely: no repositioning, no
+     floating class, no inline left/top. The 2s long-press quip is kept as a
+     harmless easter egg that does NOT move the mascot. */
   var v=volt(); if(!v)return;
-  dragging=true; lpFired=false;
-  var d=dock();
-  var pt=e.touches?e.touches[0]:e;
-  sx=pt.clientX; sy=pt.clientY;
-  var r=(d||v).getBoundingClientRect();
-  ox=r.left; oy=r.top;
-  if(d){ d.classList.add("is-floating"); d.style.left=r.left+"px"; d.style.top=r.top+"px";
-         d.style.right="auto"; d.style.bottom="auto"; }
-  v.classList.add("is-dragging");
+  dragging=false; lpFired=false;
   if(window.Volt&&Volt.mood)Volt.mood("dizzy");
-  /* long press = 2000ms of no movement -> "wieee leave me" (v34: was 380ms) */
   longPress=setTimeout(function(){
    lpFired=true;
    if(window.toast)toast(quipPick(DRAG_LINES),"bolt");
@@ -5970,6 +5975,7 @@ document.addEventListener("input",function(e){
   e.preventDefault&&e.preventDefault();
  }
  function onMove(e){
+  if(true)return; /* v35 · mascot locked — never follows the pointer */
   if(!dragging)return;
   var pt=e.touches?e.touches[0]:e;
   var dx=pt.clientX-sx, dy=pt.clientY-sy;
@@ -6098,24 +6104,24 @@ window.addEventListener("load",function(){
 
 <div id="starfield" aria-hidden="true"></div>
 <script>
-/* v33 · ambient white/grey stars scattered across the UI */
+/* v35 · ambient stars — fixed to the right edge, no drifting */
 (function(){
  function build(){
   var f=document.getElementById("starfield");if(!f)return;
-  var n=Math.max(8,Math.round(window.innerWidth*window.innerHeight/90000));
-  n=Math.min(n,26);
+  var n=Math.max(6,Math.round(window.innerHeight/70));
+  n=Math.min(n,16);
   var frag="";
   for(var i=0;i<n;i++){
    var cls=Math.random()<.4?"g":"";
    var sz=(Math.random()<.5?4:5);
    var top=(Math.random()*100).toFixed(2), left=(Math.random()*100).toFixed(2);
-   var d=(Math.random()*11).toFixed(2);
-   frag+='<span class="st '+cls+'" style="top:'+top+'%;left:'+left+'%;font-size:'+sz+'px;animation-delay:-'+d+'s">'+(Math.random()<.5?"\u2605":"\u2726")+'</span>';
+   frag+='<span class="st '+cls+'" style="top:'+top+'%;left:'+left+'%;font-size:'+sz+'px">'+(Math.random()<.5?"\u2605":"\u2726")+'</span>';
   }
   f.innerHTML=frag;
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
- var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(build,300)});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);
+ else build();
+ window.addEventListener("resize",function(){clearTimeout(window.__stT);window.__stT=setTimeout(build,300)});
 })();
 </script>
 
