@@ -692,117 +692,8 @@ body{overscroll-behavior-y:contain}
 }
 
 
-/* ================= v8 · auth gate, cloud status, leaderboard ================= */
-body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter:blur(3px);pointer-events:none;user-select:none}
-.gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
- background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 26%,transparent),transparent 60%),
-            radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 26%,transparent),transparent 60%),
-            color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
-.gcard{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--border);border-radius:22px;
  padding:30px 28px;box-shadow:0 30px 80px rgba(10,20,40,.28);animation:gin .45s cubic-bezier(.2,.9,.3,1)}
-@keyframes gin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-.gbrand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;font-size:14.5px;margin-bottom:22px}
-.gbrand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);font-family:var(--f)}
-.gcard h1{font-size:25px;line-height:1.2;margin-bottom:9px}
-.gsub{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:18px}
-.glist{list-style:none;display:grid;gap:9px;margin-bottom:22px}
-.glist li{display:flex;align-items:center;gap:10px;font-size:13px;padding:10px 12px;border-radius:11px;background:var(--soft);border:1px solid var(--border)}
-.glist li span{font-size:15px;line-height:1}
-.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px;border-radius:13px;
  background:var(--surface);border:1.5px solid var(--border);font-weight:700;font-size:14.5px;transition:.18s;color:var(--text)}
-.gbtn:hover{border-color:var(--a);box-shadow:0 8px 22px color-mix(in srgb,var(--a) 20%,transparent);transform:translateY(-1px)}
-.gbtn:disabled{opacity:.6;cursor:progress;transform:none}
-.gbtn.busy span::after{content:"…"}
-.gmsg{font-size:12.5px;color:var(--muted);text-align:center;margin-top:13px;line-height:1.5}
-.gmsg.bad{color:#dc2626;font-weight:600}
-.glink{display:block;margin:9px auto 0;font-size:12px;color:var(--muted);text-decoration:underline}
-.glink:hover{color:var(--a)}
-.gfoot{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);line-height:1.5}
-.syncdots{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0;display:inline-block;transition:.2s}.syncdots.bad{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
-.syncdots.ok{background:#16a34a;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 22%,transparent)}
-.syncdots.pend{background:#d08324;box-shadow:0 0 0 3px color-mix(in srgb,#d08324 22%,transparent)}
-.syncdots.busy{background:var(--a);animation:pl 1.4s infinite}
-.syncdots.off{background:var(--muted);opacity:.5}
-/* leaderboard */
-.lbctl{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.lbtoggle{flex:1;min-width:190px}
-.sw2{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer}
-.sw2 input{width:16px;height:16px;accent-color:var(--a);cursor:pointer}
-.lbctl select{min-width:190px;flex:1}
-.lbme{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;
- background:linear-gradient(135deg,color-mix(in srgb,var(--a) 14%,var(--surface)),color-mix(in srgb,var(--a2) 14%,var(--surface)));border:1px solid var(--a)}
-.lbrow{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;border:1px solid var(--border);background:var(--surface);margin-bottom:8px;transition:.16s}
-.lbrow:hover{border-color:var(--a);transform:translateX(2px)}
-.lbrow.me{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,transparent)}
-.lbrow.gold{border-color:#e0b53a;background:color-mix(in srgb,#e0b53a 11%,transparent)}
-.lbrow.silver{border-color:#b9c2cf;background:color-mix(in srgb,#b9c2cf 13%,transparent)}
-.lbrow.bronze{border-color:#c98a52;background:color-mix(in srgb,#c98a52 12%,transparent)}
-.lbrk{font-family:var(--fd);font-weight:800;font-size:13px;min-width:38px;text-align:center;flex-shrink:0}
-.lbi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:13.5px;
- color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));flex-shrink:0}
-.lbm{flex:1;min-width:0;display:flex;flex-direction:column}
-.lbm b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbm span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbmeta{display:flex;gap:5px;flex-shrink:0}
-.lbxp{text-align:right;flex-shrink:0;min-width:64px}
-.lbxp b{display:block;font-family:var(--fd);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.lbxp span{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
-@media(max-width:620px){
- .gcard{padding:24px 20px;border-radius:18px}
- .gcard h1{font-size:21px}
- .lbmeta{display:none}
- .lbrk{min-width:30px;font-size:11.5px}
- .lbi{width:34px;height:34px;font-size:12.5px}
- .lbxp{min-width:54px}
-}
-
-/* ================= v12 · ANIMATED BOOT LOADER =================
-   Shown on every boot AFTER the first one (i.e. once a workspace already
-   exists / a cloud snapshot is being restored) because that is the boot
-   where the sync echo used to flash and re-render the whole dashboard.
-   It holds for LOADER_HOLD_MS so the restore settles behind it. */
-#bootLoader{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;
- background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%),
-            radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 60%),
-            var(--bg);
- opacity:1;transition:opacity .45s ease,visibility .45s ease}
-#bootLoader.hidden{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
-#bootLoader.gone{display:none!important}
-.blcard{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:22px;
- padding:28px 26px;box-shadow:var(--shadow);text-align:center;animation:blIn .45s cubic-bezier(.2,.9,.3,1)}
-@keyframes blIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
-.blbrand{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--fd);font-weight:800;
- font-size:14.5px;margin-bottom:22px}
-.blbrand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);font-family:var(--f)}
-.blmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--a),var(--a2));
- display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 40%,transparent);
- animation:blPulse 1.9s ease-in-out infinite}
-@keyframes blPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-.blring{position:relative;width:104px;height:104px;margin:0 auto 18px}
-.blring svg{width:104px;height:104px;transform:rotate(-90deg)}
-.blring .blpct{position:absolute;inset:0;display:grid;place-content:center;font-family:var(--fd);
- font-weight:800;font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.blring .blpct i{font-style:normal;font-size:12px;color:var(--muted);margin-left:1px}
-.bltitle{font-family:var(--fd);font-size:17px;font-weight:800;margin-bottom:5px}
-.blsub{font-size:12.5px;color:var(--muted);line-height:1.5;min-height:34px}
-.blbar{height:7px;border-radius:999px;background:var(--soft);border:1px solid var(--border);overflow:hidden;margin:16px 0 10px}
-.blbar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--a2));
- transition:width .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
-.blbar>i::after{content:"";position:absolute;inset:0;
- background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:blShine 1.6s linear infinite}
-@keyframes blShine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.blsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.blstep{font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
- background:var(--soft);border:1px solid var(--border);color:var(--muted);transition:.25s}
-.blstep.on{background:color-mix(in srgb,var(--a) 14%,transparent);border-color:color-mix(in srgb,var(--a) 45%,transparent);color:var(--a)}
-.blstep.done{background:color-mix(in srgb,#16a34a 14%,transparent);border-color:transparent;color:#16a34a}
-.blfoot{font-size:11px;color:var(--muted);margin-top:16px;padding-top:13px;border-top:1px solid var(--border);line-height:1.5}
-@media(max-width:620px){.blcard{padding:24px 20px;border-radius:18px}.blring,.blring svg{width:92px;height:92px}}
-@media(prefers-reduced-motion:reduce){
- .blmark,.blbar>i::after{animation:none!important}
- .blcard{animation:none!important}
-}
-
 /* perf: off-screen views are skipped during layout and paint */
 .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .hidden{content-visibility:hidden}
@@ -814,32 +705,17 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
    blurred gradient orbs, backdrop blur, infinite shine/float loops and the
    confetti layer. Nothing functional is touched. */
 html.gpu-lite .cd::before,html.gpu-lite .cd::after{display:none!important}
-html.gpu-lite .bar>i::after,html.gpu-lite .blbar>i::after{display:none!important}
+html.gpu-lite .bar>i::after{display:none!important}
 html.gpu-lite .lb .lv{animation:none!important}
 html.gpu-lite header{backdrop-filter:none!important;background:var(--surface)!important}
-html.gpu-lite .gate{backdrop-filter:none!important}
-html.gpu-lite .ov{backdrop-filter:none!important}
+html.gpu-lite html.gpu-lite .ov{backdrop-filter:none!important}
 html.gpu-lite .cfti{display:none!important}
-html.gpu-lite .blmark{animation:none!important}
-html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 700px}
+html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 700px}
 @media (prefers-reduced-motion:reduce){
  .cd::before,.cd::after{animation:none!important}
- .bar>i::after,.blbar>i::after{animation:none!important}
+ .bar>i::after{animation:none!important}
 }
 
-
-.gstage{margin:26px 0 10px;display:flex;justify-content:center;padding:30px 0 16px}
-.gstage .volt{width:100%}
-@media(max-width:620px){.gstage{padding:26px 0 12px}}
-.gstage .volt-bubble{transform:none;max-width:100%;width:max-content;margin-bottom:6px;
- overflow-wrap:anywhere;word-break:break-word;hyphens:auto;text-align:center}
-.gstage .volt-bubble{max-width:min(290px,100%)}
-/* v16: on phones the gate card is narrow - keep the bubble inside it. */
-@media(max-width:620px){
- .gstage{padding:20px 0 10px;margin:18px 0 8px}
- .gstage .volt-bubble{max-width:100%;font-size:12.5px;padding:9px 12px}
- .volt--lg{--vw:88px;--vh:82px}
-}
 /* ===== v15 · VOLT — 3D ROBOT MASCOT (ported from the robot-mascot kit) =====
    The original kit shipped its own paper/ink palette and a full-screen
    "scene". Here it is rebuilt on the app's own tokens (--surface, --border,
@@ -867,7 +743,6 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt--lg .volt-tip{width:12px;height:12px}
 .volt-tip::after{content:"";position:absolute;top:2px;left:3px;width:4px;height:4px;
  border-radius:50%;background:rgba(255,255,255,.85)}
-@keyframes voltBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 .volt[data-mood="excited"] .volt-tip{animation-duration:.4s;background:#e0a63a}
 .volt[data-mood="success"] .volt-tip{background:#16a34a}
 /* head */
@@ -926,42 +801,97 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt[data-mood="success"] .volt-mouth{width:38px;height:17px;border-radius:0 0 20px 20px}
 .volt--sm[data-mood="success"] .volt-mouth{width:24px;height:11px}
 /* back panel + password meter */
-.volt-panel{width:78%;padding:9% 7%;background:var(--volt-screen);border-radius:16px;
  display:flex;flex-direction:column;align-items:center;gap:7px}
-.volt-lights{display:flex;gap:5px}
-.volt-lights i{width:5px;height:5px;border-radius:50%;background:var(--a);animation:voltBob 1.8s ease-in-out infinite}
-.volt-lights i:nth-child(2){animation-delay:.3s;background:#e0a63a}
-.volt-lights i:nth-child(3){animation-delay:.6s;background:#16a34a}
-.volt-meter{display:flex;gap:4px}
-.volt-meter i{width:12px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--volt-shell) 26%,transparent);transition:background .25s ease}
-.volt--sm .volt-meter i{width:8px;height:11px}
-.volt-meter[data-lvl="1"] i.on{background:#ef5350}
-.volt-meter[data-lvl="2"] i.on{background:#ff9f43}
-.volt-meter[data-lvl="3"] i.on{background:#e0a63a}
-.volt-meter[data-lvl="4"] i.on{background:#16a34a}
-.volt-label{font-size:8.5px;font-weight:800;letter-spacing:1.4px;max-width:100%;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap;color:var(--volt-shell)}
-/* speech bubble */
-.volt-bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
- background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12.5px;
- font-weight:600;line-height:1.35;padding:8px 13px;border-radius:12px;width:max-content;
- max-width:min(250px,72vw);text-align:center;box-shadow:var(--shadow);z-index:3}
-.volt-bubble::after{content:"";position:absolute;top:calc(100% - 5px);left:50%;width:10px;height:10px;
- background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);
- transform:translateX(-50%) rotate(45deg)}
-.volt-bubble.pop{animation:voltPop .3s cubic-bezier(.34,1.56,.64,1)}
-@keyframes voltPop{from{transform:translateX(-50%) scale(.8)}to{transform:translateX(-50%) scale(1)}}
-/* gate + loader variants */
-.gate .volt,.blcard .volt{margin:0 auto 6px}
-.gate .volt-bubble{bottom:calc(100% + 12px)}
-.blcard .volt-bubble{display:none}
+.volt--sm  text-overflow:ellipsis;white-space:nowrap;color:var(--volt-shell)}
+/* v17 · extended expression set */
+.volt[data-mood="curious"] .volt-eye{height:28px;border-radius:50%}
+.volt--sm[data-mood="curious"] .volt-eye{height:18px}
+.volt[data-mood="curious"] .volt-mouth{width:10px;height:10px;border-radius:50%;transform:translateX(4px)}
+.volt[data-mood="bored"] .volt-eye{height:9px;border-radius:5px}
+.volt[data-mood="bored"] .volt-mouth{width:22px;height:3px;border-radius:2px;opacity:.6}
+.volt[data-mood="proud"] .volt-eye{height:13px;border-radius:50%}
+.volt[data-mood="proud"] .volt-mouth{width:26px;height:9px;border-radius:0 0 14px 14px}
+.volt[data-mood="confused"] .volt-eye:first-child{height:22px}
+.volt[data-mood="confused"] .volt-eye:last-child{height:13px;transform:translateY(3px)}
+.volt[data-mood="confused"] .volt-mouth{width:14px;height:6px;border-radius:6px;transform:rotate(-9deg)}
+.volt[data-mood="focused"] .volt-eye{height:16px;border-radius:5px;opacity:.9}
+.volt[data-mood="focused"] .volt-mouth{width:9px;height:3px;opacity:.7}
+.volt[data-mood="sleepy"] .volt-eye{height:6px;border-radius:4px;opacity:.65}
+.volt[data-mood="sleepy"] .volt-mouth{width:16px;height:7px;border-radius:50%;opacity:.6}
+.volt[data-mood="curious"] .volt-tip{background:var(--a2)}
+.volt[data-mood="proud"] .volt-tip{background:#16a34a}
+.volt[data-mood="confused"] .volt-tip{background:#d08324}
+.volt[data-mood="focused"] .volt-tip{background:var(--a);animation-duration:1.1s}
 /* reduced motion + the app's own gpu-lite switch */
 @media(prefers-reduced-motion:reduce){
- .volt-body,.volt-tip,.volt-lights i,.volt.is-spinning .volt-head,.volt-bubble.pop{animation:none!important}
- .volt-head{transition-duration:.01s}.volt-eyes{transition:none}
+ .volt-body,.volt-tip,}
+html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
+
+
+/* ================= v20 · auth gate, cloud status, leaderboard ================= */
+body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter:blur(3px);pointer-events:none;user-select:none}
+.gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
+ background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 26%,transparent),transparent 60%),
+            radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 26%,transparent),transparent 60%),
+            color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.gcard{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--border);border-radius:22px;
+ padding:30px 28px;box-shadow:0 30px 80px rgba(10,20,40,.28);animation:gin .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes gin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.gbrand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;font-size:14.5px;margin-bottom:22px}
+.gbrand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);font-family:var(--f)}
+.gcard h1{font-size:25px;line-height:1.2;margin-bottom:9px}
+.gsub{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.glist{list-style:none;display:grid;gap:9px;margin-bottom:22px}
+.glist li{display:flex;align-items:center;gap:10px;font-size:13px;padding:10px 12px;border-radius:11px;background:var(--soft);border:1px solid var(--border)}
+.glist li span{font-size:15px;line-height:1}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:14px;border-radius:13px;
+ background:var(--surface);border:1.5px solid var(--border);font-weight:700;font-size:14.5px;transition:.18s;color:var(--text)}
+.gbtn:hover{border-color:var(--a);box-shadow:0 8px 22px color-mix(in srgb,var(--a) 20%,transparent);transform:translateY(-1px)}
+.gbtn:disabled{opacity:.6;cursor:progress;transform:none}
+.gbtn.busy span::after{content:"…"}
+.gmsg{font-size:12.5px;color:var(--muted);text-align:center;margin-top:13px;line-height:1.5}
+.gmsg.bad{color:#dc2626;font-weight:600}
+.glink{display:block;margin:9px auto 0;font-size:12px;color:var(--muted);text-decoration:underline}
+.glink:hover{color:var(--a)}
+.gfoot{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);line-height:1.5}
+.syncdots{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0;display:inline-block;transition:.2s}
+.syncdots.bad{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
+.syncdots.ok{background:#16a34a;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 22%,transparent)}
+.syncdots.pend{background:#d08324;box-shadow:0 0 0 3px color-mix(in srgb,#d08324 22%,transparent)}
+.syncdots.busy{background:var(--a);animation:pl 1.4s infinite}
+.syncdots.off{background:var(--muted);opacity:.5}
+.lbctl{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.lbtoggle{flex:1;min-width:190px}
+.sw2{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:12px;background:var(--soft);border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer}
+.sw2 input{width:16px;height:16px;accent-color:var(--a);cursor:pointer}
+.lbctl select{min-width:190px;flex:1}
+.lbme{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--a) 14%,var(--surface)),color-mix(in srgb,var(--a2) 14%,var(--surface)));border:1px solid var(--a)}
+.lbrow{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;border:1px solid var(--border);background:var(--surface);margin-bottom:8px;transition:.16s}
+.lbrow:hover{border-color:var(--a);transform:translateX(2px)}
+.lbrow.me{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,transparent)}
+.lbrow.gold{border-color:#e0b53a;background:color-mix(in srgb,#e0b53a 11%,transparent)}
+.lbrow.silver{border-color:#b9c2cf;background:color-mix(in srgb,#b9c2cf 13%,transparent)}
+.lbrow.bronze{border-color:#c98a52;background:color-mix(in srgb,#c98a52 12%,transparent)}
+.lbrk{font-family:var(--fd);font-weight:800;font-size:13px;min-width:38px;text-align:center;flex-shrink:0}
+.lbi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:13.5px;
+ color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));flex-shrink:0}
+.lbm{flex:1;min-width:0;display:flex;flex-direction:column}
+.lbm b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbm span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbmeta{display:flex;gap:5px;flex-shrink:0}
+.lbxp{text-align:right;flex-shrink:0;min-width:64px}
+.lbxp b{display:block;font-family:var(--fd);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.lbxp span{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+@media(max-width:620px){
+ .gcard{padding:24px 20px;border-radius:18px}
+ .gcard h1{font-size:21px}
+ .lbmeta{display:none}
+ .lbrk{min-width:30px;font-size:11.5px}
+ .lbi{width:34px;height:34px;font-size:12.5px}
+ .lbxp{min-width:54px}
 }
-html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite .volt-lights i{animation:none!important}
-html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
+html.gpu-lite .gate{backdrop-filter:none!important}
 
 </style>
 </head>
@@ -1266,7 +1196,6 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="card"><h2 id="h-cal">Study streak · last 21 days</h2><div class="cal" id="cal"></div><p class="hint" style="margin:12px 0 0">One stage, task, flashcard or focus block lights up the day.</p></div>
   <div class="card"><h2 id="h-bd">Badges <span class="n" id="bdCount">0</span></h2><div class="bgrid" id="badges"></div></div>
 </section>
-</div>
 
 <section id="v-lb" class="view hidden">
   <div class="card">
@@ -1276,30 +1205,33 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
         <p class="hint">Ranked by total XP across every student using Command Center. Your own row is highlighted. Prefer not to be named? Switch to anonymous — your rank still counts.</p>
       </div>
       <div class="pqpills">
-        <button class="pqpill on" id="lbRefresh">↻ Refresh</button>
+        <button class="pqpill on" id="lbRefresh">&#8635; Refresh</button>
       </div>
     </div>
     <div class="lbctl">
-      <div class="lbtoggle" id="lbAnonWrap">
-        <label class="sw2"><input type="checkbox" id="lbAnonChk"><span>🕶️ Anonymous mode</span></label>
+      <div class="lbtoggle">
+        <label class="sw2"><input type="checkbox" id="lbAnonChk"><span>&#128374; Anonymous mode</span></label>
       </div>
       <select id="lbScope"><option value="global">Everyone</option><option value="anon">Anonymous players only</option></select>
       <span class="syncdots" id="syncDot" title="Cloud status"></span>
     </div>
     <div class="lbctl">
       <select id="lbOpt" class="lbtoggle" aria-label="Leaderboard visibility">
-        <option value="1">👁 Visible to everyone</option>
-        <option value="0">🔒 Hidden (private)</option>
+        <option value="1">Visible to everyone</option>
+        <option value="0">Hidden (private)</option>
       </select>
       <input class="inp" id="lbHandle" maxlength="18" placeholder="Nickname (e.g. aarav-2027)" aria-label="Leaderboard nickname" style="min-width:190px;flex:1">
-      <span class="srsb" id="lbHandleState">—</span>
+      <span class="srsb" id="lbHandleState">&mdash;</span>
     </div>
     <p class="pqhint" id="lbHandleHint" style="margin:-6px 0 14px">Pick a nickname — it is what other students see on the board. Names are checked automatically; slurs, abuse and impersonation are rejected.</p>
     <div id="lbMe" style="margin-bottom:14px"></div>
     <div id="lbBody"></div>
-    <p class="pqhint" id="lbStat">—</p>
+    <p class="pqhint" id="lbStat">&mdash;</p>
   </div>
 </section>
+</div>
+
+
 
 <footer>Cloud-synced with your Google account · Offline changes are queued and pushed automatically</footer>
 
@@ -1334,26 +1266,35 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="setrow"><div><b>Candidate name</b><span>Shown in the dashboard greeting</span></div><input class="inp" id="setName"></div>
   <div class="setrow"><div><b>Academic stream</b><span>Changes the loaded core subjects</span></div><select id="setStream"></select></div>
   <div class="setrow"><div><b>Theme</b><span>Light or dark mode</span></div><select id="setTheme"><option value="light">☀ Light</option><option value="dark">🌙 Dark</option></select></div>
-  <div class="setrow"><div><b>Colour palette</b><span>Tap a swatch to recolour the app</span></div><div class="pal" id="setPal"></div></div>
+  <div class="setrow"><div><b>Colour palette</b><span>Tap a swatch to recolour the app</span></div><div class="pal" id="setPal">
+  <div class="setrow"><div><b>Flashcard order</b><span>How new decks are arranged</span></div><select id="setFcOrd"><option value="chapter">Chapter order</option><option value="shuffle">Shuffle on open</option><option value="remember">Remember where I stopped</option></select></div>
+  <div class="setrow"><div><b>Chapter filter default</b><span>Applied on the Syllabus page</span></div><select id="setFilt"><option value="all">All chapters</option><option value="pending">Pending only</option><option value="progress">In progress</option><option value="mastered">Mastered</option></select></div>
+  <div class="setrow"><div><b>Start-up view</b><span>Which page opens first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="an">Analytics</option><option value="rw">Rewards</option><option value="lb">Leaderboard</option></select></div>
+  <div class="setrow"><div><b>Edit subjects &amp; electives</b><span>Reopen the full setup flow</span></div><button class="btn gh sm" id="setEdit">Edit &rarr;</button></div>
+  <div class="setrow"><div><b>Offline backup</b><span>Download a file, or copy and paste the text</span></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn sm" id="expBtn">&#11015; Export file</button><button class="btn gh sm" id="copyBtn">&#10697; Copy text</button><button class="btn gh sm" id="impBtn">&#11014; Import file</button><button class="btn gh sm" id="pasteBtn">&#9000; Paste text</button><input type="file" id="impFile" accept="application/json,.json" class="hidden"></div></div>
+  <div class="setrow"><div><b>Cloud sync</b><span id="setCloudStat">Checking&hellip;</span></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn gh sm" id="setSyncNow">Sync now</button><button class="btn gh sm" id="setSignOut">Sign out</button></div></div>
+  <div class="setrow"><div><b>Leaderboard</b><span>Appear on the global XP ranking</span></div><select id="setLbOpt"><option value="1">Visible to everyone</option><option value="0">Hidden (private)</option></select></div>
+  <div class="setrow"><div><b>Show me as anonymous</b><span>Rank is published, your name is not</span></div><select id="setLbAnon"><option value="0">Show my name</option><option value="1">Anonymous (Scholar #&hellip;)</option></select></div>
+  <div class="setrow"><div><b>Leaderboard nickname</b><span>Optional alias shown instead of your name</span></div><input class="inp" id="setLbHandle" maxlength="18" placeholder="e.g. aarav-2027"></div>
+  <div class="setrow"><div><b>Reset everything</b><span style="color:#dc2626">Deletes XP, badges and all progress</span></div><button class="btn rd sm" id="wipeBtn">Reset</button></div>
+  <div class="ma"><button class="btn" id="setSave">Done</button></div>
+</div></div>
   <div class="setrow"><div><b>Default task priority</b><span>Pre-selected when adding a task</span></div><select id="setPri"><option>High</option><option>Medium</option><option>Low</option></select></div>
   <div class="setrow"><div><b>Default timer mode</b><span>Loaded when Focus opens</span></div><select id="setTimer"><option value="pomo">Pomodoro 50/10</option><option value="mock">Mock 180/15</option><option value="sprint">Sprint 25/5</option></select></div>
   <div class="setrow"><div><b>Chapter filter default</b><span>Applied on the Syllabus page</span></div><select id="setFilt"><option value="all">All chapters</option><option value="pending">Pending only</option><option value="progress">In progress</option><option value="mastered">Mastered</option></select></div>
   <div class="setrow"><div><b>Flashcard order</b><span>How new decks are arranged</span></div><select id="setFcOrd"><option value="chapter">Chapter order</option><option value="shuffle">Shuffle on open</option><option value="remember">Remember where I stopped</option></select></div>
-  <div class="setrow"><div><b>Start-up view</b><span>Which page opens first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="rw">Rewards</option></select></div>
+  <div class="setrow"><div><b>Start-up view</b><span>Which page opens first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="rw">Rewards</option><option value="lb">Leaderboard</option></select></div>
   <div class="setrow"><div><b>Edit subjects &amp; electives</b><span>Reopen the full setup flow</span></div><button class="btn gh sm" id="setEdit">Edit →</button></div>
-  <div class="setrow"><div><b>Offline backup</b><span>Download a file, or copy and paste the text</span></div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn sm" id="expBtn">⬇ Export file</button><button class="btn gh sm" id="copyBtn">⧉ Copy text</button><button class="btn gh sm" id="impBtn">⬆ Import file</button><button class="btn gh sm" id="pasteBtn">⌨ Paste text</button><input type="file" id="impFile" accept="application/json,.json" class="hidden"></div></div>
   <div class="setrow"><div><b>Cloud sync</b><span id="setCloudStat">Checking…</span></div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn gh sm" id="setSyncNow">Sync now</button><button class="btn gh sm hidden" id="cloudRetry">Retry writes</button><button class="btn gh sm" id="setSignOut">Sign out</button></div></div>
-  <div class="setrow hidden" id="cloudQuar"><div><b style="color:#dc2626">Writes paused</b><span>Repeated write failures tripped the safety quarantine. Your data is safe on this device — retry to resume cloud sync.</span></div><button class="btn rd sm" id="cloudRetry2">Retry now</button></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn gh sm" id="setSyncNow">Sync now</button><button class="btn gh sm" id="setSignOut">Sign out</button></div></div>
   <div class="setrow"><div><b>Leaderboard</b><span>Appear on the global XP ranking</span></div><select id="setLbOpt"><option value="1">Visible to everyone</option><option value="0">Hidden (private)</option></select></div>
   <div class="setrow"><div><b>Show me as anonymous</b><span>Rank is published, your name is not</span></div><select id="setLbAnon"><option value="0">Show my name</option><option value="1">Anonymous (Scholar #…)</option></select></div>
   <div class="setrow"><div><b>Leaderboard handle</b><span>Optional alias shown instead of your name</span></div><input class="inp" id="setLbHandle" maxlength="18" placeholder="e.g. aarav-2027"></div>
-  <div class="setrow"><div><b>Reset everything</b><span style="color:#dc2626">Deletes XP, badges and all progress</span></div><button class="btn rd sm" id="wipeBtn">Reset</button></div>
-  <div class="ma"><button class="btn" id="setSave">Done</button></div>
-</div></div>
-
-<div class="ov hidden dlgov" id="dlgOv"><div class="md" style="max-width:470px">
+  <div class="setrow"><div><b>Offline backup</b><span>Download a file, or copy and paste the text</span></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn sm" id="expBtn">⬇ Export file</button><button class="btn gh sm" id="copyBtn">⧉ Copy text</button><button class="btn gh sm" id="impBtn">⬆ Import file</button><button class="btn gh sm" id="pasteBtn">⌨ Paste text</button><input type="file" id="impFile" accept="application/json,.json" class="hidden"></div></div>
+  <div class="ov hidden dlgov" id="dlgOv"><div class="md" style="max-width:470px">
   <h2 id="dlgT">Confirm</h2>
   <div class="sbt" id="dlgM"></div>
   <input class="inp hidden" id="dlgIn" style="width:100%;margin-bottom:6px">
@@ -1361,36 +1302,10 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="ma"><button class="btn gh" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">Confirm</button></div>
 </div></div>
 
+
 <div class="gate hidden" id="gate">
   <div class="gcard">
     <div class="gbrand"><span class="logo">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
-    <div class="gstage">
-      <div class="volt volt--lg" data-volt="1" data-mood="idle" role="img" aria-label="Volt, your study companion robot">
-  <div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Hi. I'm Volt. Sign in and I'll keep score.</span></div>
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">NOT LOOKING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-    </div>
     <h1>Your board-prep workspace</h1>
     <p class="gsub">Sign in to sync your syllabus progress, XP, streak and rank across every device you study on.</p>
     <ul class="glist">
@@ -1405,54 +1320,6 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
     <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
     <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
     <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
-  </div>
-</div>
-
-<div class="gate hidden" id="bootLoader" role="status" aria-live="polite" aria-label="Loading your workspace">
-  <div class="blcard">
-    <div class="blbrand"><span class="blmark">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
-    <div class="volt volt--md" data-volt="1" data-mood="idle" data-sfx="" role="img" aria-label="Volt, your study companion robot">
-  
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">RESTORING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-    <div class="blring">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="9"/>
-        <circle id="blRing" cx="60" cy="60" r="52" fill="none" stroke="url(#gBl)" stroke-width="9"
-                stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
-                style="transition:stroke-dashoffset .3s linear"/>
-        <defs><linearGradient id="gBl" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/>
-        </linearGradient></defs>
-      </svg>
-      <div class="blpct"><span id="blPct">0</span><i>%</i></div>
-    </div>
-    <div class="bltitle">Restoring your workspace</div>
-    <div class="blsub" id="blSub">Connecting to your Google account&hellip;</div>
-    <div class="blbar"><i id="blBar"></i></div>
-    <div class="blsteps" id="blSteps"></div>
-    <div class="blfoot">Your syllabus progress, XP and streak are syncing in the background.</div>
   </div>
 </div>
 
@@ -1646,7 +1513,7 @@ const esc=s=>(s+"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"'
 const today=()=>new Date().toISOString().slice(0,10);
 const cap=s=>(s||"").replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
 function blank(){return{name:"",stream:"",subjects:[],custom:[],chapters:{},todos:[],mistakes:[],theme:"light",p:"indigo",filter:"all",view:"home",open:{},co:{},xp:0,badges:[],streak:0,last:"",days:[],xpLog:{d:"",n:0,keys:{}},hist:{},stats:{units:0,tasks:0,blocks:0,mocks:0,mins:0,flips:0,known:0,fadd:0,pyq:0,reviews:0},quest:{d:"",stages:0,tasks:0,focus:0,cards:0,got:{},reviews:0},fc:{known:{},custom:{},xp:{}},formulas:{},pyq:{solved:{},saved:{},marked:{}},
- srs:{},srslog:{},planDone:{d:"",ids:{}},prefs:{defPri:"Medium",defTimer:"pomo",fcOrder:"chapter",railCollapsed:false},cloud:{lbOptIn:true,lbAnon:false,lbHandle:""},syncRev:0}}
+ srs:{},srslog:{},planDone:{d:"",ids:{}},prefs:{defPri:"Medium",defTimer:"pomo",fcOrder:"chapter",railCollapsed:false},}}
 try{Object.defineProperty(window,"S",{get:function(){return S},set:function(v){S=v},configurable:true})}catch(e){window.S=S}
 let S=(function(){try{const r=STORE.get(KEY);return r?Object.assign(blank(),JSON.parse(r)):null}catch(e){return null}})();
 if(!S)S=blank();window.S=S;
@@ -1695,7 +1562,7 @@ function pct(c){const x=cnt(c);return x.t?Math.round(x.d/x.t*100):0}
 function total(){let d=0,t=0;(S.subjects||[]).forEach(function(c){const x=cnt(c);d+=x.d;t+=x.t});return{d:d,t:t,p:t?Math.round(d/t*100):0}}
 
 /* ==========================================================================
-   v10 · REGULATED XP SYSTEM  (1 XP per action, leaderboard-fair)
+   v10 · REGULATED XP SYSTEM  (1 XP per action, rank-fair)
    --------------------------------------------------------------------------
    R-XP-1  SINGLE RATE      Every completed action is worth exactly XP_RATE.
                             addXp() clamps ANY positive request to XP_RATE, so
@@ -1733,7 +1600,7 @@ function xpAward(key,e){
  if(key)L.keys[key]=1;
  L.n+=XP_RATE;
  addXp(XP_RATE,e);
- try{if(window.Volt){Volt.mood("excited");Volt.say(Volt.line("xp",{n:XP_RATE}))}}catch(x){}
+ 
  return XP_RATE;
 }
 function xpUndo(n){addXp(-Math.abs(n||XP_RATE))}
@@ -1743,11 +1610,11 @@ function addXp(n,e){
  /* R-XP-1: a positive grant can never exceed the single regulated rate. */
  const grant=n>0?Math.min(n,XP_RATE):n;
  S.xp=Math.max(0,S.xp+grant);
- if(window.Cloud&&grant>0){Cloud.touch();try{Cloud.publish()}catch(x){}}
+
  if(grant>0&&e)pop("+"+grant+" XP",e);
  const after=lvOf(S.xp);
  if(after>before){confetti();toast("Level "+after+" — "+rankOf(after).n+"!","crown");
-  try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("level",{l:after,rank:rankOf(after).n}))}}catch(x){}}
+  try{if(window.Volt){Volt.mood("success");Volt.spin()}}catch(x){}}
  checkBadges();
 }
 function pop(txt,e){
@@ -1773,7 +1640,7 @@ function touchDay(){
  const set={};(S.days||[]).concat([d]).forEach(function(k){set[k]=1});
  S.days=Object.keys(set).sort().slice(-60);
  addXp(XP_RATE);toast("Day "+S.streak+" streak · +"+XP_RATE+" XP","flame");
- try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("streak",{s:S.streak}))}}catch(x){}
+ 
  if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
  const h=new Date().getHours()+new Date().getMinutes()/60;
  if(h<6.5)badge("early");
@@ -1783,7 +1650,7 @@ function badge(id){
  if(S.badges.indexOf(id)>=0)return;
  S.badges.push(id);const b=BADGES.find(x=>x.id===id);
  confetti();toast("Badge unlocked: "+b.n,b.ic);addXp(XP_RATE);
- try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("badge"))}}catch(x){}
+ 
 }
 function checkBadges(){
  const t=total(),st=S.stats,L=lvOf(S.xp);
@@ -1820,7 +1687,7 @@ function quest(k,n){
 /* ===== SETUP ===== */
 let D={name:"",stream:"",el:[],cus:[]};
 function openSetup(){
- try{if(window.Volt){Volt.mood("watching");Volt.say(Volt.line("setup"))}}catch(x){}
+ 
  D={name:S?S.name:"",stream:S?S.stream:"",el:S?(S.subjects||[]).filter(c=>DB.electives.indexOf(c)>=0):[],cus:S?(S.custom||[]).slice():[]};
  $("#ov").classList.remove("hidden");step(1);$("#nameIn").value=D.name;
  $("#cWrap").classList.add("hidden");$("#cToggle").textContent="+ Add a custom subject";
@@ -2062,7 +1929,7 @@ function setView(v){
  $$("#nav .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
  if(v==="an")safe(function(){anRender()},"an view");
  if(v==="rw")renderRewards();
- if(v==="lb")safe(function(){LB.render()},"lb view");
+ 
  if(v==="fc")safe(function(){window.fcInit&&window.fcInit()},"fc view");
  if(v==="fm")safe(function(){window.fmInit&&window.fmInit()},"fm view");
  if(v==="pyq")safe(function(){window.pyqInit&&window.pyqInit()},"pyq view");
@@ -2254,8 +2121,8 @@ function subjects(){
   S.chapters[c][k][j]=on?1:0;
   if(on){touchDay();S.stats.units++;xpAward("stage|"+c+"|"+k+"|"+j,cb.closest(".stg"));quest("stages",1);
    if(S.chapters[c][k].every(Boolean)){xpAward("chapmaster|"+c+"|"+k);confetti();toast("Chapter mastered · +"+XP_RATE+" XP","check");
-    try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("chapter"))}}catch(x){}}
-   else{try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("stage"))}}catch(x){}}
+    }
+   else{}
    if(pct(c)===100){confetti();toast(info(c).name+" fully mastered!","crown")}
   }else{S.stats.units=Math.max(0,S.stats.units-1);xpUndo()}
   save();subjects();progress();hud();
@@ -2296,7 +2163,7 @@ function todos(){
  $$("#tdList input").forEach(function(c){c.onchange=function(){
   const i=+c.dataset.i;S.todos[i].done=c.checked;
   if(c.checked){touchDay();S.stats.tasks++;xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"));quest("tasks",1);
-   try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("task"))}}catch(x){}}
+   }
   save();todos();hud();
  }});
  $$("#tdList [data-r]").forEach(function(b){b.onclick=function(){S.todos.splice(+b.dataset.r,1);save();todos()}});
@@ -2372,7 +2239,7 @@ $$(".mp").forEach(function(p){p.onclick=function(){
 }});
 $("#tGo").onclick=function(){
  if(run){clearInterval(run);run=null;syncGo();toast("Paused","clock");
-  try{if(window.Volt){Volt.mood("idle");Volt.say(Volt.line("focusPause"))}}catch(x){}return}
+  return}
  run=setInterval(function(){
   left--;
   if(ph==="w"&&left%60===0&&left>0){S.stats.mins++;save()}
@@ -2382,7 +2249,7 @@ $("#tGo").onclick=function(){
     if(md==="mock")S.stats.mocks++;
     xpAward("focus|"+today()+"|"+md,$("#tD"));quest("focus",1);confetti();
     toast("Block complete · +"+TM[md].xp+" XP","trophy");
-    try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("focusDone"))}}catch(x){}
+    
     ph="b";left=TM[md].b;save();hud();progress();
    }else{ph="w";left=TM[md].w;toast("Break over — back in","bolt")}
   }
@@ -2390,7 +2257,7 @@ $("#tGo").onclick=function(){
  },1000);
  syncGo();
  toast("Timer running. Phone face down.","bolt");
- try{if(window.Volt){Volt.mood("watching");Volt.say(Volt.line("focusOn"))}}catch(x){}
+ 
 };
 $("#tReset").onclick=function(){clearInterval(run);run=null;ph="w";left=TM[md].w;tr();syncGo()};
 $("#fsBtn").onclick=function(){
@@ -2448,7 +2315,7 @@ function renderLadder(L){
  }).join("");
 }
 
-/* ===== BACKUP: file, data URI, then copy/paste ===== */
+/* ===== BACKUP: file, data URI, then copy/paste (local only) ===== */
 function backupText(){return JSON.stringify(S,null,2)}
 function pasteWindow(txt,msg){
  dialog({title:"Backup text",msg:msg,textarea:true,value:txt,select:true,ok:"Done",hideCancel:true});
@@ -2532,7 +2399,7 @@ $("#wipeBtn").onclick=function(){
    $("#toast").classList.remove("on");
    openSetup();
    toast("Everything reset","shield");
-   try{if(window.Volt){Volt.mood("idle");Volt.say(Volt.line("wiped"))}}catch(x){}
+   
   }
  });
 };
@@ -2734,7 +2601,6 @@ if(S&&S.stream){
  S.fc=Object.assign({known:{},custom:{}},S.fc);
  if(!S.quest||!S.quest.got)S.quest=Object.assign(blank().quest,S.quest||{});
  S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
- S.cloud=Object.assign(blank().cloud,S.cloud);
  if(S.last&&S.last!==today()){
   const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
   if(S.last!==y)S.streak=0;
@@ -2743,9 +2609,7 @@ if(S&&S.stream){
  applyRingSize();
  render();
  restoreModules();
- /* v12: first paint is done - let the boot loader start its exit ramp. */
- try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
-}else if(window.Cloud&&Cloud.user)openSetup();
+}
 tr();syncGo();tick();
 }
 /* Every module entry point is optional and individually guarded: one broken
@@ -2770,11 +2634,9 @@ window.subs=subs; window.chaptersOf=chaptersOf; window.info=info;
 /* fcRestore comes from flashcards.js; this stub applies only if that module
    failed to load, so the panel still shows something useful instead of nothing. */
 window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit()}catch(e){}};
-/* v8 boot: the auth gate is shown immediately; Cloud.init() runs on window load */
-if(!(S&&S.stream)){try{document.body.classList.add("locked");var _g=document.getElementById("gate");if(_g)_g.classList.remove("hidden");}catch(e){}}
 /* ===== GLOBAL KEYBOARD SHORTCUTS ===== */
 (function(){
- const VIEWKEYS=["home","syl","fc","fm","pyq","todo","focus","an","rw","lb"];
+ const VIEWKEYS=["home","syl","fc","fm","pyq","todo","focus","an","rw"];
  function typing(){
   const a=document.activeElement;if(!a)return false;
   return /input|textarea|select/i.test(a.tagName)||a.isContentEditable;
@@ -2793,7 +2655,7 @@ if(!(S&&S.stream)){try{document.body.classList.add("locked");var _g=document.get
  });
  function shortcutSheet(){
   const rows=[
-   ["1 – 9","Jump to a view (Overview → Leaderboard)"],
+   ["1 – 9","Jump to a view (Overview → Rewards)"],
    ["T","Go to Tasks and start typing"],
    ["\\","Collapse / expand the left rail (or just press any key outside a field)"],
    ["?","This shortcut sheet"],
@@ -2814,1870 +2676,6 @@ if(!(S&&S.stream)){try{document.body.classList.add("locked");var _g=document.get
 
 window.renderPlan=renderPlan;
 window.srsGrade=srsGrade;window.srsDue=srsDue;
-
-/* ==========================================================================
-   v8 · GOOGLE AUTH · FIRESTORE CLOUD SYNC · GLOBAL LEADERBOARD
-   --------------------------------------------------------------------------
-   Auth  : Firebase Auth, Google provider ONLY. No guest / anonymous sign-in.
-   Data  : one Firestore doc per user  ->  users/{uid}
-   Rank  : one Firestore doc per user  ->  leaderboard/{uid}
-   Both collections are written from the client; deploy the rules shown in
-   the comments at the bottom of this block.
-   ========================================================================== */
-const FB_CONFIG={apiKey:"AIzaSyBQXcb-NqSCtG84_kKZ6E6yaBTvP6snM4Y",authDomain:"kognis-e485f.firebaseapp.com",projectId:"kognis-e485f",storageBucket:"kognis-e485f.firebasestorage.app",messagingSenderId:"588137750104",appId:"1:588137750104:web:4e33f8f0e9eb5d9ed5342d"};
-const CDN="https://www.gstatic.com/firebasejs/10.12.5/";
-const LS_MIRROR="acc_board_2027_cloud_mirror";
-
-/* ---------- tiny helpers ---------- */
-function authErr(e){
- const c=(e&&e.code)||"";
- if(c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in window closed before finishing.";
- if(c.indexOf("popup-blocked")>=0)return "Your browser blocked the sign-in window. Allow pop-ups for this page and retry.";
- if(c.indexOf("unauthorized-domain")>=0)return "This domain is not authorised in Firebase Auth → Settings → Authorised domains.";
- if(c.indexOf("operation-not-allowed")>=0)return "Google sign-in is disabled in the Firebase console. Enable it under Authentication → Sign-in method.";
- if(c.indexOf("network")>=0)return "Network problem reaching Firebase. Check your connection.";
- if(c.indexOf("permission-denied")>=0)return "Firestore rules rejected the write. Publish the rules from the setup notes.";
- return (e&&e.message)?e.message:"Something went wrong. Try again.";
-}
-function initials(n){
- const parts=(n||"").trim().split(/\s+/).filter(Boolean);
- if(!parts.length)return "?";
- return (parts[0][0]+(parts.length>1?parts[parts.length-1][0]:"")).toUpperCase();
-}
-function anonName(uid){
- let h=0;for(let i=0;i<(uid||"").length;i++)h=(h*31+uid.charCodeAt(i))>>>0;
- return "Scholar #"+String(1000+(h%9000));
-}
-function cloudHandle(){
- const c=(S&&S.cloud)||{};
- if(c.lbHandle&&c.lbHandle.trim())return c.lbHandle.trim().slice(0,18);
- return dispName();
-}
-function cloudPublicName(){
- const c=(S&&S.cloud)||{};
- if(c.lbAnon)return (c.lbHandle&&c.lbHandle.trim())?c.lbHandle.trim().slice(0,18):anonName(Cloud.uid);
- return cloudHandle();
-}
-
-/* ==========================================================================
-   STRICT DATA REGULATIONS  (DB + LEADERBOARD)
-   --------------------------------------------------------------------------
-   These constants and validators are the single authority for what may be
-   written to Firestore. No other code path may call setDoc on users/ or
-   leaderboard/ — everything routes through Cloud._doPush / Cloud._lbSend,
-   both of which validate first. The matching server-side rules are printed at
-   the bottom of this file; client rules are a convenience, server rules are
-   the enforcement.
-   ========================================================================== */
-const DB_MIN_GAP_MS=800;             /* v16 R-DB-1  was 3000 - felt like nothing synced */
-const DB_MAX_PUSH_PER_MIN=12;        /* R-DB-3  state pushes per rolling minute   */
-const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
-const LB_MIN_GAP_MS=4000;            /* v16 R-LB-1  was 15000 - board lagged badly */
-const LB_MAX_PUB_PER_MIN=4;          /* R-LB-2  board publishes per rolling minute*/
-
-/* ==========================================================================
-   NICKNAME SANITISER  —  blocks slurs, abuse and impersonation
-   --------------------------------------------------------------------------
-   1. NFKD-normalise + strip diacritics   -> "fück" becomes "fuck"
-   2. Fold common leetspeak glyphs        -> "f4g" / "f@g" become "fag"
-   3. Build a "squeezed" letters-only form -> catches "f u c k", "f.u.c.k",
-      "fu-ck" and "f_u_c_k" with one substring test.
-   4. Reject reserved / impersonation tokens (admin, cbse, official, ...).
-   5. Reject all-digit, letter-free, repeated-character and link-bearing names.
-   ========================================================================== */
-const NICK_BLOCK=[
- "fuck","fuk","fck","fuxk","phuck","motherfuck","fack","fak","fuc","fuk","fuq","f4ck","fak","shit","bullshit","cunt","pussy","cock","dick",
- "penis","vagina","boobs","tits","titties","blowjob","handjob","anal","anus","dildo","horny","orgasm",
- "porn","porno","nude","nudes","rape","rapist","molest","pedo","paedo","pedophile","incest",
- "nigger","nigga","nigr","coon","darkie","wetback","spic","chink","gook","kike","yid",
- "paki","raghead","towelhead","sandnigger","beaner","gringo","redskin","injun",
- "fag","faggot","fagot","homo","dyke","tranny","trannie","shemale","retard","retarded","spastic","mong",
- "chamar","bhangi","choora","chura","dhobi","kallu","kalu","madrasi","bihari","chinki",
- "bitch","bastard","asshole","arsehole","arse","damn","crap","piss","wanker","twat","prick",
- "slut","whore","skank","douche","douchebag","dumbass","jackass","scumbag","dipshit","moron",
- "idiot","imbecile","loser","stupid","dumb","ugly","fatso","kys","killyourself",
- "worthless","garbage","noob","scrub","beggar","gawar","kamina","kamine",
- "harami","haramkhor","badmash","chutiya","chutya","gandu","gaand",
- "gand","lund","lauda","loda","bhosdi","bhosdike","madarchod","madarchood","behenchod","bhenchod",
- "bsdk","mkc","bkl","randi","raand","kutti","kutta","kutiya",
- "sala","saala","haramzada","haramzade","nalayak","nikamma","bewakoof","bewaqoof","pagal","paagal",
- "terrorist","terror","jihadi","jihad","bomb","bombing","kill","murder","stab","shoot","shooter",
- "weapon","massacre","genocide","lynch",
- "cocaine","heroin","meth","weed","ganja","charas","suicide","selfharm","cutmyself",
- "admin","administrator","moderator","owner","sysop","official","verified","staff",
- "support","helpdesk","teacher","principal","examiner","invigilator","cbse","ncert","kendriya",
- "deepseek","openai","google","firebase","commandcenter","commandcentre","realtopper"
-];
-const NICK_FOLD={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","9":"g","@":"a","$":"s",
- "!":"i","|":"l","+":"t","(":"c",")":"o","[":"c","]":"o","{":"c","}":"o",
- "\u00df":"ss","\u00e6":"ae","\u00f8":"o","\u0111":"d","\u00f0":"d","\u00fe":"th"};
-const NICK_RESERVED=/^(you|me|admin|mod|owner|staff|official|cbse|board)$/;
-
-function nickFold(s){
- let t=String(s==null?"":s);
- try{t=t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
- t=t.toLowerCase();
- let o="";
- for(let i=0;i<t.length;i++){const c=t[i];o+=Object.prototype.hasOwnProperty.call(NICK_FOLD,c)?NICK_FOLD[c]:c}
- return o;
-}
-function nickSqueeze(s){return nickFold(s).replace(/[^a-z]/g,"")}
-/* second fold: "4" is used for both "a" and "u" in leetspeak, so test both. */
-function nickSqueezeAlt(s){
- const t=String(s==null?"":s).toLowerCase().replace(/4/g,"u");
- let o="";for(let i=0;i<t.length;i++){const c=t[i];o+=Object.prototype.hasOwnProperty.call(NICK_FOLD,c)?NICK_FOLD[c]:c}
- return o.replace(/[^a-z]/g,"");
-}
-/* Returns {ok:true,value} or {ok:false,reason} */
-function validateNickname(raw){
- const s=String(raw==null?"":raw).trim();
- if(!s)return {ok:false,reason:"Pick a nickname — it cannot be empty."};
- if(s.length<3)return {ok:false,reason:"Nickname must be at least 3 characters."};
- if(s.length>LB_NAME_MAX)return {ok:false,reason:"Nickname must be "+LB_NAME_MAX+" characters or fewer."};
- if(!LB_NAME_RE.test(s))return {ok:false,reason:"Use only letters, numbers, spaces and . _ # -"};
- if(!/\p{L}/u.test(s))return {ok:false,reason:"Nickname must contain at least one letter."};
- if(/^\d+$/.test(s))return {ok:false,reason:"Nickname cannot be only numbers."};
- if(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\ufeff]/.test(s))
-  return {ok:false,reason:"Nickname contains hidden characters."};
- if(/(.)\1{4,}/u.test(s))return {ok:false,reason:"Too many repeated characters."};
- if(/(https?:|www\.|\.com|\.in|@gmail|whatsapp|telegram|instagram|t\.me)/i.test(s))
-  return {ok:false,reason:"Links and contact details are not allowed in a nickname."};
- const squeezed=nickSqueeze(s);
- const alt=nickSqueezeAlt(s);
- const folded=nickFold(s).replace(/\s+/g," ").trim();
- for(let i=0;i<NICK_BLOCK.length;i++){
-  const bad=nickSqueeze(NICK_BLOCK[i]);
-  if(!bad)continue;
-  if(squeezed.indexOf(bad)>=0||alt.indexOf(bad)>=0||folded.indexOf(NICK_BLOCK[i])>=0)
-   return {ok:false,reason:"That nickname contains language we do not allow. Please choose another."};
- }
- if(NICK_RESERVED.test(squeezed))return {ok:false,reason:"That nickname is reserved."};
- return {ok:true,value:s};
-}
-const LB_NAME_MAX=18;                /* R-LB-4  display-name length cap           */
-const LB_NAME_RE=/^[\p{L}\p{N} ._#-]*$/u;   /* letters, digits, space . _ # -     */
-
-/* ---- shared field guards ---- */
-function isInt(v,lo,hi){return typeof v==="number"&&isFinite(v)&&Math.floor(v)===v&&v>=lo&&v<=hi}
-function isStr(v,max){return typeof v==="string"&&v.length<=max}
-
-/* ---- R-DB-5 : full workspace validation before a state write ---- */
-function validateState(st){
- if(!st||typeof st!=="object")return {ok:false,reason:"no workspace state"};
- if(!isStr(st.name,60))return {ok:false,reason:"name is not a string"};
- if(!isStr(st.stream,20))return {ok:false,reason:"stream is not a string"};
- if(!Array.isArray(st.subjects))return {ok:false,reason:"subjects must be a list"};
- if(st.subjects.length>40)return {ok:false,reason:"too many subjects"};
- if(!isInt(st.xp,0,5000000))return {ok:false,reason:"XP out of range"};
- if(!isInt(st.streak,0,4000))return {ok:false,reason:"streak out of range"};
- if(!Array.isArray(st.badges)||st.badges.length>200)return {ok:false,reason:"badges malformed"};
- if(st.stats&&typeof st.stats==="object"){
-  const lim={units:100000,tasks:100000,blocks:100000,mocks:10000,mins:10000000,flips:1000000,known:1000000,fadd:100000,pyq:100000};
-  for(const k in lim){if(st.stats[k]!=null&&!isInt(st.stats[k],0,lim[k]))return {ok:false,reason:"stat "+k+" out of range"}}
- }
- if(st.chapters&&typeof st.chapters==="object"){
-  const codes=Object.keys(st.chapters);
-  if(codes.length>40)return {ok:false,reason:"too many chapter maps"};
-  for(let i=0;i<codes.length;i++){
-   const m=st.chapters[codes[i]];
-   if(!m||typeof m!=="object")return {ok:false,reason:"chapter map malformed"};
-   const keys=Object.keys(m);
-   if(keys.length>400)return {ok:false,reason:"too many chapters in "+codes[i]};
-   for(let j=0;j<keys.length;j++){
-    const a=m[keys[j]];
-    if(!Array.isArray(a)||a.length!==4)return {ok:false,reason:"stage array malformed"};
-    for(let k=0;k<4;k++)if(a[k]!==0&&a[k]!==1)return {ok:false,reason:"stage values must be 0 or 1"};
-   }
-  }
- }
- if(st.todos&&(!Array.isArray(st.todos)||st.todos.length>2000))return {ok:false,reason:"task list malformed"};
- if(st.mistakes&&(!Array.isArray(st.mistakes)||st.mistakes.length>2000))return {ok:false,reason:"note list malformed"};
- if(!isInt(st.syncRev||0,0,10000000))return {ok:false,reason:"syncRev out of range"};
- return {ok:true};
-}
-
-/* ---- R-LB-4 : the ONLY builder for a leaderboard document ---- */
-function buildLbPayload(){
- const c=(S&&S.cloud)||{};
- const xp=Math.max(0,Math.floor(S.xp||0));
- const level=Math.min(lvOf(xp),12);   /* rules ladder ends at 12 */
- let rawName=cloudPublicName()||"Student";
- /* R-LB-8 : a nickname that fails the sanitiser must never reach the board.
-    Fall back to the deterministic anonymous handle instead of publishing abuse. */
- const nickChk=validateNickname(rawName);
- if(!nickChk.ok){
-  rawName=c.lbAnon?anonName(Cloud.uid):("Student "+String(anonName(Cloud.uid)).replace(/\D/g,"").slice(0,4));
-  if(!validateNickname(rawName).ok)rawName=anonName(Cloud.uid);
- }
- const nm=String(rawName).replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,LB_NAME_MAX)||"Student";
- return {
-  name:nm,
-  realName:String(S.name||"Student").slice(0,60),
-  anon:!!c.lbAnon,
-  optIn:c.lbOptIn!==false,
-  xp:xp,
-  level:level,
-  rank:rankOf(level).n,
-  streak:Math.max(0,Math.floor(S.streak||0)),
-  ready:Math.max(0,Math.min(100,Math.round(total().p||0))),
-  scrubbed:false,
-  schema:1,
-  updated:Cloud.api?Cloud.api.serverTimestamp():null
- };
-}
-
-/* ---- R-LB-4 : leaderboard field validation ---- */
-function validateLb(p){
- if(!p||typeof p!=="object")return {ok:false,reason:"no payload"};
- if(!isStr(p.name,LB_NAME_MAX))return {ok:false,reason:"name too long"};
- if(p.name.length<1)return {ok:false,reason:"name empty"};
- if(!LB_NAME_RE.test(p.name))return {ok:false,reason:"name has disallowed characters"};
- if(!validateNickname(p.name).ok)return {ok:false,reason:"name fails the content filter"};
- if(typeof p.anon!=="boolean")return {ok:false,reason:"anon flag not boolean"};
- if(typeof p.optIn!=="boolean")return {ok:false,reason:"optIn flag not boolean"};
- if(!isInt(p.xp,0,5000000))return {ok:false,reason:"XP out of range"};
- if(!isInt(p.level,1,999))return {ok:false,reason:"level out of range"};
- if(!isStr(p.rank,40))return {ok:false,reason:"rank label too long"};
- if(!isInt(p.streak,0,4000))return {ok:false,reason:"streak out of range"};
- if(!isInt(p.ready,0,100))return {ok:false,reason:"readiness must be 0-100"};
- if(p.level!==lvOf(p.xp))return {ok:false,reason:"level does not match XP"};
- return {ok:true};
-}
-
-
-/* ==========================================================================
-   v9 · STATE COMPRESSION  (keeps the 5 GB Firestore quota comfortable)
-   --------------------------------------------------------------------------
-   A CBSE workspace is mostly repetitive keys and 4-slot stage arrays. We
-   shrink it in three lossless passes before it ever reaches the network:
-
-     1. DICTIONARY  long field names -> short codes (chapters -> c, subjects
-                    -> s, mistakes -> m, ...). Biggest single win.
-     2. PACK        [0,1,1,0] stage arrays -> "0110" bit strings.
-     3. STRIP       empty strings/arrays/objects and default values removed.
-
-   Then, when the browser supports it, the JSON is gzipped with
-   CompressionStream and base64url-encoded. Typical workspace: ~70-85% smaller
-   on the wire. Everything is reversible - decompress() restores the exact
-   object, and a plain-JSON fallback keeps old browsers working.
-
-   Quota maths: a 60 KB workspace at ~80% saving is ~12 KB per write. Even at
-   the 12 writes/minute ceiling that is ~8.6 MB/hour worst case, so the 5 GB
-   free tier lasts for years of normal use.
-   ========================================================================== */
-const DICT={
- name:"n",stream:"st",subjects:"sj",custom:"cu",chapters:"ch",todos:"td",
- mistakes:"mk",theme:"th",p:"pl",filter:"fl",view:"vw",open:"op",co:"co",
- xp:"xp",badges:"bg",streak:"sk",last:"lt",days:"dy",stats:"sx",quest:"q",
- fc:"fc",formulas:"fo",pyq:"pq",srs:"sr",srslog:"sl",planDone:"pd",
- prefs:"pf",cloud:"cl",syncRev:"rv",tagline:"tg",saved:"sv",known:"kn",
- custom_cards:"cc",text:"t",subj:"u",pri:"r",done:"d",date:"dt",code:"cd",
- ch:"c",n:"nm",f:"fm",d:"ds",e:"e",i:"iv",l:"lg",ids:"id",got:"g",
- stages:"sg",tasks:"tk",focus:"fc2",cards:"cr",reviews:"rw",units:"un",
- blocks:"bk",mocks:"mo",mins:"mi",flips:"fp",fadd:"fa",lbOptIn:"oi",
- lbAnon:"an",lbHandle:"hh",defPri:"dp",defTimer:"dtm",fcOrder:"fco",
- railCollapsed:"rc",idx:"ix",key:"ky",q:"qq",a:"aa",filter2:"f2",
- solved:"so",marked:"ma",value:"v",title:"ti",interval:"it",ease:"ez",
- reps:"rp",due:"du",lastGrade:"lg2",state:"s",rev:"r",updated:"up",
- email:"em",schema:"sc",scrubbed:"sb",realName:"rn",optIn:"oi2",
- level:"lv",rank:"rk",ready:"rd",anon:"an2",streak2:"sk2"
-};
-const DICT_R={};for(const k in DICT)DICT_R[DICT[k]]=k;
-
-function _packStages(a){
- if(!Array.isArray(a))return a;
- if(a.length===4&&a.every(function(v){return v===0||v===1||v===true||v===false}))
-  return a.map(function(v){return v?1:0}).join("");
- return a;
-}
-function _unpackStages(v){
- if(typeof v!=="string"||v.length!==4||!/^[01]{4}$/.test(v))return v;
- return v.split("").map(function(c){return c==="1"?1:0});
-}
-/* v9.1: only null/undefined/"" are droppable. Empty arrays and empty objects
-   are load-bearing in this app (S.todos.unshift, S.quest.got[k]=1, S.srs[id]=...)
-   so they MUST survive a round trip. Dropping them caused undefined crashes. */
-function _isEmpty(v){
- return v===null||v===undefined;
-}
-/* recursive dictionary + pack + strip */
-function packState(o){
- if(Array.isArray(o)){
-  /* arrays are positional - never drop elements, or indices shift */
-  return o.map(packState);
- }
- if(o&&typeof o==="object"){
-  const out={};
-  for(const k in o){
-   if(!Object.prototype.hasOwnProperty.call(o,k))continue;
-   const v=packState(o[k]);
-   if(_isEmpty(v))continue;
-   out[DICT[k]||k]=v;
-  }
-  return out;
- }
- return o;
-}
-function unpackState(o){
- if(Array.isArray(o)){
-  const arr=o.map(unpackState);
-  return _unpackStages(arr);
- }
- if(o&&typeof o==="object"){
-  const out={};
-  for(const k in o){
-   if(!Object.prototype.hasOwnProperty.call(o,k))continue;
-   out[DICT_R[k]||k]=unpackState(o[k]);
-  }
-  /* stage arrays come back as "0110" strings at the leaf */
-  if(out.chapters&&typeof out.chapters==="object"){
-   for(const c in out.chapters){
-    const m=out.chapters[c];
-    if(m&&typeof m==="object")for(const ch in m)m[ch]=_unpackStages(m[ch]);
-   }
-  }
-  return out;
- }
- return o;
-}
-function _b64url(bytes){
- let s="";
- for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
- return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-}
-function _unb64url(str){
- const pad=str.replace(/-/g,"+").replace(/_/g,"/");
- const s=atob(pad+"===".slice((pad.length+3)%4));
- const out=new Uint8Array(s.length);
- for(let i=0;i<s.length;i++)out[i]=s.charCodeAt(i);
- return out;
-}
-const HAS_CS=typeof CompressionStream==="function"&&typeof DecompressionStream==="function";
-
-/* ---- encode: object -> compact string ---- */
-async function encodeState(obj){
- const packed=packState(obj);
- const json=JSON.stringify(packed);
- if(!HAS_CS)return {v:1,enc:"json",data:json};
- try{
-  const cs=new CompressionStream("gzip");
-  const w=cs.writable.getWriter();
-  w.write(new TextEncoder().encode(json));w.close();
-  const buf=await new Response(cs.readable).arrayBuffer();
-  const b64=_b64url(new Uint8Array(buf));
-  return {v:1,enc:"gzip",data:b64};
- }catch(e){return {v:1,enc:"json",data:json}}
-}
-/* ---- decode: compact string -> object ---- */
-async function decodeState(rec){
- if(!rec||typeof rec!=="object")return null;
- if(rec.enc==="json"){try{return unpackState(JSON.parse(rec.data))}catch(e){return null}}
- if(rec.enc==="gzip"){
-  try{
-   const bytes=_unb64url(rec.data);
-   const ds=new DecompressionStream("gzip");
-   const w=ds.writable.getWriter();w.write(bytes);w.close();
-   const txt=await new Response(ds.readable).text();
-   return unpackState(JSON.parse(txt));
-  }catch(e){return null}
- }
- return null;
-}
-/* legacy plain-object payloads (written by v8) still load */
-function looksLegacy(d){return d&&typeof d==="object"&&d.state&&typeof d.state==="object"}
-
-window.encodeState=encodeState;
-window.decodeState=decodeState;
-window.packState=packState;
-window.unpackState=unpackState;
-window.HAS_CS=HAS_CS;
-
-/* ============================ AUTH + CLOUD ============================ */
-const Cloud={
- ready:false,user:null,uid:"",db:null,api:null,unsub:null,online:navigator.onLine,
- dirty:false,syncing:false,lastSync:"",firstSnap:true,listeners:[],
- _lastWrittenRev:0,_appliedRev:null,_applying:false,_adoptFp:"",
-
- on(fn){this.listeners.push(fn);try{fn(this)}catch(e){}},
-
- /* ---- load the SDK on demand (keeps first paint instant) ---- */
- async loadSDK(){
-  if(this.api)return this.api;
-  const [app,au,fs]=await Promise.all([
-   import(CDN+"firebase-app.js"),
-   import(CDN+"firebase-auth.js"),
-   import(CDN+"firebase-firestore.js")
-  ]);
-  const a=app.initializeApp(FB_CONFIG);
-  this.api={fbApp:a,appMod:app,au,fs,getAuth:au.getAuth,GoogleAuthProvider:au.GoogleAuthProvider,
-   signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,
-   getRedirectResult:au.getRedirectResult,signOut:au.signOut,onAuthStateChanged:au.onAuthStateChanged,
-   setPersistence:au.setPersistence,browserLocalPersistence:au.browserLocalPersistence,
-   initializeFirestore:fs.initializeFirestore,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,
-   onSnapshot:fs.onSnapshot,collection:fs.collection,query:fs.query,orderBy:fs.orderBy,
-   limit:fs.limit,getDocs:fs.getDocs,serverTimestamp:fs.serverTimestamp};
-  return this.api;
- },
-
- async init(){
-  /* v12.1: init() is reached from several boot paths (modulesready can fire
-     more than once, and the load handler retries). Running it repeatedly
-     re-entered the no-user branch and tore the boot loader down at ~60 ms,
-     which is what killed the hold. Make it single-flight. */
-  if(this._initStarted)return this._initPromise;
-  this._initStarted=true;
-  this._initPromise=(async()=>{
-  try{
-   const api=await this.loadSDK();
-   this.db=api.initializeFirestore(api.fbApp,{});
-   try{await api.setPersistence(api.getAuth(),api.browserLocalPersistence)}catch(e){}
-   this.auth=api.getAuth(api.fbApp);
-   try{const r=await api.getRedirectResult(this.auth);if(r&&r.user)toast("Signed in as "+r.user.email,"check")}catch(e){}
-   api.onAuthStateChanged(this.auth,async(u)=>{
-    if(u){
-     this.user=u;this.uid=u.uid;
-     /* v13: remember the session so the NEXT reload shows the loader too. */
-     try{if(window.BootLoader)BootLoader.setSessionHint()}catch(e){}
-     /* v13: if the loader did not start at parse time (state not yet in
-        memory), start it now - this is the plain-reload path. */
-     try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
-     await this.begin(u)
-    }
-    else{this.user=null;this.uid="";this.stop();
-     /* v13: no session at all -> this is a real sign-out / first visit.
-        Clear the hint so a fresh visitor never sees the loader. */
-     try{if(window.BootLoader)BootLoader.clearSessionHint()}catch(e){}
-     AuthUI.show();
-     /* v12: nothing to restore - the gate is the real screen here, so this
-        is a genuine abort rather than a normal release. */
-     try{if(window.BootLoader&&BootLoader.isVisible&&BootLoader.isVisible())BootLoader.abort()}catch(e){}}
-   });
-   this.ready=true;
-  }catch(e){
-   AuthUI.fail(authErr(e));
-   /* v16: allow a genuine retry after an SDK/network failure. Previously
-      _initStarted stayed true forever, so "Retry connection" did nothing. */
-   this._initStarted=false;this._initPromise=null;
-   try{if(window.BootLoader)BootLoader.abort()}catch(x){}
-  }
-  })();
-  return this._initPromise;
- },
-
- /* ---- first snapshot decides: adopt cloud copy, or seed it ---- */
- async begin(u){
-  AuthUI.hide();
-  /* v13: a signed-in restore always gets the cover, on every reload. */
-  try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
-  const api=this.api;
-  const ref=api.doc(this.db,"users",u.uid);
-  let snap=null;
-  this._cloudReadFailed=false;
-  try{snap=await api.getDoc(ref)}catch(e){this._cloudReadFailed=true}
-  let cloud=null;
-  if(snap&&snap.exists()){
-   const dd=snap.data();
-   /* v19 CRITICAL FIX ----------------------------------------------------
-      A doc written by _doPush() carries {c:{enc,data}, rev, ...} and NO
-      `state` field. decodeState() can legitimately return null (gzip
-      unavailable, truncated base64, corrupt record). The old code assigned
-      that null straight to `cloud`, which then looked identical to "this
-      account has no cloud data" - so a brand-new browser fell through to its
-      own empty localStorage and the user saw zero progress on a device that
-      had never studied. That is the reported bug.
-      Now: a decode failure is retried once, and if it still fails we set
-      _cloudReadFailed so the caller treats it as an unreadable cloud copy
-      (retry later) instead of an empty one. */
-   if(dd&&dd.c){
-    cloud=await decodeState(dd.c);
-    if(!cloud){try{cloud=await decodeState(dd.c)}catch(e){}}
-    if(!cloud){
-     /* last resort: some writers stored a raw JSON string in c.data */
-     try{
-      const raw=dd.c&&dd.c.data;
-      if(raw&&typeof raw==="string"&&raw.charAt(0)==="{"){
-       cloud=unpackState(JSON.parse(raw));
-      }
-     }catch(e){}
-    }
-    if(!cloud)this._cloudReadFailed=true;
-   }
-   else if(dd&&dd.state)cloud=dd.state;
-  }
-  const mirror=this.mirrorRead();
-  const localHas=S&&S.stream;
-  /* v18 CLOUD-FIRST FIX ----------------------------------------------------
-     Precedence is now strictly:  cloud doc  >  local  >  mirror.
-     The old order was already cloud-first, but it only ever considered the
-     cloud doc to be "the cloud" when it decoded to a truthy object. If the
-     read failed (offline, rules, transient error) the code silently fell
-     through to localStorage and the user's browser copy became the source of
-     truth for the whole session - the reported "relies on browser storage".
-     We now distinguish "no cloud doc exists" from "could not read the cloud
-     doc", and we only fall back to local storage in the second case, while
-     flagging it so the next successful read repairs the state. */
-  let chosen=null,src="";
-  /* v19: a cloud doc that EXISTS but failed to decode must not be treated as
-     "no cloud data". We only fall back to local/mirror when the read genuinely
-     failed or the account truly has no document yet. */
-  if(cloud){chosen=cloud;src="cloud"}
-  else if(this._cloudReadFailed&&localHas){chosen=S;src="local-offline"}
-  else if(this._cloudReadFailed&&mirror&&mirror.stream){chosen=mirror;src="mirror-offline"}
-  else if(localHas&&!this._cloudReadFailed){chosen=S;src="local"}
-  else if(mirror&&mirror.stream){chosen=mirror;src="mirror"}
-  if(chosen){
-   S=Object.assign(blank(),chosen);window.S=S;
-   S.stats=Object.assign(blank().stats,S.stats);S.prefs=Object.assign(blank().prefs,S.prefs);
-   S.cloud=Object.assign(blank().cloud,S.cloud);
-   S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
-   S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
-   S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
-   if(!S.cloud.lbHandle)S.cloud.lbHandle=(u.displayName||"").split(" ")[0]||"";
-   ensure();save();
-   bootApp();
-   if(src==="local"){this.dirty=true;toast("Workspace linked to your Google account","check")}
-   else if(src==="mirror")toast("Restored from this device","shield");
-   else toast("Welcome back, "+dispName(),"rocket");
-  }else{
-   S=blank();window.S=S;save();openSetup();
-  }
-  /* v16 SYNC FIX: seed the local revision counter from the cloud copy.
-     Without this, rev restarted at 0 on every reload and R-DB-7 rejected
-     every single push as "stale" - the app looked like it never synced. */
-  try{
-   const rs=await api.getDoc(api.doc(this.db,"users",u.uid));
-   if(rs&&rs.exists()){const rd=rs.data()||{};if(typeof rd.rev==="number"&&rd.rev>0){this.rev=rd.rev;this._lastWrittenRev=rd.rev;this._appliedRev=rd.rev}}
-  }catch(e){}
-  /* v18 CLOUD-FIRST FIX: the revision counter must NEVER be seeded from
-     localStorage. A device that had been used offline kept a high local rev,
-     which then outranked the server copy in the R-DB-7 guard below - so the
-     app rejected the cloud state as "stale" and pushed its browser copy up
-     instead. The cloud revision is now the only authority; a local counter is
-     a fallback used ONLY when the server doc does not exist yet. */
-  try{const lr=parseInt(STORE.get("acc_board_2027_rev")||"0",10);
-      if(this.rev==null&&!isNaN(lr)&&lr>0)this.rev=lr}catch(e){}
-  this._revKnown=true;
-  this.watch(u.uid);
-  this.publish();
-  /* v12: if the loader is up and no snapshot is coming (fresh account on an
-     already-used device), release it rather than making the user wait. */
-  try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
- },
-
- stop(){if(this.unsub){try{this.unsub()}catch(e){}this.unsub=null}},
-
- /* v9: shared "adopt a remote state" path used by both the compressed and
-    legacy snapshot branches, so the two can never drift apart. */
- _adopt(st){
-  S=Object.assign(blank(),st);window.S=S;
-  S.stats=Object.assign(blank().stats,S.stats);S.prefs=Object.assign(blank().prefs,S.prefs);
-  S.cloud=Object.assign(blank().cloud,S.cloud);
-  S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
-  S.quest=Object.assign(blank().quest,S.quest||{});
-  if(!S.quest.got)S.quest.got={};
-  S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
-  save();
-  /* v11: bootApp() rebuilds the whole UI. Running it on every echoed
-     snapshot is what made the screen flash and re-render. Only rebuild
-     when the adopted state is genuinely different from what is on screen. */
-  if(S.stream){
-   var fp="";
-   try{fp=JSON.stringify([S.xp,S.streak,S.subjects.length,Object.keys(S.chapters||{}).length])}catch(e){fp=""}
-   if(fp!==Cloud._adoptFp){
-    Cloud._adoptFp=fp;
-    bootApp();
-    /* v12: the adopt+rebuild is exactly the moment the old build flickered.
-       Tell the boot loader the workspace is in place so it can release. */
-    try{if(window.BootLoader)BootLoader.markReady()}catch(e){}
-   }
-  }
- },
-
- /* ---- live doc: cloud edits from another tab/device flow in ---- */
- watch(uid){
-  this.stop();
-  const api=this.api;
-  this.unsub=api.onSnapshot(api.doc(this.db,"users",uid),(snap)=>{
-   if(!snap.exists())return;
-   const d=snap.data();
-   if(!d)return;
-   const srvRev=typeof d.rev==="number"?d.rev:0;
-
-   /* ============================================================
-      v11 SYNC-LOOP FIX
-      ------------------------------------------------------------
-      BUG: every local write bumps rev. Firestore then echoes that
-      write straight back through onSnapshot. The old guard compared
-      the echo against Cloud.rev, which had not been advanced yet, so
-      the echo looked "newer than ours" -> _adopt() -> bootApp() ->
-      render() -> save() -> touch() -> push -> another echo. That is
-      the endless "Synced from another device" + refresh loop.
-      FIX: three independent guards, any one of which breaks the cycle.
-        1. Echo suppression  - a snapshot whose rev equals the rev we
-           last wrote ourselves is our own write, not a remote edit.
-        2. Revision memory   - a rev already applied is never applied
-           again, no matter how many times Firestore re-delivers it.
-        3. Re-entrancy lock  - while we are adopting, further snapshots
-           are ignored instead of queueing up behind each other.
-      ============================================================ */
-   if(Cloud._applying)return;
-
-   /* 1. our own write coming back */
-   if(srvRev&&srvRev===Cloud._lastWrittenRev)return;
-
-   /* 2. already applied this revision */
-   if(Cloud._appliedRev!=null&&srvRev<=Cloud._appliedRev)return;
-
-   /* first snapshot after sign-in always applies, to seed the device */
-   if(!Cloud.firstSnap&&srvRev<=Cloud.rev&&Cloud.rev>0)return;
-
-   const finish=function(st){
-    if(!st)return;
-    Cloud._applying=true;
-    try{
-     Cloud.firstSnap=false;
-     Cloud.rev=srvRev;
-     Cloud._appliedRev=srvRev;
-     Cloud._adopt(st);
-     Cloud.emit();
-    }finally{Cloud._applying=false}
-   };
-
-   if(d.c&&!d.state){                     /* v9 compressed record */
-    decodeState(d.c).then(finish);
-    return;
-   }
-   if(!d.state)return;
-   finish(d.state);
-  },(err)=>{this.err=err});
- },
-
- mirrorRead(){try{const r=STORE.get(LS_MIRROR);return r?JSON.parse(r):null}catch(e){return null}},
- mirrorWrite(){try{STORE.set(LS_MIRROR,JSON.stringify(S))}catch(e){}},
-
- /* ---- debounced push ---- */
- touch(){this.dirty=true;this.mirrorWrite();this.schedPush()},
-
- /* ---- REGULATED PUSH SCHEDULER -------------------------------------------------
-    Regulation R-DB-1  A push may never fire more often than DB_MIN_GAP_MS.
-    Regulation R-DB-2  Rapid edits are coalesced into one trailing push.
-    Regulation R-DB-3  A hard ceiling of DB_MAX_PUSH_PER_MIN applies per minute;
-                       excess requests are dropped and the next slot is used.
-    Regulation R-DB-4  force:true (sign-out, explicit "sync now") bypasses the
-                       gap but still respects R-DB-3.
-    ------------------------------------------------------------------------------ */
- schedPush(force){
-  if(!this.user||!this.db)return;
-  /* v16: a force push bypasses the coalescing window entirely. */
-  if(force){this._doPush(true);return}
-  const now=Date.now();
-  this._pushWin=(this._pushWin||[]).filter(t=>now-t<60000);
-  if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
-   this.rateLimited=true;this.emit();
-   clearTimeout(this._t);this._t=setTimeout(()=>this.schedPush(),65000-((now-this._pushWin[0])||0));
-   return;
-  }
-  if(force){this._doPush(true);return}
-  const since=now-(this._lastPushAt||0);
-  clearTimeout(this._t);
-  if(since>=DB_MIN_GAP_MS){this._t=setTimeout(()=>this._doPush(false),60)}
-  else{this._t=setTimeout(()=>this._doPush(false),DB_MIN_GAP_MS-since)}
- },
-
-async push(force){this.schedPush(force)},
-
- /* ---- REGULATED STATE WRITE ----------------------------------------------------
-    Regulation R-DB-5  Every write passes through validateState(). A state that
-                       fails validation is NOT written; the error is surfaced and
-                       the local copy is kept so nothing is lost.
-    Regulation R-DB-6  rev is a monotonic counter (never a timestamp), so a stale
-                       device can be detected instead of silently clobbering.
-    Regulation R-DB-7  If the cloud copy is newer than ours, we do NOT overwrite.
-                       We adopt it first, then re-queue our own write.
-    Regulation R-DB-8  Payload is size-capped; oversized states are rejected.
-    ------------------------------------------------------------------------------ */
- async _doPush(force){
-  if(!this.user||!this.db)return;
-  /* v19 CRITICAL FIX ------------------------------------------------------
-     On a brand-new browser the app boots from an empty localStorage copy and
-     render()->save()->touch() can schedule a push BEFORE begin() has finished
-     reading the cloud document. That push would overwrite the user's real
-     cloud progress with an empty workspace - the "no progress on a different
-     browser" symptom, made permanent.
-     No write may happen until the first cloud read has completed. */
-  if(!this._revKnown&&!force){this._queued=true;return}
-  if(this.syncing){this._queued=true;return}
-  if(!this.dirty&&!force)return;
-  const api=this.api,uid=this.uid;
-
-  /* R-DB-5 : validate before anything touches the network */
-  const v=validateState(S);
-  if(!v.ok){
-   this.err={code:"acc/state-invalid",message:v.reason};
-   this.dirty=true;this.emit();
-   toast("Sync paused — "+v.reason,"bulb");
-   return;
-  }
-
-  this.syncing=true;
-  this._lastPushAt=Date.now();
-  this._pushWin=(this._pushWin||[]).concat([this._lastPushAt]);
-  this.rev=(this.rev||0)+1;                       /* R-DB-6 */
-  const myRev=this.rev;
-
-  try{
-   /* v16 SPEED: the R-DB-7 conflict check costs a full getDoc() round-trip
-      before every single write. Once we have seeded the server revision, that
-      read is redundant - skip it unless this is a forced push. */
-   let srv=null;
-   if(force||!this._revKnown){
-    const snap=await api.getDoc(api.doc(this.db,"users",uid));
-    srv=snap&&snap.exists()?snap.data():null;
-    if(srv&&typeof srv.rev==="number")this._revKnown=true;
-   }
-   /* v18 CLOUD-FIRST: compare against the server revision only. myRev is a
-      local counter; if it is ahead of the server we are the stale device and
-      must adopt the cloud copy rather than overwrite it. */
-   if(srv&&typeof srv.rev==="number"&&srv.rev>myRev&&!force){
-    /* v16: only a STRICTLY newer server copy wins. The old `>myRev-1` test
-       also matched our own echoed write and bounced every push once. */
-    this.rev=srv.rev;
-    try{STORE.set("acc_board_2027_rev",String(srv.rev))}catch(e){}
-    this.syncing=false;this._queued=true;this.emit();
-    return;
-   }
-
-   /* v9: compress before the write. packState() strips empties so the
-      size cap is measured on what actually goes on the wire. */
-   let enc=null;
-   try{enc=await encodeState(S)}catch(e){enc=null}
-   const payload={state:JSON.parse(JSON.stringify(S)),rev:myRev,
-    updated:api.serverTimestamp(),email:this.user.email||"",name:S.name||""};
-   if(enc){payload.c=enc;payload.cenc=enc.enc;delete payload.state}
-
-   /* R-DB-8 : size cap (measured on the real payload) */
-   const bytes=enc?JSON.stringify(enc).length:JSON.stringify(payload.state).length;
-   if(bytes>DB_MAX_STATE_BYTES){
-    this.err={code:"acc/state-too-big",message:"workspace exceeds "+Math.round(DB_MAX_STATE_BYTES/1024)+" KB"};
-    this.syncing=false;this.emit();return;
-   }
-
-   /* v17: hand the payload to the durable local queue instead of writing
-      straight to Firestore. The queue mirrors it to localStorage first, then
-      a 1-minute background flush (plus visibilitychange / pagehide) drains it
-      through writeBatch(). If this document is edited again before the flush,
-      the two writes collapse into one. */
-   if(window.WriteQueue&&WriteQueue.queueWrite){
-    WriteQueue.queueWrite("users",uid,payload,{mode:"merge"});
-    try{WriteQueue.flushNow("state-change")}catch(e){}
-   }else{
-    await api.setDoc(api.doc(this.db,"users",uid),payload,{merge:true});
-   }
-   /* v11: remember the revision WE just wrote. When Firestore echoes this
-      write back through onSnapshot, the watcher sees this value and knows
-      the snapshot is our own write, not a remote edit. */
-   this._lastWrittenRev=myRev;
-   this._appliedRev=myRev;
-   /* v16: persist the counter so the next reload continues from it. */
-   try{STORE.set("acc_board_2027_rev",String(myRev))}catch(e){}
-   this.dirty=false;this.rateLimited=false;this.err=null;
-   this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
-   this.mirrorWrite();this.emit();
-  }catch(e){this.err=e;this.emit()}
-  this.syncing=false;
-  if(this._queued){this._queued=false;this.schedPush()}
- },
-
- /* ---- leaderboard doc ---- */
- /* ---- REGULATED LEADERBOARD PUBLISH -------------------------------------------
-    Regulation R-LB-1  Cooldown: the board is written at most once per
-                       LB_MIN_GAP_MS. Every other call is coalesced.
-    Regulation R-LB-2  Rate ceiling: LB_MAX_PUB_PER_MIN writes per minute.
-    Regulation R-LB-3  Monotonic XP: within a session the published XP may only
-                       rise. A drop is treated as a reset and requires an explicit
-                       confirmReset() call, so a corrupt local copy cannot
-                       demote a legitimate rank.
-    Regulation R-LB-4  Payload is built ONLY by buildLbPayload() and must pass
-                       validateLb(). Nothing else may write to /leaderboard.
-    Regulation R-LB-5  Opt-out is honoured before the network call: if the user is
-                       hidden we never publish a rank at all.
-    Regulation R-LB-6  A publish is skipped entirely when nothing that the board
-                       displays has changed (no-op suppression).
-    ------------------------------------------------------------------------------ */
- publish(opts){
-  opts=opts||{};
-  if(!this.user||!this.db)return;
-  const c=(S.cloud||{});
-  if(c.lbOptIn===false&&!opts.force){return}          /* R-LB-5 */
-
-  const payload=buildLbPayload();
-  const chk=validateLb(payload);
-  if(!chk.ok){this.err={code:"acc/lb-invalid",message:chk.reason};this.emit();return}
-
-  /* R-LB-6 : no-op suppression */
-  const fp=JSON.stringify([payload.name,payload.anon,payload.optIn,payload.xp,
-   payload.level,payload.rank,payload.streak,payload.ready]);
-  if(fp===this._lbFp&&!opts.force)return;
-
-  /* R-LB-3 : monotonic XP guard */
-  if(this._lbXp!=null&&payload.xp<this._lbXp&&!this._lbResetOk){
-   this.err={code:"acc/lb-regress",message:"XP regression blocked"};
-   this.emit();
-   toast("Leaderboard XP drop blocked — confirm a reset to publish it","shield");
-   return;
-  }
-
-  const now=Date.now();
-  this._lbWin=(this._lbWin||[]).filter(t=>now-t<60000);
-  if(this._lbWin.length>=LB_MAX_PUB_PER_MIN){           /* R-LB-2 */
-   this._lbFpPending=fp;
-   clearTimeout(this._lbT);
-   this._lbT=setTimeout(()=>this.publish(),65000-(now-this._lbWin[0]));
-   return;
-  }
-
-  const since=now-(this._lbLast||0);
-  if(since<LB_MIN_GAP_MS&&!opts.force){                 /* R-LB-1 */
-   this._lbFpPending=fp;
-   clearTimeout(this._lbT);
-   this._lbT=setTimeout(()=>this.publish(),LB_MIN_GAP_MS-since);
-   return;
-  }
-  this._lbSend(payload,fp);
- },
-
- async _lbSend(payload,fp){
-  const api=this.api;
-  this._lbLast=Date.now();
-  this._lbWin=(this._lbWin||[]).concat([this._lbLast]);
-  /* v17: the leaderboard row goes through the same durable queue. Because
-     queueWrite() upserts by collection+docId, ten XP gains inside one minute
-     collapse into a single leaderboard write carrying the latest XP. */
-  if(window.WriteQueue&&WriteQueue.queueWrite){
-   WriteQueue.queueWrite("leaderboard",this.uid,payload,{mode:"merge"});
-   this._lbFp=fp;this._lbXp=payload.xp;this._lbResetOk=false;
-   this._lbFpPending=null;this.emit();
-   try{WriteQueue.flushNow("leaderboard")}catch(e){}
-   return;
-  }
-  try{
-   await api.setDoc(api.doc(this.db,"leaderboard",this.uid),payload,{merge:true});
-   this._lbFp=fp;this._lbXp=payload.xp;this._lbResetOk=false;
-   this._lbFpPending=null;this.emit();
-  }catch(e){this.err=e;this.emit()}
- },
-
- /* Only a deliberate "yes, I really reset" path may lower the published XP. */
- confirmReset(){this._lbResetOk=true;this.publish({force:true})},
- /* Regulation R-LB-7  Opting out must SCRUB the row, not merely zero the XP.
-    name / rank / streak / ready / realName are all overwritten so a hidden user
-    leaves no readable ranking data behind. */
- async unpublish(){
-  if(!this.user||!this.db)return;
-  this._lbXp=null;this._lbFp=null;this._lbResetOk=true;
-  /* v17: opting out is a privacy action, so it must NOT be batched behind a
-     60-second timer. Drop any queued row for this user and write the scrub
-     directly and immediately. */
-  try{if(window.WriteQueue&&WriteQueue.getSnapshot){
-   const qs=WriteQueue.getSnapshot();
-   if(qs&&qs.items&&qs.items["leaderboard/"+this.uid]){
-    delete qs.items["leaderboard/"+this.uid];
-    try{localStorage.setItem("firestore_write_queue_v1",JSON.stringify(qs))}catch(e){}
-   }
-  }}catch(e){}
-  try{
-   await this.api.setDoc(this.api.doc(this.db,"leaderboard",this.uid),
-    {optIn:false,xp:0,level:1,rank:"",streak:0,ready:0,name:"",realName:"",anon:true,
-     scrubbed:true,updated:this.api.serverTimestamp()},{merge:true});
-   this.emit();
-  }catch(e){this.err=e;this.emit()}
- },
- async signOut(){
-  try{await this._doPush(true)}catch(e){}
-  try{await this.api.signOut(this.auth)}catch(e){}
-  this.user=null;this.uid="";this.stop();
-  AuthUI.show();toast("Signed out","shield");
- },
- emit(){this.listeners.forEach(f=>{try{f(this)}catch(e){}})},
- statusText(){
-  if(!this.user)return "Not signed in";
-  try{
-   if(window.WriteQueue){
-    const c=WriteQueue.getPendingCount();
-    if(c.total>0)return (this.syncing?"Syncing\u2026":"Queued "+c.total+" change"+(c.total===1?"":"s")+(c.backoff?" \u00b7 retrying":"")+" \u00b7 "+(this.user.email||""));
-   }
-  }catch(e){}
-  if(this.err)return "Sync error — "+authErr(this.err);
-  if(this.syncing)return "Syncing…";
-  if(this.rateLimited)return "Rate-limited — retrying shortly";
-  if(this.dirty)return "Changes pending…";
-  return "Synced"+(this.lastSync?" at "+this.lastSync:"")+" · "+(this.user.email||"");
- },
- async fetchLeaderboard(){
-  const api=this.api;
-  const q=api.query(api.collection(this.db,"leaderboard"),api.orderBy("xp","desc"),api.limit(100));
-  const snap=await api.getDocs(q);
-  const rows=[];
-  snap.forEach(d=>{const v=d.data();if(v&&v.optIn!==false)rows.push(Object.assign({uid:d.id},v))});
-  return rows;
- }
-};
-window.Cloud=Cloud;
-
-
-/* ==========================================================================
-   R-WQ-8  EXIT / TAB-HIDE FLUSH
-   --------------------------------------------------------------------------
-   A page teardown gives us very little time and Firestore commits are async,
-   so we cannot guarantee completion. What we CAN guarantee is that the queue
-   is only trimmed after a confirmed commit - so if the flush does not finish,
-   the untouched items are still in localStorage and the next load recovers
-   them. `flushNow` is fire-and-forget here; nothing awaits it.
-   ========================================================================== */
-(function(){
- let lastExit=0;
- function exitFlush(reason){
-  const now=Date.now();
-  if(now-lastExit<1000)return;          /* debounce duplicate events */
-  lastExit=now;
-  if(!WriteQueue.getPendingCount())return;
-  /* best-effort: kick a flush, do NOT clear the queue optimistically */
-  try{WriteQueue.flushNow({reason:reason})}catch(e){}
- }
- document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden")exitFlush("visibilitychange");
- });
- window.addEventListener("pagehide",function(){exitFlush("pagehide")});
- window.addEventListener("beforeunload",function(){exitFlush("beforeunload")});
-})();
-
-/* ==========================================================================
-   R-WQ-9  ROUTE THE APP'S EXISTING WRITES THROUGH THE QUEUE
-   --------------------------------------------------------------------------
-   The app already has two write paths that this layer now absorbs:
-
-     1. Cloud._doPush()  -> the whole workspace document (users/{uid}).
-        Instead of an immediate setDoc, the payload is queued as an upsert.
-        Because the payload is a full state snapshot, the queue collapses any
-        number of rapid saves into a single write per flush window.
-
-     2. Cloud.publish()  -> the leaderboard document (leaderboard/{uid}).
-        Same treatment: queued, collapsed, flushed in the same batch.
-
-   Both keep their existing validation, rate limits and revision logic; the
-   queue only changes WHEN and HOW the bytes reach Firestore, never WHAT is
-   written. Cloud._doPush still owns rev/conflict handling, so the queued
-   payload is the already-validated one.
-   ========================================================================== */
-(function(){
- const Cloud=window.Cloud;
- if(!Cloud)return;
-
- /* --- 1. workspace state ------------------------------------------------ */
- const origPush=Cloud._doPush;
- Cloud._doPush=async function(force){
-  if(!this.user||!this.db)return;
-  /* keep every existing guard: validation, size cap, revision bookkeeping */
-  if(this.syncing){this._queued=true;return}
-  if(!this.dirty&&!force)return;
-  const api=this.api,uid=this.uid;
-
-  const v=validateState(S);
-  if(!v.ok){
-   this.err={code:"acc/state-invalid",message:v.reason};
-   this.dirty=true;this.emit();
-   toast("Sync paused — "+v.reason,"bulb");
-   return;
-  }
-
-  this.syncing=true;
-  this._lastPushAt=Date.now();
-  this._pushWin=(this._pushWin||[]).concat([this._lastPushAt]);
-  this.rev=(this.rev||0)+1;
-  const myRev=this.rev;
-
-  try{
-   let enc=null;
-   try{enc=await encodeState(S)}catch(e){enc=null}
-   const payload={rev:myRev,updated:api.serverTimestamp(),
-    email:this.user.email||"",name:S.name||""};
-   if(enc){payload.c=enc;payload.cenc=enc.enc}
-   else{payload.state=JSON.parse(JSON.stringify(S))}
-
-   const bytes=enc?JSON.stringify(enc).length:JSON.stringify(payload.state).length;
-   if(bytes>DB_MAX_STATE_BYTES){
-    this.err={code:"acc/state-too-big",message:"workspace exceeds "+Math.round(DB_MAX_STATE_BYTES/1024)+" KB"};
-    this.syncing=false;this.emit();return;
-   }
-
-   /* >>> the only behavioural change: enqueue instead of setDoc <<< */
-   const q=WriteQueue.queueWrite("users",uid,payload,{merge:true});
-   if(!q.ok){
-    /* queue rejected it (bad path / storage) - fall back to a direct write
-       so a valid save is never silently lost */
-    await origPush.call(this,force);
-    return;
-   }
-
-   /* the write is now durable locally; Firestore catches up on the next flush */
-   this._lastWrittenRev=myRev;
-   this._appliedRev=myRev;
-   try{STORE.set("acc_board_2027_rev",String(myRev))}catch(e){}
-   this.dirty=false;this.rateLimited=false;this.err=null;
-   this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
-   this.mirrorWrite();this.emit();
-
-   /* an explicit "sync now" should not wait up to a minute */
-   if(force)WriteQueue.flushNow({reason:"forced"}).catch(function(){});
-  }catch(e){this.err=e;this.emit()}
-  this.syncing=false;
-  if(this._queued){this._queued=false;this.schedPush()}
- };
-
- /* --- 2. leaderboard ---------------------------------------------------- */
- const origPublish=Cloud.publish;
- Cloud.publish=function(opts){
-  opts=opts||{};
-  if(!this.user||!this.db)return;
-  const c=(S.cloud||{});
-  if(c.lbOptIn===false&&!opts.force)return;
-
-  const payload=buildLbPayload();
-  const chk=validateLb(payload);
-  if(!chk.ok){this.err={code:"acc/lb-invalid",message:chk.reason};this.emit();return}
-
-  const fp=JSON.stringify([payload.name,payload.anon,payload.optIn,payload.xp,
-   payload.level,payload.rank,payload.streak,payload.ready]);
-  if(fp===this._lbFp&&!opts.force)return;
-
-  if(this._lbXp!=null&&payload.xp<this._lbXp&&!this._lbResetOk){
-   this.err={code:"acc/lb-regress",message:"XP regression blocked"};
-   this.emit();
-   toast("Leaderboard XP drop blocked — confirm a reset to publish it","shield");
-   return;
-  }
-
-  /* keep the existing per-minute ceiling so a burst cannot spam the board */
-  const now=Date.now();
-  this._lbWin=(this._lbWin||[]).filter(t=>now-t<60000);
-  if(this._lbWin.length>=LB_MAX_PUB_PER_MIN){
-   this._lbFpPending=fp;
-   clearTimeout(this._lbT);
-   this._lbT=setTimeout(()=>this.publish(),65000-(now-this._lbWin[0]));
-   return;
-  }
-  const since=now-(this._lbLast||0);
-  if(since<LB_MIN_GAP_MS&&!opts.force){
-   this._lbFpPending=fp;
-   clearTimeout(this._lbT);
-   this._lbT=setTimeout(()=>this.publish(),LB_MIN_GAP_MS-since);
-   return;
-  }
-
-  this._lbLast=Date.now();
-  this._lbWin=(this._lbWin||[]).concat([this._lbLast]);
-  this._lbFp=fp;this._lbXp=payload.xp;this._lbResetOk=false;this._lbFpPending=null;
-
-  /* >>> enqueue the board row; the flush commits it with the state write <<< */
-  const q=WriteQueue.queueWrite("leaderboard",this.uid,payload,{merge:true});
-  if(!q.ok){this._lbSend(payload,fp);return}
-  this.emit();
- };
-
- /* --- 3. unpublish must bypass the queue (it is a scrub, not an update) -- */
- const origUnpublish=Cloud.unpublish;
- Cloud.unpublish=async function(){
-  if(!this.user||!this.db)return;
-  /* Drop any queued row for this user first, or the flush would resurrect it.
-     Uses the live queue API (getSnapshot/clear) - no private internals. */
-  try{
-   const snap=WriteQueue.getSnapshot();
-   const items=(snap&&snap.items)||[];
-   const stale=items.filter(function(i){return i.coll==="leaderboard"&&i.id===Cloud.uid});
-   if(stale.length)WriteQueue.clear(stale.map(function(i){return i.key||i.id}));
-  }catch(e){}
-  return origUnpublish.call(this);
- };
-
- /* --- 4. boot the queue once the SDK is ready --------------------------- */
- function boot(){
-  WriteQueue.start();
-  /* surface pending work in the existing cloud-status line */
-  WriteQueue.onStatus(function(){
-   try{
-    const st=document.getElementById("setCloudStat");
-    const n=WriteQueue.getPendingCount();
-    if(st&&n&&Cloud.user)st.textContent="Synced"+(Cloud.lastSync?" at "+Cloud.lastSync:"")+" · "+n+" write"+(n===1?"":"s")+" queued";
-   }catch(e){}
-  });
-  /* if there is already queued work from a previous session, flush soon */
-  if(WriteQueue.getPendingCount())setTimeout(function(){
-   WriteQueue.flushNow({reason:"recovered"}).catch(function(){});
-  },2500);
- }
- if(Cloud.ready)boot();
- else{
-  /* Cloud sets .ready at the end of init(); poll briefly rather than
-     depending on an event that may already have fired. */
-  let n=0;const iv=setInterval(function(){
-   if(Cloud.ready||++n>600){clearInterval(iv);if(Cloud.ready)boot()}
-  },100);
- }
-})();
-
-
-/* ============================ AUTH UI ============================ */
-const AuthUI={
- booted:false,
- show(){
-  /* v16: always re-show the gate. The old `if(this.booted)return` latch meant
-     the gate could never come back after a sign-out, leaving the user locked
-     out of a blurred dashboard with no sign-in button. */
-  this.booted=true;
-  document.body.classList.add("locked");
-  const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
-  try{if(window.BootLoader&&BootLoader.isVisible&&BootLoader.isVisible())BootLoader.abort()}catch(e){}
-  this.stat("Sign in with your school Google account to continue.");
- },
- hide(){
-  const g=document.getElementById("gate");if(g)g.classList.add("hidden");
-  document.body.classList.remove("locked");
- },
- stat(m,kind){
-  const e=document.getElementById("gateMsg");
-  if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}
- },
- fail(m){this.show();this.stat(m,"bad")},
- async google(){
-  const btn=document.getElementById("gateGo");
-  if(btn){btn.disabled=true;btn.classList.add("busy")}
-  this.stat("Opening Google…");
-  try{
-   const api=await Cloud.loadSDK();
-   const auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
-   const prov=new api.GoogleAuthProvider();
-   prov.setCustomParameters({prompt:"select_account"});
-   await api.signInWithPopup(auth,prov);
-   this.stat("Signed in. Loading your workspace…");
-  }catch(e){
-   const msg=authErr(e);
-   if(/popup/i.test(msg)||/blocked/i.test(msg)){
-    try{
-     const api=Cloud.api,auth=Cloud.auth||api.getAuth(api.fbApp);
-     await api.signInWithRedirect(auth,new api.GoogleAuthProvider());
-     return;
-    }catch(e2){}
-   }
-   this.stat(msg,"bad");
-  }finally{
-   if(btn){btn.disabled=false;btn.classList.remove("busy")}
-  }
- }
-};
-window.AuthUI=AuthUI;
-
-/* ============================ LEADERBOARD VIEW ============================ */
-const LB={
- rows:[],loading:false,err:"",scope:"global",open:false,
- async render(){
-  const box=document.getElementById("lbBody");if(!box)return;
-  this.paintChrome();
-  if(!Cloud.user){box.innerHTML='<div class="empty">Sign in to see the global ranking.</div>';return}
-  if(this.loading)return;
-  this.loading=true;this.err="";
-  box.innerHTML='<div class="empty">Loading the ranking…</div>';
-  try{
-   this.rows=await Cloud.fetchLeaderboard();
-  }catch(e){this.err=authErr(e);this.rows=[]}
-  this.loading=false;
-  this.paint();
- },
- paintChrome(){
-  const c=S.cloud||{};
-  const o=document.getElementById("lbOpt");if(o)o.value=c.lbOptIn===false?"0":"1";
-  const a=document.getElementById("lbAnon");if(a)a.value=c.lbAnon?"1":"0";
-  const ac=document.getElementById("lbAnonChk");if(ac)ac.checked=!!c.lbAnon;
-  const h=document.getElementById("lbHandle");if(h&&document.activeElement!==h)h.value=c.lbHandle||"";
-  const hs=document.getElementById("lbHandleState");
-  if(hs){const r=validateNickname(c.lbHandle||"");
-   if(!(c.lbHandle||"").trim()){hs.textContent="—";hs.className="srsb"}
-   else if(r.ok){hs.textContent="✓ Accepted";hs.className="srsb new"}
-   else{hs.textContent="✕ "+r.reason;hs.className="srsb due"}}
-  const st=document.getElementById("lbStat");
-  if(st)st.textContent=Cloud.statusText();
- },
- paint(){
-  const box=document.getElementById("lbBody");if(!box)return;
-  const me=Cloud.uid;
-  let rows=this.rows.slice();
-  if(this.scope==="anon")rows=rows.filter(r=>r.anon);
-  rows.sort((a,b)=>(b.xp||0)-(a.xp||0));
-  const myIdx=this.rows.slice().sort((a,b)=>(b.xp||0)-(a.xp||0)).findIndex(r=>r.uid===me);
-  const mine=this.rows.find(r=>r.uid===me);
-  const head=document.getElementById("lbMe");
-  if(head){
-   head.innerHTML=mine?
-    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(mine.name))+'</div><div class="lbm"><b>'+esc(mine.name)+'</b><span>'+esc(mine.rank||rankOf(lvOf(mine.xp||0)).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
-    :'<div class="empty">You are not on the board yet — turn visibility on below.</div>';
-  }
-  if(!rows.length){box.innerHTML='<div class="empty">'+(this.err?esc(this.err):"No one on the board yet. Be the first.")+'</div>';return}
-  const nEl=document.getElementById("lbN");if(nEl)nEl.textContent=rows.length;
-  const top=rows.slice(0,this.open?100:25);
-  box.innerHTML=top.map((r,i)=>{
-   const pos=i+1,cl=pos===1?"gold":(pos===2?"silver":(pos===3?"bronze":""));
-   return '<div class="lbrow '+(r.uid===me?"me ":"")+cl+'">'+
-    '<span class="lbrk">'+(pos<=3?["🥇","🥈","🥉"][pos-1]:"#"+pos)+'</span>'+
-    '<span class="lbi">'+esc(initials(r.name))+'</span>'+
-    '<span class="lbm"><b>'+esc(r.name)+'</b><span>'+esc(r.rank||"Rookie")+' · Lv '+(r.level||1)+(r.anon?' · anonymous':'')+'</span></span>'+
-    '<span class="lbmeta"><span class="srsb due">'+(r.streak||0)+'d</span><span class="srsb">'+((r.ready||0))+'%</span></span>'+
-    '<span class="lbxp"><b>'+((r.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></span></div>';
-  }).join("")+(rows.length>25&&!this.open?'<button class="btn gh sm" id="lbMore" style="width:100%;justify-content:center;margin-top:10px">Show all '+rows.length+'</button>':"");
-  const m=document.getElementById("lbMore");if(m)m.onclick=()=>{this.open=true;this.paint()};
- },
- scopeTo(s){this.scope=s;this.paint()},
- toggleAnon(){
-  if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbAnon=!S.cloud.lbAnon;save();
-  this.paintChrome();Cloud.publish();
-  toast(S.cloud.lbAnon?"You are now anonymous on the board":"Your name is shown on the board","shield");
-  try{if(window.Volt)Volt.say(Volt.line("lbAnon"))}catch(x){}
- },
- setOpt(v){
-  if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbOptIn=!!v;save();
-  if(v)Cloud.publish();else Cloud.unpublish();
-  this.render();
-  toast(v?"Leaderboard visibility on":"Hidden from the leaderboard","shield");
-  try{if(window.Volt)Volt.say(Volt.line(v?"lbOn":"lbOff"))}catch(x){}
- }
-};
-window.LB=LB;
-
-/* ============================ WIRING ============================ */
-(function(){
- const go=document.getElementById("gateGo");if(go)go.onclick=()=>AuthUI.google();
- const ro=document.getElementById("gateRetry");if(ro)ro.onclick=()=>{AuthUI.stat("Retrying…");Cloud.init()};
-
- const opt=document.getElementById("lbOpt");if(opt)opt.onchange=e=>LB.setOpt(e.target.value==="1");
- const an=document.getElementById("lbAnon");if(an)an.onchange=e=>{
-  if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbAnon=e.target.value==="1";save();Cloud.publish();
-  toast(S.cloud.lbAnon?"Anonymous mode on":"Showing your name","shield");
-  LB.paintChrome();
- };
- const hd=document.getElementById("lbHandle");if(hd){
-  const state=document.getElementById("lbHandleState");
-  const paint=function(res){
-   if(!state)return;
-   if(res.ok){state.textContent="✓ Accepted";state.className="srsb new"}
-   else{state.textContent="✕ "+res.reason;state.className="srsb due"}
-  };
-  hd.addEventListener("input",e=>{
-   const v=e.target.value.slice(0,18);
-   if(!S.cloud)S.cloud=blank().cloud;
-   if(!v.trim()){S.cloud.lbHandle="";save();if(state){state.textContent="—";state.className="srsb"}return}
-   const res=validateNickname(v);
-   paint(res);
-   if(res.ok){S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save()}
-   else{S.cloud.lbBlocked=res.reason;save()}
-   try{if(window.Volt){Volt.mood(res.ok?"happy":"shy");
-    Volt.say(res.ok?Volt.line("nickOk"):Volt.line("nickBad",{reason:res.reason}))}}catch(x){}
-  });
-  hd.addEventListener("change",e=>{
-   const res=validateNickname(e.target.value);
-   paint(res);
-   if(!res.ok){toast(res.reason,"shield");return}
-   S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save();
-   Cloud.publish();
-   toast("Nickname saved","check");
-  });
- }
- const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=e=>LB.toggleAnon();
- const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
- const sc=document.getElementById("lbScope");if(sc)sc.onchange=e=>LB.scopeTo(e.target.value);
- const sn=document.getElementById("setSyncNow");if(sn)sn.onclick=()=>{Cloud.schedPush(true);toast("Pushing to the cloud…","bolt")};
- const so=document.getElementById("setSignOut");if(so)so.onclick=()=>{
-  dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,onOk:()=>Cloud.signOut()});
- };
- const so2=document.getElementById("setLbOpt");if(so2)so2.onchange=e=>LB.setOpt(e.target.value==="1");
- const sa=document.getElementById("setLbAnon");if(sa)sa.onchange=e=>{
-  if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbAnon=e.target.value==="1";save();Cloud.publish();
-  toast(S.cloud.lbAnon?"Anonymous mode on":"Showing your name","shield");
- };
- const sh=document.getElementById("setLbHandle");if(sh){
-  sh.addEventListener("input",e=>{
-   if(!S.cloud)S.cloud=blank().cloud;
-   const v=e.target.value.slice(0,18);
-   const res=validateNickname(v);
-   if(res.ok){S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save()}
-   else{S.cloud.lbBlocked=res.reason;save()}
-  });
-  sh.addEventListener("change",e=>{
-   const res=validateNickname(e.target.value);
-   if(!res.ok){toast(res.reason,"shield");return}
-   S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save();Cloud.publish();
-  });
- }
- const st=document.getElementById("setCloudStat");
- Cloud.on(c=>{
-  if(st)st.textContent=c.statusText();
-  const b=document.getElementById("syncDot");
-  if(b){b.className="syncdots "+(c.user?(c.dirty?"pend":(c.syncing?"busy":"ok")):"off");b.title=c.statusText()}
-  try{
-   if(window.Volt&&c.user){
-    if(c.err&&!window._voltSyncBad){window._voltSyncBad=1;Volt.mood("shy");Volt.say(Volt.line("syncBad"))}
-    else if(!c.err&&!c.dirty&&!c.syncing&&window._voltSyncBad){window._voltSyncBad=0;Volt.mood("happy");Volt.say(Volt.line("syncOk"))}
-   }
-  }catch(x){}
-  LB.paintChrome();
- });
- window.addEventListener("online",()=>{Cloud.online=true;Cloud.schedPush(true);toast("Back online — syncing","bolt")});
- window.addEventListener("offline",()=>{Cloud.online=false;toast("Offline — changes are saved on this device","shield")});
- setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},5000);
-})();
-
-/* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
-   bootApp() calls fcRestore()/fmInit()/pyqInit() the moment a snapshot arrives,
-   so firing on "load" raced those modules and left those panels blank. */
-(function(){
- function start(){
-  try{Cloud.init()}catch(e){AuthUI.fail(authErr(e));try{if(window.BootLoader)BootLoader.finish()}catch(x){}}
- }
- window.addEventListener("modulesready",start);
- /* v16 SYNC FIX: modulesready depends on fcInit/fmInit/pyqInit, which live in
-    formulas.js / flashcards.js / pyq.js. If those modules are absent or slow,
-    that event never fires and Cloud.init() was never called - so nothing ever
-    synced. These two independent triggers guarantee sync always starts.
-    Cloud.init() is single-flight, so duplicate calls are harmless. */
- document.addEventListener("DOMContentLoaded",start);
- window.addEventListener("load",start);
-})();
-
-/* ==========================================================================
-   FIRESTORE SECURITY RULES  —  STRICT  (paste into Firebase console →
-   Firestore Database → Rules → Publish)
-   --------------------------------------------------------------------------
-   These rules are the real enforcement. The client-side validators above are
-   only a courtesy so the user gets a fast, readable error; a tampered client
-   cannot bypass what follows.
-
-   Guarantees:
-     * users/{uid}      read+write only by that same authenticated uid.
-     * leaderboard/{uid} readable by any signed-in user, writable only by owner.
-     * leaderboard writes are FIELD-VALIDATED: types, ranges, and a
-       level==f( xp ) consistency check, so an inflated XP cannot be written.
-     * opting out (optIn:false) forces the identity fields to be scrubbed in the
-       same write, so a hidden user leaves no readable ranking data.
-     * updated must be a server timestamp — a client cannot forge recency.
-   --------------------------------------------------------------------------
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-
-       function signedIn()  { return request.auth != null; }
-       function isOwner(u)  { return signedIn() && request.auth.uid == u; }
-
-       // XP -> level curve, mirrored EXACTLY from the client's need()/lvOf().
-       // Client: need(L) = 25*(L-1)*L  ->  0, 50, 150, 300, 500, 750, 1050, ...
-       // lvOf(x) = smallest L with x < need(L+1). Thresholds below are need(L+1).
-       function levelFor(xp) {
-         return xp < 50 ? 1 :
-                xp < 150 ? 2 :
-                xp < 300 ? 3 :
-                xp < 500 ? 4 :
-                xp < 750 ? 5 :
-                xp < 1050 ? 6 :
-                xp < 1400 ? 7 :
-                xp < 1800 ? 8 :
-                xp < 2250 ? 9 :
-                xp < 2750 ? 10 :
-                xp < 3300 ? 11 : 12;
-       }
-
-       function lbValid() {
-         return request.resource.data.keys().hasOnly(
-                  ['name','realName','anon','optIn','xp','level','rank',
-                   'streak','ready','scrubbed','schema','updated'])
-             && request.resource.data.name is string
-             && request.resource.data.name.size() >= 1
-             && request.resource.data.name.size() <= 18
-             && request.resource.data.realName is string
-             && request.resource.data.realName.size() <= 60
-             && request.resource.data.anon is bool
-             && request.resource.data.optIn is bool
-             && request.resource.data.xp is int
-             && request.resource.data.xp >= 0
-             && request.resource.data.xp <= 5000000
-             && request.resource.data.level is int
-             && request.resource.data.level == levelFor(request.resource.data.xp)
-             && request.resource.data.rank is string
-             && request.resource.data.rank.size() <= 40
-             && request.resource.data.streak is int
-             && request.resource.data.streak >= 0
-             && request.resource.data.streak <= 4000
-             && request.resource.data.ready is int
-             && request.resource.data.ready >= 0
-             && request.resource.data.ready <= 100
-             && request.resource.data.scrubbed is bool
-             && request.resource.data.updated == request.time;
-       }
-
-       // A hidden row must carry no identity at all.
-       function lbScrubbed() {
-         return request.resource.data.optIn == true
-             || (request.resource.data.name == ''
-                 && request.resource.data.realName == ''
-                 && request.resource.data.xp == 0
-                 && request.resource.data.ready == 0
-                 && request.resource.data.rank == '');
-       }
-
-       match /users/{uid} {
-         allow read:  if isOwner(uid);
-         allow write: if isOwner(uid)
-                      && request.resource.data.rev is int
-                      && request.resource.data.rev >= 0;
-       }
-
-       match /leaderboard/{uid} {
-         allow read:  if signedIn();
-         allow write: if isOwner(uid) && lbValid() && lbScrubbed();
-       }
-     }
-   }
-   ========================================================================== */
-
-/* ==========================================================================
-   v17 · BATCHED OFFLINE PERSISTENCE QUEUE  (localStorage -> writeBatch)
-   --------------------------------------------------------------------------
-   WHY: the direct-write path above (Cloud._doPush / Cloud._lbSend) calls
-   setDoc() the moment something changes. On a flaky connection, or when the
-   tab is closed mid-write, that write is simply gone. This module adds a
-   durable local queue in front of Firestore and drains it in batches.
-
-   ARCHITECTURE
-     queueWrite(col, id, data, opts)
-        -> collapses into localStorage["firestore_write_queue_v1"]
-        -> upsert keyed by "col/id" so 40 edits to the same doc = 1 item
-        -> returns immediately (never blocks the UI)
-
-     Flush triggers (all funnel through the same isFlushing lock):
-        1. setInterval every 60_000 ms while online + authenticated
-        2. visibilitychange -> hidden   (mobile app-switch, tab change)
-        3. pagehide                     (navigation / close)
-        4. online event                 (reconnect)
-        5. explicit flushNow()
-
-     Each flush:
-        - takes a snapshot of the queue
-        - groups items into writeBatch() chunks of <= 480 ops (500 is the
-          hard Firestore cap; the margin leaves headroom)
-        - commits chunk by chunk; only successfully committed items are
-          deleted from localStorage
-        - failed items stay queued with retries++ and a backoffUntil stamp
-        - bails out entirely if not authenticated or offline
-
-   WHERE TO PLUG IN YOUR OWN FIREBASE
-     The module reads the live SDK handles off your existing Cloud object:
-        Cloud.db    -> the Firestore instance   (initializeFirestore)
-        Cloud.api   -> { doc, writeBatch, serverTimestamp, ... }
-        Cloud.user  -> truthy when signed in
-     If you rename those, only _fb() below needs editing. Nothing else in
-     this module touches Firebase directly.
-
-   STORAGE SHAPE
-     {
-       "v": 1,                       // schema version
-       "items": {
-         "users/abc123": {
-            "col":"users","id":"abc123",
-            "data":{...},            // merged payload
-            "mode":"merge",          // "merge" | "set"
-            "ts":1766700000000,      // first queued
-            "upd":1766700120000,     // last touched
-            "retries":0,
-            "backoffUntil":0,
-            "order":17               // monotonic, preserves write ordering
-         }
-       },
-       "seq": 17
-     }
-   ========================================================================== */
-(function(){
-"use strict";
-
-const QKEY="firestore_write_queue_v1";
-const Q_SCHEMA=1;
-const FLUSH_INTERVAL_MS=60000;   /* requirement: 1-minute background flush   */
-const BATCH_LIMIT=480;           /* < Firestore's 500-op ceiling            */
-const MAX_RETRIES=8;             /* after this an item is parked, not lost  */
-const BASE_BACKOFF_MS=5000;
-const MAX_BACKOFF_MS=15*60*1000;
-const MAX_ITEMS=2000;            /* hard cap so localStorage cannot blow up */
-
-/* ---------------- storage ---------------- */
-let Q=null;
-
-function _blankQ(){return {v:Q_SCHEMA,items:{},seq:0}}
-
-function _load(){
- /* Re-read from disk when another tab (or the user in DevTools) has changed
-    the queue since we last cached it. Without this, a second tab's writes
-    were invisible to this tab and one of them would silently overwrite the
-    other on the next _persist(). */
- try{
-  const stamp=window.localStorage?localStorage.getItem(QKEY):null;
-  if(Q&&stamp===Q._stamp)return Q;
-  if(stamp){
-   const o=JSON.parse(stamp);
-   if(o&&typeof o==="object"&&o.items&&typeof o.items==="object"){
-    o.v=Q_SCHEMA;
-    if(typeof o.seq!=="number")o.seq=0;
-    o._stamp=stamp;
-    Q=o;return Q;
-   }
-  }
- }catch(e){}
- if(Q)return Q;
- try{
-  const raw=window.localStorage?localStorage.getItem(QKEY):null;
-  if(raw){
-   const o=JSON.parse(raw);
-   if(o&&typeof o==="object"&&o.items&&typeof o.items==="object"){
-    /* forward-compat: unknown future schema -> keep the data but re-stamp */
-    o.v=Q_SCHEMA;
-    if(typeof o.seq!=="number")o.seq=0;
-    Q=o;return Q;
-   }
-  }
- }catch(e){/* corrupt queue: fall through to a fresh one rather than crash */}
- Q=_blankQ();
- return Q;
-}
-
-function _persist(){
- try{
-  if(!window.localStorage)return false;
-  const s=JSON.stringify(Q,function(k,v){return k==="_stamp"?undefined:v});
-  localStorage.setItem(QKEY,s);
-  Q._stamp=s;
-  return true;
- }catch(e){
-  /* QuotaExceededError or private-mode storage: drop the oldest half so the
-     newest work still survives, then try once more. */
-  try{
-   const keys=Object.keys(Q.items).sort((a,b)=>(Q.items[a].order||0)-(Q.items[b].order||0));
-   keys.slice(0,Math.ceil(keys.length/2)).forEach(k=>{delete Q.items[k]});
-   const s2=JSON.stringify(Q);
-   localStorage.setItem(QKEY,s2);
-   Q._stamp=s2;
-   return true;
-  }catch(e2){return false}
- }
-}
-
-function _key(col,id){return col+"/"+id}
-
-/* ---------------- Firebase handles ----------------
-   EDIT HERE if your Cloud object uses different names. */
-function _fb(){
- const C=window.Cloud||{};
- const api=C.api||null;
- return {
-  db:C.db||null,
-  api:api,
-  signedIn:!!(C.user&&C.user.uid),
-  online:navigator.onLine!==false
- };
-}
-function _ready(){
- const f=_fb();
- return !!(f.db&&f.api&&f.api.doc&&f.api.writeBatch&&f.signedIn&&f.online);
-}
-
-/* ---------------- public: queue a write ----------------
-   queueWrite("users", uid, {xp:42}, {mode:"merge"})
-   Repeated calls for the same col/id merge into one queued item. */
-function queueWrite(col,id,data,opts){
- if(!col||!id||!data||typeof data!=="object"){
-  if(window.console)console.warn("[queue] queueWrite needs (col,id,object)");
-  return false;
- }
- opts=opts||{};
- const q=_load();
- const k=_key(col,id);
- const now=Date.now();
- const existing=q.items[k];
- if(existing){
-  /* collapse: shallow-merge the payloads, keep the original queue order so
-     the relative ordering of independent documents is preserved. */
-  existing.data=Object.assign({},existing.data,data);
-  existing.upd=now;
-  existing.mode=opts.mode||existing.mode||"merge";
-  existing.retries=0;
-  existing.backoffUntil=0;
- }else{
-  q.seq=(q.seq||0)+1;
-  q.items[k]={
-   col:col,id:id,data:Object.assign({},data),
-   mode:opts.mode||"merge",
-   ts:now,upd:now,retries:0,backoffUntil:0,order:q.seq
-  };
- }
- /* cap: discard the oldest entries if the queue grows unreasonably */
- const keys=Object.keys(q.items);
- if(keys.length>MAX_ITEMS){
-  keys.sort((a,b)=>(q.items[a].order||0)-(q.items[b].order||0))
-      .slice(0,keys.length-MAX_ITEMS)
-      .forEach(x=>{delete q.items[x]});
- }
- _persist();
- emit();
- /* opportunistically flush soon (debounced) so online users see near-live sync */
- scheduleSoon();
- return true;
-}
-
-/* ---------------- public: counts ---------------- */
-function getPendingCount(){
- const q=_load();
- const now=Date.now();
- let ready=0,backoff=0;
- Object.keys(q.items).forEach(function(k){
-  const it=q.items[k];
-  if(it.backoffUntil&&it.backoffUntil>now)backoff++;else ready++;
- });
- return {total:Object.keys(q.items).length,ready:ready,backoff:backoff};
-}
-function getQueueSnapshot(){
- return JSON.parse(JSON.stringify(_load(),function(k,v){return k==="_stamp"?undefined:v}));
-}
-function clearQueue(){Q=_blankQ();_persist();emit();return true}
-
-/* ---------------- backoff ---------------- */
-function _backoffFor(retries){
- const ms=Math.min(MAX_BACKOFF_MS,BASE_BACKOFF_MS*Math.pow(2,Math.max(0,retries-1)));
- /* jitter avoids every client retrying on the same tick */
- return Math.round(ms*(0.75+Math.random()*0.5));
-}
-
-/* ---------------- the flush ---------------- */
-let isFlushing=false;
-let lastFlushAt=0;
-let lastResult={ok:true,committed:0,failed:0,skipped:0,at:0,reason:""};
-
-async function flushNow(reason){
- const f=_fb();
- if(isFlushing){return {ok:false,reason:"already-flushing",committed:0,failed:0}}
- if(!f.signedIn){lastResult={ok:false,committed:0,failed:0,skipped:0,at:Date.now(),reason:"unauthenticated"};emit();return lastResult}
- if(!f.online){lastResult={ok:false,committed:0,failed:0,skipped:0,at:Date.now(),reason:"offline"};emit();return lastResult}
- if(!f.db||!f.api){lastResult={ok:false,committed:0,failed:0,skipped:0,at:Date.now(),reason:"sdk-not-ready"};emit();return lastResult}
-
- const q=_load();
- const now=Date.now();
- /* snapshot the eligible items, ordered by when they were first queued */
- const list=Object.keys(q.items)
-  .map(k=>q.items[k])
-  .filter(it=>!it.backoffUntil||it.backoffUntil<=now)
-  .sort((a,b)=>(a.order||0)-(b.order||0));
-
- if(!list.length){
-  lastResult={ok:true,committed:0,failed:0,skipped:Object.keys(q.items).length,at:now,reason:reason||"empty"};
-  lastFlushAt=now;emit();return lastResult;
- }
-
- isFlushing=true;
- emit();
-
- let committed=0,failed=0;
- const api=f.api;
-
- try{
-  for(let i=0;i<list.length;i+=BATCH_LIMIT){
-   const chunk=list.slice(i,i+BATCH_LIMIT);
-   let batch;
-   try{batch=api.writeBatch(f.db)}catch(e){throw e}
-
-   chunk.forEach(function(it){
-    const ref=api.doc(f.db,it.col,it.id);
-    /* merge:true so a batched write never clobbers fields another device
-       added to the same document in the meantime. */
-    const payload=Object.assign({},it.data);
-    if(api.serverTimestamp&&payload.updated===undefined)payload.updated=api.serverTimestamp();
-    if(it.mode==="set")batch.set(ref,payload);
-    else batch.set(ref,payload,{merge:true});
-   });
-
-   try{
-    await batch.commit();
-    /* only now is it safe to drop these from localStorage */
-    chunk.forEach(function(it){
-     const k=_key(it.col,it.id);
-     /* if the doc was re-queued while the batch was in flight, keep the
-        newer payload instead of deleting it outright. */
-     const cur=q.items[k];
-     if(cur&&cur.upd>it.upd){
-      cur.retries=0;cur.backoffUntil=0;
-     }else{
-      delete q.items[k];
-     }
-    });
-    committed+=chunk.length;
-    _persist();
-   }catch(err){
-    /* whole chunk failed: back off each item individually */
-    chunk.forEach(function(it){
-     const cur=q.items[_key(it.col,it.id)];
-     if(!cur)return;
-     cur.retries=(cur.retries||0)+1;
-     cur.backoffUntil=Date.now()+_backoffFor(cur.retries);
-     if(cur.retries>MAX_RETRIES){
-      /* parked: stop retrying automatically but NEVER delete - the user's
-         work stays on this device until it can be written. */
-      cur.parked=true;
-     }
-    });
-    failed+=chunk.length;
-    _persist();
-    /* a hard auth failure means retrying the rest is pointless right now */
-    const code=(err&&err.code)||"";
-    if(code.indexOf("permission-denied")>=0||code.indexOf("unauthenticated")>=0){
-     lastResult={ok:false,committed:committed,failed:failed,skipped:0,at:Date.now(),reason:"auth-rejected"};
-     break;
-    }
-   }
-  }
- }catch(e){
-  lastResult={ok:false,committed:committed,failed:failed,skipped:0,at:Date.now(),reason:"threw"};
- }finally{
-  isFlushing=false;
-  lastFlushAt=Date.now();
- }
-
- if(lastResult.reason!=="auth-rejected"){
-  lastResult={ok:failed===0,committed:committed,failed:failed,skipped:0,at:Date.now(),reason:reason||"flush"};
- }
- emit();
- return lastResult;
-}
-
-/* ---------------- scheduling ---------------- */
-let flushTimer=null;
-let soonTimer=null;
-let listeners=[];
-
-function emit(){
- const st={flushing:isFlushing,lastFlushAt:lastFlushAt,last:lastResult,pending:getPendingCount()};
- listeners.forEach(function(fn){try{fn(st)}catch(e){}});
- try{window.dispatchEvent(new CustomEvent("writestatus",{detail:st}))}catch(e){}
-}
-
-/* coalesced "flush in a moment" used after a queueWrite, so a burst of edits
-   becomes one network round-trip instead of one per edit. */
-function scheduleSoon(){
- if(soonTimer)return;
- soonTimer=setTimeout(function(){
-  soonTimer=null;
-  if(_ready())flushNow("debounced");
- },2500);
-}
-
-function start(){
- /* idempotent: calling start() twice must not create a second interval.
-    This is what keeps hot-reloads / re-inits from stacking timers. */
- if(flushTimer)return;
- flushTimer=setInterval(function(){
-  if(!_ready())return;
-  const c=getPendingCount();
-  if(c.total===0)return;
-  flushNow("interval");
- },FLUSH_INTERVAL_MS);
-}
-
-function stop(){
- if(flushTimer){clearInterval(flushTimer);flushTimer=null}
- if(soonTimer){clearTimeout(soonTimer);soonTimer=null}
-}
-
-/* ---------------- exit / tab-hide flush ----------------
-   A batch commit is async and teardown may kill it. We therefore:
-     - attempt a normal flushNow() (works when the page survives, e.g. tab
-       switch on desktop),
-     - and, because localStorage is written synchronously, anything that does
-       not make it out is still on disk and is recovered on the next load. */
-let exitFlushStarted=false;
-
-function flushOnHide(reason){
- if(!_ready())return;
- if(isFlushing)return;              /* one is already in flight */
- exitFlushStarted=true;
- try{flushNow(reason||"hide")}catch(e){}
-}
-
-document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="hidden")flushOnHide("visibilitychange");
- else{exitFlushStarted=false;scheduleSoon()}
-});
-window.addEventListener("pagehide",function(){flushOnHide("pagehide")});
-/* older Safari / some webviews do not fire pagehide reliably */
-window.addEventListener("beforeunload",function(){flushOnHide("beforeunload")});
-window.addEventListener("online",function(){scheduleSoon()});
-window.addEventListener("offline",function(){emit()});
-
-/* ---------------- auth awareness ----------------
-   When a user signs in we want the queue to start draining immediately;
-   when they sign out we must NOT flush (rules require auth). We hook the
-   existing Cloud.on() subscription rather than polling. */
-let lastUid="";
-function watchAuth(){
- if(!window.Cloud||typeof Cloud.on!=="function")return;
- Cloud.on(function(c){
-  const uid=(c&&c.user&&c.user.uid)||"";
-  if(uid&&uid!==lastUid){
-   lastUid=uid;
-   /* signed in (or switched account): resume the background loop */
-   start();
-   scheduleSoon();
-  }else if(!uid&&lastUid){
-   lastUid="";
-   /* signed out: keep the queue on disk, stop draining */
-   stop();
-  }
-  emit();
- });
-}
-
-/* ---------------- public API ---------------- */
-window.WriteQueue={
- queueWrite:queueWrite,
- flushNow:flushNow,
- getPendingCount:getPendingCount,
- getSnapshot:getQueueSnapshot,
- clear:clearQueue,
- start:start,
- stop:stop,
- isFlushing:function(){return isFlushing},
- onStatus:function(fn){if(typeof fn==="function")listeners.push(fn);return function(){listeners=listeners.filter(f=>f!==fn)}},
- /* handy for the console: WriteQueue.queueWrite("users",Cloud.uid,{xp:S.xp}) */
- _key:QKEY,_schema:Q_SCHEMA
-};
-
-/* ---------------- boot ----------------
-   Load the queue from disk, then start the loop. If the app is already
-   authenticated at this point, drain whatever survived the last session. */
-(function boot(){
- _load();
- watchAuth();
- start();
- /* never leave a stale queue undrained just because Cloud.init() is slow:
-    retry once the modules are up. */
- window.addEventListener("modulesready",function(){scheduleSoon()});
- window.addEventListener("load",function(){scheduleSoon()});
- setTimeout(function(){if(_ready())scheduleSoon()},4000);
-})();
-
-})();
 
 /* ==========================================================================
    v9 · COPY PROTECTION
@@ -4761,6 +2759,651 @@ window.WriteQueue={
 window.addEventListener("beforeunload",save);
 
 
+
+/* ==========================================================================
+   CLOUD LAYER v20 · own architecture, Firebase backend
+   --------------------------------------------------------------------------
+   DESIGN
+     * Auth      : Firebase Auth, Google popup only.
+     * Storage   : Firestore, one doc per user  ->  users/{uid}
+                   one board row per user      ->  board/{uid}
+     * Batching  : every local change lands in a localStorage write-queue
+                   FIRST (durable), then a batcher drains it. The batcher
+                   coalesces all edits inside a 30 s window into ONE write.
+                   Nothing is written to the network before that window
+                   closes, so 40 rapid saves cost exactly one document write.
+     * Offline   : queue survives reload; drained on reconnect / next boot.
+     * Conflict  : monotonic rev counter per user. A device only writes when
+                   its rev is >= the server rev. A newer server copy is
+                   adopted instead of being clobbered.
+   ========================================================================== */
+const FB={apiKey:"AIzaSyBQXcb-NqSCtG84_kKZ6E6yaBTvP6snM4Y",authDomain:"kognis-e485f.firebaseapp.com",projectId:"kognis-e485f",storageBucket:"kognis-e485f.firebasestorage.app",messagingSenderId:"588137750104",appId:"1:588137750104:web:4e33f8f0e9eb5d9ed5342d"};
+const CDN="https://www.gstatic.com/firebasejs/10.12.5/";
+const WQKEY="cc_write_queue_v20";
+const MIRROR="cc_mirror_v20";
+const REVKEY="cc_rev_v20";
+const BATCH_WINDOW_MS=30000;   /* the 30 s hold the user asked for */
+const MAX_QUEUE=400;
+const MAX_STATE_BYTES=900*1024;
+
+/* ---------- durable write queue (localStorage) ---------- */
+const Queue=(function(){
+ let q=null;
+ function blank(){return {v:20,items:{},seq:0}}
+ function load(){
+  try{
+   const raw=window.localStorage?localStorage.getItem(WQKEY):null;
+   if(raw){const o=JSON.parse(raw);if(o&&o.items)return o}
+  }catch(e){}
+  return blank();
+ }
+ function persist(){
+  try{if(window.localStorage)localStorage.setItem(WQKEY,JSON.stringify(q))}catch(e){
+   /* quota: drop oldest half, retry once */
+   try{
+    const ks=Object.keys(q.items).sort((a,b)=>(q.items[a].o||0)-(q.items[b].o||0));
+    ks.slice(0,Math.ceil(ks.length/2)).forEach(k=>delete q.items[k]);
+    localStorage.setItem(WQKEY,JSON.stringify(q));
+   }catch(e2){}
+  }
+ }
+ function init(){if(!q)q=load();return q}
+ return {
+  init:init,
+  put:function(col,id,data,mode){
+   init();
+   const k=col+"/"+id, now=Date.now(), ex=q.items[k];
+   if(ex){ex.data=Object.assign({},ex.data,data);ex.upd=now;ex.r=0;ex.back=0}
+   else{q.seq++;q.items[k]={col:col,id:id,data:Object.assign({},data),mode:mode||"merge",ts:now,upd:now,r:0,back:0,o:q.seq}}
+   const ks=Object.keys(q.items);
+   if(ks.length>MAX_QUEUE)ks.sort((a,b)=>(q.items[a].o||0)-(q.items[b].o||0)).slice(0,ks.length-MAX_QUEUE).forEach(x=>delete q.items[x]);
+   persist();Cloud._emit();return true;
+  },
+  drop:function(col,id){init();delete q.items[col+"/"+id];persist();Cloud._emit()},
+  all:function(){init();return Object.keys(q.items).map(k=>q.items[k]).sort((a,b)=>(a.o||0)-(b.o||0))},
+  count:function(){init();const n=Date.now();let ready=0,wait=0;Object.keys(q.items).forEach(k=>{const it=q.items[k];if(it.back&&it.back>n)wait++;else ready++});return {total:Object.keys(q.items).length,ready:ready,wait:wait}},
+  clear:function(){q=blank();persist();Cloud._emit()},
+  _raw:function(){init();return q}
+ };
+})();
+
+/* ---------- state codec: dictionary + stage pack + gzip ---------- */
+const DICT={name:"n",stream:"st",subjects:"sj",custom:"cu",chapters:"ch",todos:"td",mistakes:"mk",theme:"th",p:"pl",filter:"fl",view:"vw",open:"op",co:"co",xp:"xp",badges:"bg",streak:"sk",last:"lt",days:"dy",stats:"sx",quest:"q",fc:"fc",formulas:"fo",pyq:"pq",srs:"sr",srslog:"sl",planDone:"pd",prefs:"pf",syncRev:"rv",text:"t",subj:"u",pri:"r",done:"d",date:"dt",code:"cd",ch:"c",n:"nm",f:"fm",d:"ds",e:"e",i:"iv",l:"lg",ids:"id",got:"g",stages:"sg",tasks:"tk",focus:"fc2",cards:"cr",reviews:"rw",units:"un",blocks:"bk",mocks:"mo",mins:"mi",flips:"fp",fadd:"fa",defPri:"dp",defTimer:"dtm",fcOrder:"fco",railCollapsed:"rc",solved:"so",marked:"ma",saved:"sv",known:"kn",custom_cards:"cc",value:"v",title:"ti",interval:"it",ease:"ez",reps:"rp",due:"du"};
+const DICT_R={};for(const k in DICT)DICT_R[DICT[k]]=k;
+function _pack(a){if(!Array.isArray(a))return a;if(a.length===4&&a.every(v=>v===0||v===1||v===true||v===false))return a.map(v=>v?1:0).join("");return a}
+function _unpack(v){if(typeof v!=="string"||v.length!==4||!/^[01]{4}$/.test(v))return v;return v.split("").map(c=>c==="1"?1:0)}
+function packState(o){
+ if(Array.isArray(o))return o.map(packState);
+ if(o&&typeof o==="object"){const out={};for(const k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;const v=packState(o[k]);if(v===null||v===undefined)continue;out[DICT[k]||k]=v}return out}
+ return o;
+}
+function unpackState(o){
+ if(Array.isArray(o))return _unpack(o.map(unpackState));
+ if(o&&typeof o==="object"){const out={};for(const k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;out[DICT_R[k]||k]=unpackState(o[k])}
+  if(out.chapters&&typeof out.chapters==="object")for(const c in out.chapters){const m=out.chapters[c];if(m&&typeof m==="object")for(const ch in m)m[ch]=_unpack(m[ch])}
+  return out}
+ return o;
+}
+const HAS_CS=typeof CompressionStream==="function"&&typeof DecompressionStream==="function";
+function _b64(b){let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function _unb64(str){const pad=str.replace(/-/g,"+").replace(/_/g,"/");const s=atob(pad+"===".slice((pad.length+3)%4));const o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}
+async function encodeState(obj){
+ const json=JSON.stringify(packState(obj));
+ if(!HAS_CS)return {v:1,enc:"json",data:json};
+ try{
+  const cs=new CompressionStream("gzip"),w=cs.writable.getWriter();
+  w.write(new TextEncoder().encode(json));w.close();
+  const buf=await new Response(cs.readable).arrayBuffer();
+  return {v:1,enc:"gzip",data:_b64(new Uint8Array(buf))};
+ }catch(e){return {v:1,enc:"json",data:json}}
+}
+async function decodeState(rec){
+ if(!rec||typeof rec!=="object")return null;
+ if(rec.enc==="json"){try{return unpackState(JSON.parse(rec.data))}catch(e){return null}}
+ if(rec.enc==="gzip"){
+  try{
+   const ds=new DecompressionStream("gzip"),w=ds.writable.getWriter();
+   w.write(_unb64(rec.data));w.close();
+   const txt=await new Response(ds.readable).text();
+   return unpackState(JSON.parse(txt));
+  }catch(e){return null}
+ }
+ return null;
+}
+
+/* ---------- nickname guard (board safety) ---------- */
+const NICK_MAX=18;
+const NICK_RE=/^[\p{L}\p{N} ._#-]*$/u;
+const NICK_BAD=["fuck","fuk","shit","cunt","bitch","bastard","asshole","dick","cock","pussy","rape","nigger","nigga","fag","retard","whore","slut","chutiya","gandu","bhosdi","madarchod","behenchod","randi","harami","kamine","terrorist","suicide","admin","moderator","official","cbse","ncert","google","firebase"];
+function nickFold(s){let t=String(s||"");try{t=t.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}t=t.toLowerCase();const m={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"};let o="";for(let i=0;i<t.length;i++){const c=t[i];o+=Object.prototype.hasOwnProperty.call(m,c)?m[c]:c}return o}
+function validateNick(raw){
+ const s=String(raw==null?"":raw).trim();
+ if(!s)return {ok:false,reason:"Pick a nickname."};
+ if(s.length<3)return {ok:false,reason:"At least 3 characters."};
+ if(s.length>NICK_MAX)return {ok:false,reason:"Max "+NICK_MAX+" characters."};
+ if(!NICK_RE.test(s))return {ok:false,reason:"Letters, numbers, space and . _ # - only."};
+ if(!/\p{L}/u.test(s))return {ok:false,reason:"Must contain a letter."};
+ if(/^\d+$/.test(s))return {ok:false,reason:"Cannot be only numbers."};
+ if(/(.)\1{4,}/u.test(s))return {ok:false,reason:"Too many repeated characters."};
+ const sq=nickFold(s).replace(/[^a-z]/g,"");
+ for(let i=0;i<NICK_BAD.length;i++){const b=nickFold(NICK_BAD[i]).replace(/[^a-z]/g,"");if(b&&sq.indexOf(b)>=0)return {ok:false,reason:"That nickname contains language we do not allow."}}
+ return {ok:true,value:s};
+}
+function initials(n){const p=String(n||"").trim().split(/\s+/).filter(Boolean);if(!p.length)return "?";return (p[0][0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase()}
+function anonName(uid){let h=0;const u=String(uid||"");for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return "Scholar #"+String(1000+(h%9000))}
+
+/* ---------- validation before any write ---------- */
+function validateState(st){
+ if(!st||typeof st!=="object")return {ok:false,reason:"no state"};
+ if(typeof st.name!=="string"||st.name.length>60)return {ok:false,reason:"bad name"};
+ if(!Array.isArray(st.subjects)||st.subjects.length>40)return {ok:false,reason:"bad subjects"};
+ if(!Number.isInteger(st.xp)||st.xp<0||st.xp>5000000)return {ok:false,reason:"xp out of range"};
+ if(!Number.isInteger(st.streak)||st.streak<0||st.streak>4000)return {ok:false,reason:"streak out of range"};
+ if(!Array.isArray(st.badges)||st.badges.length>200)return {ok:false,reason:"badges malformed"};
+ if(st.chapters&&typeof st.chapters==="object"){
+  const cs=Object.keys(st.chapters);if(cs.length>40)return {ok:false,reason:"too many chapter maps"};
+  for(let i=0;i<cs.length;i++){const m=st.chapters[cs[i]];if(!m||typeof m!=="object")return {ok:false,reason:"chapter map malformed"};
+   const ks=Object.keys(m);if(ks.length>400)return {ok:false,reason:"too many chapters"};
+   for(let j=0;j<ks.length;j++){const a=m[ks[j]];if(!Array.isArray(a)||a.length!==4)return {ok:false,reason:"stage array malformed"};for(let k=0;k<4;k++)if(a[k]!==0&&a[k]!==1)return {ok:false,reason:"stage not 0/1"}}}
+ }
+ return {ok:true};
+}
+
+/* ---------- the Cloud object ---------- */
+const Cloud={
+ ready:false,user:null,uid:"",db:null,api:null,auth:null,unsub:null,
+ dirty:false,syncing:false,lastSync:"",err:null,listeners:[],
+ rev:0,_lastWrittenRev:0,_appliedRev:null,_applying:false,_revKnown:false,
+ _initStarted:false,_initPromise:null,_flushTimer:null,_windowOpen:false,
+ _firstSnap:true,online:navigator.onLine!==false,
+
+ on(fn){this.listeners.push(fn);try{fn(this)}catch(e){}},
+ _emit(){this.listeners.forEach(f=>{try{f(this)}catch(e){}})},
+
+ async loadSDK(){
+  if(this.api)return this.api;
+  const [app,au,fs]=await Promise.all([
+   import(CDN+"firebase-app.js"),import(CDN+"firebase-auth.js"),import(CDN+"firebase-firestore.js")
+  ]);
+  const a=app.initializeApp(FB);
+  this.api={fbApp:a,au,fs,getAuth:au.getAuth,GoogleAuthProvider:au.GoogleAuthProvider,
+   signInWithPopup:au.signInWithPopup,signOut:au.signOut,onAuthStateChanged:au.onAuthStateChanged,
+   setPersistence:au.setPersistence,browserLocalPersistence:au.browserLocalPersistence,
+   initializeFirestore:fs.initializeFirestore,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,
+   onSnapshot:fs.onSnapshot,collection:fs.collection,query:fs.query,orderBy:fs.orderBy,
+   limit:fs.limit,getDocs:fs.getDocs,serverTimestamp:fs.serverTimestamp,writeBatch:fs.writeBatch};
+  return this.api;
+ },
+
+ async init(){
+  if(this._initStarted)return this._initPromise;
+  this._initStarted=true;
+  this._initPromise=(async()=>{
+   try{
+    const api=await this.loadSDK();
+    this.db=api.initializeFirestore(api.fbApp,{});
+    try{await api.setPersistence(api.getAuth(),api.browserLocalPersistence)}catch(e){}
+    this.auth=api.getAuth(api.fbApp);
+    api.onAuthStateChanged(this.auth,async u=>{
+     if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}await this.begin(u)}
+     else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}AuthUI.show()}
+    });
+    this.ready=true;
+    /* drain anything left from a previous session */
+    if(Queue.count().total)setTimeout(()=>this.flush("recovered"),3000);
+   }catch(e){
+    AuthUI.fail(this.errText(e));
+    this._initStarted=false;this._initPromise=null;
+   }
+  })();
+  return this._initPromise;
+ },
+
+ errText(e){
+  const c=(e&&e.code)||"";
+  if(c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in window closed.";
+  if(c.indexOf("popup-blocked")>=0)return "Allow pop-ups for this page and retry.";
+  if(c.indexOf("unauthorized-domain")>=0)return "This domain is not authorised in Firebase Auth.";
+  if(c.indexOf("operation-not-allowed")>=0)return "Enable Google sign-in in the Firebase console.";
+  if(c.indexOf("network")>=0)return "Network problem reaching Firebase.";
+  if(c.indexOf("permission-denied")>=0)return "Firestore rules rejected the write.";
+  return (e&&e.message)||"Something went wrong. Try again.";
+ },
+
+ /* cloud-first read: cloud doc wins, then local, then mirror */
+ async begin(u){
+  AuthUI.hide();
+  const api=this.api,ref=api.doc(this.db,"users",u.uid);
+  let cloud=null,readFailed=false;
+  try{
+   const snap=await api.getDoc(ref);
+   if(snap&&snap.exists()){
+    const d=snap.data()||{};
+    if(d.c)cloud=await decodeState(d.c);
+    else if(d.state)cloud=d.state;
+    if(!cloud)readFailed=true;
+   }
+  }catch(e){readFailed=true}
+
+  const localHas=S&&S.stream;
+  const mirror=this.mirrorRead();
+  let chosen=null,src="";
+  if(cloud){chosen=cloud;src="cloud"}
+  else if(readFailed&&localHas){chosen=S;src="local-offline"}
+  else if(readFailed&&mirror&&mirror.stream){chosen=mirror;src="mirror-offline"}
+  else if(localHas){chosen=S;src="local"}
+  else if(mirror&&mirror.stream){chosen=mirror;src="mirror"}
+
+  if(chosen){
+   S=Object.assign(blank(),chosen);window.S=S;
+   S.stats=Object.assign(blank().stats,S.stats);
+   S.prefs=Object.assign(blank().prefs,S.prefs);
+   S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
+   S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
+   S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
+   ensure();save();bootApp();
+   if(src==="local"||src==="local-offline"){this.dirty=true;toast("Workspace linked to your Google account","check")}
+   else if(src==="mirror"||src==="mirror-offline")toast("Restored from this device","shield");
+   else toast("Welcome back, "+dispName(),"rocket");
+  }else{
+   S=blank();window.S=S;save();openSetup();
+  }
+
+  /* seed rev from the server only */
+  try{
+   const rs=await api.getDoc(api.doc(this.db,"users",u.uid));
+   if(rs&&rs.exists()){const rd=rs.data()||{};if(typeof rd.rev==="number"&&rd.rev>0){this.rev=rd.rev;this._lastWrittenRev=rd.rev;this._appliedRev=rd.rev}}
+  }catch(e){}
+  if(!this.rev){const lr=parseInt(STORE.get(REVKEY)||"0",10);if(!isNaN(lr)&&lr>0)this.rev=lr}
+  this._revKnown=true;
+  this.watch(u.uid);
+  this.publish();
+  this._emit();
+ },
+
+ stop(){if(this.unsub){try{this.unsub()}catch(e){}this.unsub=null}},
+
+ mirrorRead(){try{const r=STORE.get(MIRROR);return r?JSON.parse(r):null}catch(e){return null}},
+ mirrorWrite(){try{STORE.set(MIRROR,JSON.stringify(S))}catch(e){}},
+
+ /* ---- every local change funnels here ---- */
+ touch(){
+  this.dirty=true;this.mirrorWrite();
+  if(!this.user){return}
+  /* durable first: queue the whole state as an upsert */
+  try{Queue.put("users",this.uid,{__state:1},'merge')}catch(e){}
+  this._armWindow();
+ },
+
+ /* ---- the 30 s batching window ----
+    First change opens a window. Everything queued inside it collapses into a
+    single document write when the window closes. A change arriving after the
+    window closed opens a fresh one. */
+ _armWindow(){
+  if(this._windowOpen)return;
+  this._windowOpen=true;
+  const opened=Date.now();
+  this._emit();
+  clearTimeout(this._windowTimer);
+  this._windowTimer=setTimeout(()=>{
+   this._windowOpen=false;
+   this.flush("window");
+  },BATCH_WINDOW_MS);
+ },
+
+ /* ---- drain the queue in one batched commit ---- */
+ async flush(reason){
+  if(!this.user||!this.db||!this.api)return {ok:false,reason:"not-ready"};
+  if(this.syncing){this._queued=true;return {ok:false,reason:"busy"}}
+  if(!this.online)return {ok:false,reason:"offline"};
+  const items=Queue.all().filter(it=>!it.back||it.back<=Date.now());
+  if(!items.length)return {ok:true,committed:0};
+
+  const v=validateState(S);
+  if(!v.ok){this.err={code:"cc/invalid",message:v.reason};this._emit();toast("Sync paused — "+v.reason,"bulb");return {ok:false,reason:v.reason}}
+
+  this.syncing=true;this._emit();
+  const api=this.api;
+  let enc=null;
+  try{enc=await encodeState(S)}catch(e){enc=null}
+  this.rev=(this.rev||0)+1;
+  const myRev=this.rev;
+  const payload={rev:myRev,updated:api.serverTimestamp(),email:this.user.email||"",name:S.name||""};
+  if(enc){payload.c=enc;payload.cenc=enc.enc}
+  else{payload.state=JSON.parse(JSON.stringify(S))}
+  const bytes=enc?JSON.stringify(enc).length:JSON.stringify(payload.state).length;
+  if(bytes>MAX_STATE_BYTES){
+   this.syncing=false;this.err={code:"cc/too-big",message:"workspace too large"};this._emit();return {ok:false,reason:"too-big"};
+  }
+
+  let committed=0,failed=0;
+  try{
+   /* conflict guard: adopt a strictly newer server copy instead of clobbering */
+   if(!this._forceWrite){
+    try{
+     const ss=await api.getDoc(api.doc(this.db,"users",this.uid));
+     const sd=ss&&ss.exists()?ss.data():null;
+     if(sd&&typeof sd.rev==="number"&&sd.rev>myRev){
+      this.rev=sd.rev;this.syncing=false;this._queued=true;this._emit();return {ok:false,reason:"stale"};
+     }
+    }catch(e){}
+   }
+   await api.setDoc(api.doc(this.db,"users",this.uid),payload,{merge:true});
+   this._lastWrittenRev=myRev;this._appliedRev=myRev;
+   try{STORE.set(REVKEY,String(myRev))}catch(e){}
+   /* only now drop the queue entries we just wrote */
+   Queue.all().forEach(it=>Queue.drop(it.col,it.id));
+   committed=items.length;
+   this.dirty=false;this.err=null;
+   this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+   this.mirrorWrite();
+  }catch(e){
+   this.err=e;failed=items.length;
+   Queue.all().forEach(it=>{it.r=(it.r||0)+1;it.back=Date.now()+Math.min(900000,5000*Math.pow(2,it.r))});
+  }
+  this.syncing=false;this._emit();
+  if(this._queued){this._queued=false;setTimeout(()=>this.flush("queued"),1200)}
+  return {ok:failed===0,committed:committed,failed:failed,reason:reason};
+ },
+
+ /* ---- live doc: remote edits flow in ---- */
+ watch(uid){
+  this.stop();
+  const api=this.api;
+  this.unsub=api.onSnapshot(api.doc(this.db,"users",uid),snap=>{
+   if(!snap.exists())return;
+   const d=snap.data();if(!d)return;
+   const srvRev=typeof d.rev==="number"?d.rev:0;
+   if(this._applying)return;
+   if(srvRev&&srvRev===this._lastWrittenRev)return;   /* our own echo */
+   if(this._appliedRev!=null&&srvRev<=this._appliedRev)return;
+   if(!this._firstSnap&&srvRev<=this.rev&&this.rev>0)return;
+   const finish=st=>{
+    if(!st)return;
+    this._applying=true;
+    try{
+     this._firstSnap=false;this.rev=srvRev;this._appliedRev=srvRev;
+     S=Object.assign(blank(),st);window.S=S;
+     S.stats=Object.assign(blank().stats,S.stats);S.prefs=Object.assign(blank().prefs,S.prefs);
+     S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
+     S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
+     S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
+     save();
+     let fp="";try{fp=JSON.stringify([S.xp,S.streak,(S.subjects||[]).length,Object.keys(S.chapters||{}).length])}catch(e){}
+     if(fp!==this._adoptFp){this._adoptFp=fp;bootApp()}
+    }finally{this._applying=false}
+   };
+   if(d.c&&!d.state){decodeState(d.c).then(finish);return}
+   if(!d.state)return;
+   finish(d.state);
+  },e=>{this.err=e;this._emit()});
+ },
+
+ /* ---- leaderboard ---- */
+ lbPayload(){
+  const c=(S.cloud&&S.cloud)||{};
+  const xp=Math.max(0,Math.floor(S.xp||0));
+  const level=Math.min(lvOf(xp),12);
+  let nm=this.publicName();
+  const chk=validateNick(nm);
+  if(!chk.ok)nm=(c.lbAnon?anonName(this.uid):"Student "+String(anonName(this.uid)).replace(/\D/g,"").slice(0,4));
+  if(!validateNick(nm).ok)nm=anonName(this.uid);
+  return {name:String(nm).slice(0,NICK_MAX)||"Student",anon:!!c.lbAnon,optIn:c.lbOptIn!==false,
+   xp:xp,level:level,rank:rankOf(level).n,streak:Math.max(0,Math.floor(S.streak||0)),
+   ready:Math.max(0,Math.min(100,Math.round(total().p||0))),scrubbed:false,schema:20};
+ },
+ publicName(){
+  const c=(S.cloud)||{};
+  if(c.lbAnon)return (c.lbHandle&&c.lbHandle.trim())?c.lbHandle.trim().slice(0,NICK_MAX):anonName(this.uid);
+  if(c.lbHandle&&c.lbHandle.trim())return c.lbHandle.trim().slice(0,NICK_MAX);
+  return dispName();
+ },
+ publish(opts){
+  opts=opts||{};
+  if(!this.user||!this.db)return;
+  const c=S.cloud||{};
+  if(c.lbOptIn===false&&!opts.force)return;
+  const p=this.lbPayload();
+  const fp=JSON.stringify([p.name,p.anon,p.optIn,p.xp,p.level,p.rank,p.streak,p.ready]);
+  if(fp===this._lbFp&&!opts.force)return;
+  this._lbFp=fp;
+  Queue.put("board",this.uid,p,"merge");
+  this._armWindow();
+ },
+ async unpublish(){
+  if(!this.user||!this.db)return;
+  this._lbFp=null;
+  Queue.drop("board",this.uid);
+  try{
+   await this.api.setDoc(this.api.doc(this.db,"board",this.uid),
+    {optIn:false,xp:0,level:1,rank:"",streak:0,ready:0,name:"",anon:true,scrubbed:true,updated:this.api.serverTimestamp()},{merge:true});
+  }catch(e){this.err=e}
+  this._emit();
+ },
+ async fetchBoard(){
+  const api=this.api;
+  const q=api.query(api.collection(this.db,"board"),api.orderBy("xp","desc"),api.limit(100));
+  const snap=await api.getDocs(q);
+  const rows=[];
+  snap.forEach(d=>{const v=d.data();if(v&&v.optIn!==false)rows.push(Object.assign({uid:d.id},v))});
+  return rows;
+ },
+ async signOut(){
+  try{await this.flush("signout")}catch(e){}
+  try{await this.api.signOut(this.auth)}catch(e){}
+  this.user=null;this.uid="";this.stop();AuthUI.show();toast("Signed out","shield");
+ },
+ statusText(){
+  if(!this.user)return "Not signed in";
+  const c=Queue.count();
+  if(c.total>0)return (this.syncing?"Uploading…":"Queued "+c.total+" change"+(c.total===1?"":"s")+(this._windowOpen?" · batch window open":"")+" · "+(this.user.email||""));
+  if(this.err)return "Sync error — "+this.errText(this.err);
+  if(this.syncing)return "Uploading…";
+  if(this.dirty)return "Changes pending…";
+  return "Synced"+(this.lastSync?" at "+this.lastSync:"")+" · "+(this.user.email||"");
+ }
+};
+window.Cloud=Cloud;
+
+/* ---------- public alias: window.WriteQueue ----------
+   The durable queue is implemented internally as `Queue` (localStorage key
+   cc_write_queue_v20). This exposes the same object under the documented
+   name so external code, the console and any future module can drive it:
+
+     WriteQueue.put("users", Cloud.uid, {xp:S.xp})   // queue a write
+     WriteQueue.count()                              // {total,ready,wait}
+     WriteQueue.all()                                // queued items, in order
+     WriteQueue.drop("users", Cloud.uid)             // cancel one item
+     WriteQueue.clear()                              // empty the queue
+     WriteQueue.flush()                              // drain now (force)
+
+   It is a live reference, not a copy, so both names always agree. */
+window.WriteQueue={
+ put:function(col,id,data,mode){return Queue.put(col,id,data,mode)},
+ drop:function(col,id){return Queue.drop(col,id)},
+ all:function(){return Queue.all()},
+ count:function(){return Queue.count()},
+ clear:function(){return Queue.clear()},
+ flush:function(reason){return Cloud.flush(reason||"manual")},
+ raw:function(){return Queue._raw()},
+ key:WQKEY,
+ batching:function(){return {windowMs:BATCH_WINDOW_MS,maxQueue:MAX_QUEUE,open:!!Cloud._windowOpen}}
+};
+
+/* ---------- auth gate UI ---------- */
+const AuthUI={
+ show(){
+  document.body.classList.add("locked");
+  const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
+  this.stat("Sign in with your school Google account to continue.");
+ },
+ hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked")},
+ stat(m,kind){const e=document.getElementById("gateMsg");if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}},
+ fail(m){this.show();this.stat(m,"bad")},
+ async google(){
+  const btn=document.getElementById("gateGo");
+  if(btn){btn.disabled=true;btn.classList.add("busy")}
+  this.stat("Opening Google…");
+  try{
+   const api=await Cloud.loadSDK();
+   const auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
+   const prov=new api.GoogleAuthProvider();
+   prov.setCustomParameters({prompt:"select_account"});
+   await api.signInWithPopup(auth,prov);
+   this.stat("Signed in. Loading your workspace…");
+  }catch(e){this.stat(Cloud.errText(e),"bad")}
+  finally{if(btn){btn.disabled=false;btn.classList.remove("busy")}}
+ }
+};
+window.AuthUI=AuthUI;
+
+/* ---------- leaderboard view controller ---------- */
+const LB={
+ rows:[],loading:false,err:"",scope:"global",open:false,
+ async render(){
+  const box=document.getElementById("lbBody");if(!box)return;
+  this.paintChrome();
+  if(!Cloud.user){box.innerHTML='<div class="empty">Sign in to see the global ranking.</div>';return}
+  if(this.loading)return;
+  this.loading=true;this.err="";
+  box.innerHTML='<div class="empty">Loading the ranking…</div>';
+  try{this.rows=await Cloud.fetchBoard()}catch(e){this.err=Cloud.errText(e);this.rows=[]}
+  this.loading=false;this.paint();
+ },
+ paintChrome(){
+  const c=S.cloud||{};
+  const o=document.getElementById("lbOpt");if(o)o.value=c.lbOptIn===false?"0":"1";
+  const ac=document.getElementById("lbAnonChk");if(ac)ac.checked=!!c.lbAnon;
+  const h=document.getElementById("lbHandle");if(h&&document.activeElement!==h)h.value=c.lbHandle||"";
+  const hs=document.getElementById("lbHandleState");
+  if(hs){const r=validateNick(c.lbHandle||"");
+   if(!(c.lbHandle||"").trim()){hs.textContent="—";hs.className="srsb"}
+   else if(r.ok){hs.textContent="✓ Accepted";hs.className="srsb new"}
+   else{hs.textContent="✕ "+r.reason;hs.className="srsb due"}}
+  const st=document.getElementById("lbStat");if(st)st.textContent=Cloud.statusText();
+ },
+ paint(){
+  const box=document.getElementById("lbBody");if(!box)return;
+  const me=Cloud.uid;
+  let rows=this.rows.slice();
+  if(this.scope==="anon")rows=rows.filter(r=>r.anon);
+  rows.sort((a,b)=>(b.xp||0)-(a.xp||0));
+  const sorted=this.rows.slice().sort((a,b)=>(b.xp||0)-(a.xp||0));
+  const myIdx=sorted.findIndex(r=>r.uid===me);
+  const mine=this.rows.find(r=>r.uid===me);
+  const head=document.getElementById("lbMe");
+  if(head){
+   head.innerHTML=mine?
+    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(mine.name))+'</div><div class="lbm"><b>'+esc(mine.name)+'</b><span>'+esc(mine.rank||rankOf(lvOf(mine.xp||0)).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
+    :'<div class="empty">You are not on the board yet — turn visibility on below.</div>';
+  }
+  if(!rows.length){box.innerHTML='<div class="empty">'+(this.err?esc(this.err):"No one on the board yet. Be the first.")+'</div>';return}
+  const nEl=document.getElementById("lbN");if(nEl)nEl.textContent=rows.length;
+  const top=rows.slice(0,this.open?100:25);
+  box.innerHTML=top.map((r,i)=>{
+   const pos=i+1,cl=pos===1?"gold":(pos===2?"silver":(pos===3?"bronze":""));
+   return '<div class="lbrow '+(r.uid===me?"me ":"")+cl+'">'+
+    '<span class="lbrk">'+(pos<=3?["🥇","🥈","🥉"][pos-1]:"#"+pos)+'</span>'+
+    '<span class="lbi">'+esc(initials(r.name))+'</span>'+
+    '<span class="lbm"><b>'+esc(r.name)+'</b><span>'+esc(r.rank||"Rookie")+' · Lv '+(r.level||1)+(r.anon?' · anonymous':'')+'</span></span>'+
+    '<span class="lbmeta"><span class="srsb due">'+(r.streak||0)+'d</span><span class="srsb">'+((r.ready||0))+'%</span></span>'+
+    '<span class="lbxp"><b>'+((r.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></span></div>';
+  }).join("")+(rows.length>25&&!this.open?'<button class="btn gh sm" id="lbMore" style="width:100%;justify-content:center;margin-top:10px">Show all '+rows.length+'</button>':"");
+  const m=document.getElementById("lbMore");if(m)m.onclick=()=>{this.open=true;this.paint()};
+ },
+ scopeTo(s){this.scope=s;this.paint()},
+ toggleAnon(){
+  if(!S.cloud)S.cloud=blank().cloud;
+  S.cloud.lbAnon=!S.cloud.lbAnon;save();
+  this.paintChrome();Cloud.publish({force:true});
+  toast(S.cloud.lbAnon?"You are now anonymous on the board":"Your name is shown on the board","shield");
+ },
+ setOpt(v){
+  if(!S.cloud)S.cloud=blank().cloud;
+  S.cloud.lbOptIn=!!v;save();
+  if(v)Cloud.publish({force:true});else Cloud.unpublish();
+  this.render();
+  toast(v?"Leaderboard visibility on":"Hidden from the leaderboard","shield");
+ }
+};
+window.LB=LB;
+
+/* ---------- wiring ---------- */
+(function(){
+ const go=document.getElementById("gateGo");if(go)go.onclick=()=>AuthUI.google();
+ const ro=document.getElementById("gateRetry");if(ro)ro.onclick=()=>{AuthUI.stat("Retrying…");Cloud.init()};
+ const opt=document.getElementById("lbOpt");if(opt)opt.onchange=e=>LB.setOpt(e.target.value==="1");
+ const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=()=>LB.toggleAnon();
+ const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
+ const sc=document.getElementById("lbScope");if(sc)sc.onchange=e=>LB.scopeTo(e.target.value);
+ const sn=document.getElementById("setSyncNow");if(sn)sn.onclick=()=>{Cloud.flush("manual");toast("Uploading to the cloud…","bolt")};
+ const so=document.getElementById("setSignOut");if(so)so.onclick=()=>{
+  dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,onOk:()=>Cloud.signOut()});
+ };
+ const so2=document.getElementById("setLbOpt");if(so2)so2.onchange=e=>LB.setOpt(e.target.value==="1");
+ const sa=document.getElementById("setLbAnon");if(sa)sa.onchange=e=>{
+  if(!S.cloud)S.cloud=blank().cloud;S.cloud.lbAnon=e.target.value==="1";save();Cloud.publish({force:true});
+  toast(S.cloud.lbAnon?"Anonymous mode on":"Showing your name","shield");
+ };
+ [["lbHandle","lbHandleState"],["setLbHandle",null]].forEach(function(pair){
+  const el=document.getElementById(pair[0]);if(!el)return;
+  el.addEventListener("input",e=>{
+   if(!S.cloud)S.cloud=blank().cloud;
+   const v=e.target.value.slice(0,NICK_MAX);
+   const res=validateNick(v);
+   if(res.ok){S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save()}
+   else{S.cloud.lbBlocked=res.reason;save()}
+   if(pair[1]){const st=document.getElementById(pair[1]);
+    if(!v.trim()){st.textContent="—";st.className="srsb"}
+    else if(res.ok){st.textContent="✓ Accepted";st.className="srsb new"}
+    else{st.textContent="✕ "+res.reason;st.className="srsb due"}}
+  });
+  el.addEventListener("change",e=>{
+   const res=validateNick(e.target.value);
+   if(!res.ok){toast(res.reason,"shield");return}
+   S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save();Cloud.publish({force:true});
+  });
+ });
+ const st=document.getElementById("setCloudStat");
+ Cloud.on(c=>{
+  if(st)st.textContent=c.statusText();
+  const b=document.getElementById("syncDot");
+  if(b){b.className="syncdots "+(c.user?(c.dirty?"pend":(c.syncing?"busy":"ok")):"off");b.title=c.statusText()}
+  try{LB.paintChrome()}catch(e){}
+ });
+ window.addEventListener("online",()=>{Cloud.online=true;Cloud.flush("online");toast("Back online — syncing","bolt")});
+ window.addEventListener("offline",()=>{Cloud.online=false;toast("Offline — changes are saved on this device","shield")});
+})();
+
+/* ---------- boot the cloud layer ---------- */
+(function(){
+ function start(){try{Cloud.init()}catch(e){AuthUI.fail(Cloud.errText(e))}}
+ document.addEventListener("DOMContentLoaded",start);
+ window.addEventListener("load",start);
+})();
+
+/* ---------- exit flush: queue is durable, so this is best-effort ---------- */
+(function(){
+ let last=0;
+ function exitFlush(){
+  const now=Date.now();if(now-last<1000)return;last=now;
+  if(!Queue.count().total)return;
+  try{Cloud.flush("exit")}catch(e){}
+ }
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")exitFlush()});
+ window.addEventListener("pagehide",exitFlush);
+ window.addEventListener("beforeunload",exitFlush);
+})();
+
+/* ---------- show the gate if there is no session ---------- */
+(function(){
+ let has=false;try{has=!!localStorage.getItem("cc_session_v20")}catch(e){}
+ if(!(S&&S.stream)&&!has){
+  try{document.body.classList.add("locked");const g=document.getElementById("gate");if(g)g.classList.remove("hidden")}catch(e){}
+ }
+})();
+
+
 /* ===== v14 · PERFORMANCE LAYER ==========================================
    1. Mobile GPU mode: on touch/small screens the decorative blur() orbs,
       backdrop-filter and the infinite shimmer animations are switched off.
@@ -4796,274 +3439,12 @@ window.addEventListener("beforeunload",save);
 
 </script>
 <script>
-
-/* ==========================================================================
-   v12 · BOOT LOADER  (second-and-later boots only)
-   --------------------------------------------------------------------------
-   WHY: on the FIRST boot there is no cloud snapshot yet, so the app paints
-   once and stays still. On every LATER boot the device signs in, a Firestore
-   snapshot arrives, _adopt() -> bootApp() rebuilds the whole dashboard, and
-   the push/pull echo can re-render a second time. That is the visible
-   "keeps syncing" glitch.
-
-   WHAT THIS DOES
-     1. Decides on first vs later boot.  A boot counts as "later" when a
-        workspace already exists locally (S.stream set), or a cloud mirror /
-        snapshot is about to be restored. Nothing is shown on the very first
-        boot, so setup is never covered.
-     2. Shows a themed loading card - gradient ring, percentage, progress bar
-        and staged status text - that uses the same --a/--a2/--surface tokens
-        as the rest of the app, so it recolours with the palette and works in
-        both light and dark mode.
-     3. Holds for LOADER_HOLD_MS (5.5 s) no matter how fast the sync is, then
-        fades out. The bar is eased so it reaches ~99% at the hold mark and
-        only completes when the hold actually ends - no fake 100% early.
-     4. Keeps working if sync fails: the hold still expires and the loader
-        always leaves. It can never trap the user behind a stuck overlay.
-   ========================================================================== */
-(function(){
-"use strict";
-var LOADER_HOLD_MS=5500;      /* requested 5-6 s hold */
-var LOADER_MIN_MS=900;        /* never flash for less than this */
-var LOADER_FADE_MS=450;
-
-var el=null,bar=null,ring=null,pct=null,sub=null,steps=null;
-var started=0,timer=null,raf=null,done=false,shown=false;
-var prog=0,target=0,ready=false;
-var S1="c:326.7";
-
-var STEPS=[
- {t:"Account",   m:"Verifying your Google session\u2026"},
- {t:"Workspace", m:"Restoring your syllabus and chapters\u2026"},
- {t:"Progress",  m:"Rebuilding XP, streak and badges\u2026"},
- {t:"Modules",   m:"Loading flashcards, formulas and PYQ bank\u2026"},
- {t:"Ready",     m:"Warming up the dashboard\u2026"}
-];
-
-function q(id){return document.getElementById(id)}
-
-/* --- decide whether this boot needs the loader at all --- */
-/* v13: a "session hint" is written the first time a Google session is
-   confirmed and is kept across reloads. That is what makes the loader fire
-   on EVERY later boot (plain reload, reopen the tab, back button) instead of
-   only on the boot that follows the sign-in click. */
-var SESSION_HINT="acc_board_2027_session";
-function hasSessionHint(){
- try{return !!(window.localStorage&&localStorage.getItem(SESSION_HINT))}catch(e){return false}
-}
-function setSessionHint(){
- try{if(window.localStorage)localStorage.setItem(SESSION_HINT,"1")}catch(e){}
-}
-function clearSessionHint(){
- try{if(window.localStorage)localStorage.removeItem(SESSION_HINT)}catch(e){}
-}
-function isLaterBoot(){
- try{
-  if(window.S&&S.stream){trace("later-boot","reason=local-workspace");return true}
-  var m=null;
-  try{m=window.localStorage?localStorage.getItem("acc_board_2027_cloud_mirror"):null}catch(e){}
-  if(m&&m.length>40){trace("later-boot","reason=cloud-mirror");return true}
-  if(hasSessionHint()){trace("later-boot","reason=session-hint");return true}
-  if(window.Cloud&&Cloud.user){trace("later-boot","reason=cloud-user");return true}
- }catch(e){}
- return false;
-}
-
-function paintSteps(i){
- if(!steps)return;
- var h="";
- for(var k=0;k<STEPS.length;k++){
-  var cls=k<i?"done":(k===i?"on":"");
-  h+='<span class="blstep '+cls+'">'+(k<i?"\u2713 ":"")+STEPS[k].t+'</span>';
- }
- steps.innerHTML=h;
-}
-
-function render(){
- if(!bar)return;
- var v=Math.max(0,Math.min(100,prog));
- bar.style.width=v.toFixed(1)+"%";
- if(ring)ring.setAttribute("stroke-dashoffset",(326.7*(1-v/100)).toFixed(1));
- if(pct)pct.textContent=String(Math.floor(v));
- var i=Math.min(STEPS.length-1,Math.floor(v/20));
- if(sub)sub.textContent=STEPS[i].m;
- paintSteps(i);
-}
-
-function tick(){
- if(done)return;
- var t=performance.now()-started;
- /* ease-out curve: fast at first, asymptotic near 99% at the hold mark */
- var e=1-Math.pow(1-Math.min(1,t/LOADER_HOLD_MS),2.6);
- var timeTarget=e*99;
- target=Math.max(target,timeTarget);
- prog+=(target-prog)*0.12;
- if(target-prog<0.05)prog=target;
- render();
- if(t>=LOADER_HOLD_MS&&(ready||t>=LOADER_HOLD_MS+1500)){finish();return}
- raf=requestAnimationFrame(tick);
-}
-
-function show(){
- if(shown||done){trace("show-skipped",shown?"already shown":"already done");return}
- shown=true;
- trace("show","isLaterBoot="+isLaterBoot()+" hint="+hasSessionHint());
- el=q("bootLoader");if(!el)return;
- bar=q("blBar");ring=q("blRing");pct=q("blPct");sub=q("blSub");steps=q("blSteps");
- el.classList.remove("hidden","gone");
- el.style.opacity="1";el.style.visibility="visible";
- started=performance.now();
- prog=0;target=0;render();
- raf=requestAnimationFrame(tick);
-}
-
-/* Called by the app once the state has been adopted / modules restored. */
-function markReady(){if(!ready)trace("mark-ready","");ready=true}
-
-/* The single exit ramp. `hard` is only for aborts where the overlay has no
-   business being on screen at all (SDK failure, sign-out to the gate).
-   Everything else - including "nothing to restore" - waits out the hold, so
-   the 5-6 s the user asked for is guaranteed no matter how fast sync returns. */
-function finish(hard){
- if(done){trace("finish-skipped","already done");return}
- done=true;
- trace(hard?"hard-hide":"fade-start","ready="+ready+" elapsed="+Math.round(performance.now()-started)+"ms");
- if(raf)cancelAnimationFrame(raf);
- if(timer)clearTimeout(timer);
- var elapsed=performance.now()-started;
- /* v15 FIX: the hold is an ABSOLUTE deadline measured from `started`, so no
-    caller can extend it. Previously abort()/an early finish() re-armed the
-    full LOADER_HOLD_MS from its own call time while the tick loop's own
-    finish() was then blocked by `done`, producing two back-to-back holds
-    (measured ~10.8s instead of 5.5s). */
- var floor=hard?0:LOADER_HOLD_MS;          /* the requested hold */
- var wait=Math.max(0,floor-elapsed);
- /* v15 FIX: do NOT snap the ring to 100% here. The overlay still has to wait
-    out the hold, so rendering 100% now left the card frozen on "100%" for the
-    whole remaining hold (measured: 100% at ~140ms, overlay gone at ~10350ms).
-    Instead keep animating the ring from wherever it is up to exactly 100% at
-    the moment the overlay leaves, then hand off to the fade. */
- if(wait<=0){
-  prog=100;target=100;render();
- }else{
-  var from=prog,rampStart=performance.now();
-  var ramping=true;
-  (function ramp(){
-   if(!ramping)return;   /* stopped in the exit timeout below */
-   var f=Math.min(1,(performance.now()-rampStart)/wait);
-   /* ease-out so it decelerates into 100% rather than crawling linearly */
-   var e=1-Math.pow(1-f,2.2);
-   prog=from+(100-from)*e;
-   target=prog;
-   render();
-   if(f<1)raf=requestAnimationFrame(ramp);
-  })();
- }
- setTimeout(function(){
-  if(!el)return;
-  ramping=false;
-  prog=100;target=100;render();
-  el.classList.add("hidden");
-  trace("hidden","overlay off at "+Math.round(performance.now()-started)+"ms");
-  setTimeout(function(){if(el)el.classList.add("gone")},LOADER_FADE_MS+80);
- },wait);
-}
-/* Explicit abort for the cases that genuinely must not wait. */
-function abort(){
- /* v15: an abort means the overlay has no business being on screen (SDK
-    failure, sign-out to the gate). It must NOT re-arm a fresh 5.5s hold -
-    finish(false) already clamps to the single absolute deadline, so this
-    releases promptly once that deadline passes and never extends it. */
- finish(false);
-}
-
-/* Hard safety net: even if every sync callback dies, the overlay leaves. */
-function armWatchdog(){
- setTimeout(function(){if(!done)finish()},LOADER_HOLD_MS+6000);
-}
-
-/* ==========================================================================
-   v14 · LOADER DIAGNOSTICS  (live-auth path instrumentation)
-   --------------------------------------------------------------------------
-   Every state transition on the boot path is stamped with a timestamp and a
-   reason, so the live Google sign-in -> snapshot -> adopt -> release sequence
-   can be read back after the fact instead of guessed at.
-
-   Read it at any time from the console:
-       BootLoader.trace()        // pretty table
-       BootLoader.traceText()    // plain text, copy-pasteable
-       BootLoader.traceJSON()    // raw records
-   It is capped at 200 records and costs nothing when unused.
-   ========================================================================== */
-var TRACE=[],TRACE_MAX=200,T0=(window.performance&&performance.now)?performance.now():Date.now();
-function now(){return ((window.performance&&performance.now)?performance.now():Date.now())-T0}
-function trace(ev,detail){
- try{
-  TRACE.push({t:Math.round(now()),ev:ev,d:detail||""});
-  if(TRACE.length>TRACE_MAX)TRACE.shift();
-  if(window.__BOOTLOADER_VERBOSE__&&window.console)console.log("[boot] +"+Math.round(now())+"ms",ev,detail||"");
- }catch(e){}
-}
-function traceText(){
- var w=6,lines=["#  t(ms)   event                       detail"];
- TRACE.forEach(function(r,i){
-  lines.push(String(i).padEnd(3)+String(r.t).padEnd(9)+String(r.ev).padEnd(28)+r.d);
- });
- lines.push("");
- lines.push("visible window: "+(function(){
-  var on=null,ramp=null,off=null;
-  TRACE.forEach(function(r){
-   if(r.ev==="show"&&on===null)on=r.t;
-   if(r.ev==="fade-start"&&ramp===null)ramp=r.t;
-   if((r.ev==="fade-end"||r.ev==="hidden"||r.ev==="hard-hide")&&off===null)off=r.t;
-  });
-  if(on===null)return "never shown";
-  /* fade-start is when the exit RAMP begins, not when the overlay leaves.
-     Report the ramp start, and the true off-time if a later event recorded it. */
-  var tail=off!==null?(" -> "+off+"ms"):(ramp!==null?(" -> ramp from "+ramp+"ms (fade in progress)"):" -> still visible");
-  return on+"ms"+tail;
- })());
- return lines.join("\n");
-}
-window.BootLoader={
- trace:function(){try{console.table?console.table(TRACE):console.log(TRACE)}catch(e){}return TRACE},
- traceText:traceText,
- traceJSON:function(){return JSON.stringify(TRACE,null,2)},
- resetTrace:function(){TRACE=[];T0=((window.performance&&performance.now)?performance.now():Date.now());return "trace cleared"},
- show:show,markReady:markReady,finish:finish,abort:abort,isLaterBoot:isLaterBoot,
- holdMs:LOADER_HOLD_MS,
- setSessionHint:setSessionHint,clearSessionHint:clearSessionHint,hasSessionHint:hasSessionHint,
- isVisible:function(){return shown&&!done}
-};
-
-/* Show as early as possible, but only on a later boot. */
-if(isLaterBoot())show();
-/* v12.2: the hold is enforced here, independently of every sync callback.
-   Whatever calls finish()/abort(), the overlay stays until the hold is up. */
-(function lockHold(){
- var t0=Date.now();
- function guard(){
-  if(done)return;
-  if(Date.now()-t0<LOADER_HOLD_MS)setTimeout(guard,200);
- }
- guard();
-})();
-/* Re-check once the DOM is parsed in case the state was still loading. */
-document.addEventListener("DOMContentLoaded",function(){if(!shown&&isLaterBoot())show()});
-/* If the app never shows it, the watchdog is only armed when it did show. */
-if(shown)armWatchdog();
-window.addEventListener("load",function(){if(shown&&!done)armWatchdog()});
-})();
-
-</script>
-<script>
 (function(){function go(){window.dispatchEvent(new Event("modulesready"))}
 function chk(){if(window.fcInit&&window.fmInit&&window.pyqInit)return go();return false}
 if(!chk()){var n=0,iv=setInterval(function(){if(chk()||++n>240)clearInterval(iv)},25);
 window.addEventListener("load",function(){setTimeout(function(){clearInterval(iv);go()},1200)})}
 /* v12: the data modules are live - one more reason for the boot loader to
    stop holding. It still honours its minimum display time. */
-window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootLoader.markReady()}catch(e){}});
 })();
 </script>
 
@@ -5085,7 +3466,6 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
      badge unlocked                    ->  success
      focus timer running / paused      ->  watching / idle
      focus block complete              ->  success + victory spin
-     leaderboard publish / opt-out     ->  watching / shy
      nickname rejected by sanitiser    ->  shy + the actual reason
      password field focused            ->  turns around (privacy, as designed)
      card flip / PYQ answer            ->  watching / happy / pressed
@@ -5110,42 +3490,10 @@ const VOLT_QUIPS=[
  "Hydrate. Your brain is mostly water.",
  "Sleep is a study technique. Use it."
 ];
-const VOLT_LINES={
- xp:["+{n} XP. Filed.","Banked. +{n} XP.","That's +{n} XP in the vault."],
- level:["Level {l}. {rank}. Up we go.","{rank} unlocked at level {l}."],
- streak:["Day {s} streak. Do not break it now.","{s} days running. I'm impressed."],
- stage:["Stage cleared. Three to go.","Ticked. Keep the rhythm."],
- chapter:["Chapter mastered. Beautiful.","That chapter is done. Rotate it later."],
- badge:["Badge earned. Wear it proudly.","New badge. I'm doing a little dance."],
- focusOn:["Timer running. Phone face down.","Deep work. I'll keep watch."],
- focusPause:["Paused. Stretch, then back in."],
- focusDone:["Block complete. That's real work.","Focus block done. Take the break."],
- pyqRight:["Correct. Pattern recognised."],
- pyqWrong:["Not it. Log it and move on."],
- flip:["Card flipped. Recall beats re-reading."],
- task:["Task down. Next one.","Done. Momentum is a habit."],
- lbOn:["Your rank is live on the board."],
- lbOff:["Hidden. Only you can see your rank."],
- lbAnon:["Anonymous. Rank counts, name doesn't."],
- nickBad:["{reason}"],
- nickOk:["Nickname accepted. See you on the board."],
- syncOk:["Synced. Everything is safe in the cloud."],
- syncBad:["Sync hiccup. Your work is still on this device."],
- idle:["Still here. Still studying?","I can wait. I'm a robot.","One more chapter?"],
- tap:["Beep. That tickles.","Careful, I'm calibrated.","Yes? I'm listening."],
- hello:["Hi. I'm Volt. I keep score around here.","Volt online. Let's get to work."],
- setup:["Name and stream first. Then we begin."],
- wiped:["Everything reset. Clean slate.","Fresh start. I won't judge."]
-};
+const VOLT_LINES={};
 function voltPick(a){return a[Math.floor(Math.random()*a.length)]}
 function voltSay(text){
- if(!text)return;
- document.querySelectorAll(".volt-bubble").forEach(function(b){
-  const t=b.querySelector(".volt-bubble-txt");if(!t)return;
-  if(t.textContent===text)return;
-  t.textContent=text;
-  b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
- });
+ /* speech removed by request: the mascot never speaks */
 }
 function voltMood(m){
  if(m==="success"){ /* success is sticky until something resets it */ }
@@ -5205,11 +3553,15 @@ function voltMeter(score){
 }
 /* public API used by the rest of the app */
 window.Volt={
- say:voltSay,mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
+ say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
  line:function(k,o){const a=VOLT_LINES[k];if(!a)return"";let s=voltPick(a);
   Object.keys(o||{}).forEach(function(x){s=s.split("{"+x+"}").join(o[x])});return s},
  quip:function(){return voltPick(VOLT_QUIPS)}
+,
+ expressions:["idle","watching","happy","excited","success","pressed","curious","bored","proud","confused","focused","sleepy"],
+ next:function(){var v=document.querySelector(".volt");if(!v)return "idle";var L=this.expressions;var i=L.indexOf(v.dataset.mood);var nx=L[(i+1)%L.length];voltMood(nx);return nx},
+ set:function(m){voltMood(m);return m}
 };
 
 /* ---- blink loop (paused while turned away or celebrating) ---- */
@@ -5276,6 +3628,18 @@ document.addEventListener("input",function(e){
  if(v.length>0&&score===0)score=1;
  voltMeter(score);
 });
+
+/* ---- silent expression rotator: emotes, never speaks ---- */
+(function(){
+ var SEQ=["idle","curious","focused","watching","happy","bored","confused","proud","sleepy"];
+ var i=0;
+ setInterval(function(){
+  var v=document.querySelector(".volt");
+  if(!v||v.classList.contains("is-turned")||v.classList.contains("is-pressed"))return;
+  if(v.dataset.mood==="success"||document.hidden)return;
+  i=(i+1)%SEQ.length;voltMood(SEQ[i]);
+ },7000);
+})();
 
 /* ---- idle nudge ---- */
 (function(){
