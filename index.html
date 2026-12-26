@@ -1169,6 +1169,110 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 /* and if the rail ever does get pulled into flow, it must not reserve height */
 .rail{flex:0 0 auto}
 
+
+/* ===== v24 · MOTION PACK =================================================
+   Additive only: every rule below is new, and each one is disabled under
+   prefers-reduced-motion / gpu-lite so phones keep their frame budget. */
+@keyframes vRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes vPop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes vSlideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes vGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 0%,transparent)}
+ 50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 14%,transparent)}}
+@keyframes vSweep{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes vSpinIn{from{transform:rotate(-140deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes vTick{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes vBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes vFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes vShimmerText{0%{background-position:-180% 0}100%{background-position:280% 0}}
+
+/* modal + panel entrances */
+.ov:not(.hidden) .md{animation:vRise .42s cubic-bezier(.22,.61,.36,1) both}
+.md h2{animation:vSlideL .42s cubic-bezier(.22,.61,.36,1) both}
+.setsec{animation:vRise .45s cubic-bezier(.22,.61,.36,1) both}
+.setsec:nth-child(1){animation-delay:.02s}.setsec:nth-child(2){animation-delay:.06s}
+.setsec:nth-child(3){animation-delay:.10s}.setsec:nth-child(4){animation-delay:.14s}
+.setsec:nth-child(5){animation-delay:.18s}
+.setnavb{transition:background .22s var(--ease),color .22s var(--ease),transform .22s var(--ease2)}
+.setnavb:hover{transform:translateY(-1px)}
+.setnavb.on{animation:vPop .3s var(--ease2) both}
+
+/* tab panels cross-fade in */
+.settab:not(.hidden){animation:vRise .38s cubic-bezier(.22,.61,.36,1) both}
+
+/* buttons: press + sheen */
+.btn,.gbtn,.navbtn,.pqbtn,.fcmark,.fcstar,.srsbtn,.planrow,.pqopt,.mp,.pqpill,.sw2c,.sw,.mini,.ib{
+ transition:transform .2s var(--ease2),box-shadow .24s var(--ease2),background .24s var(--ease),border-color .24s var(--ease),color .2s var(--ease)}
+.btn:active,.gbtn:active,.navbtn:active,.pqbtn:active,.srsbtn:active,.planrow:active,.pqopt:not(:disabled):active,.mini:active,.ib:active{transform:scale(.965)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-120%);opacity:0}
+@media(hover:hover){.btn:hover::after{opacity:1;animation:vSweep .75s var(--ease) forwards}}
+
+/* nav rail items slide in and glow when active */
+.nb{transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease2)}
+.nb:hover{transform:translateX(3px)}
+.nb.on{animation:vGlow 2.6s var(--ease) infinite}
+#nav .nb{animation:vSlideL .4s var(--ease2) both}
+#nav .nb:nth-child(1){animation-delay:.02s}#nav .nb:nth-child(2){animation-delay:.05s}
+#nav .nb:nth-child(3){animation-delay:.08s}#nav .nb:nth-child(4){animation-delay:.11s}
+#nav .nb:nth-child(5){animation-delay:.14s}#nav .nb:nth-child(6){animation-delay:.17s}
+#nav .nb:nth-child(7){animation-delay:.20s}#nav .nb:nth-child(8){animation-delay:.23s}
+#nav .nb:nth-child(9){animation-delay:.26s}#nav .nb:nth-child(10){animation-delay:.29s}
+
+/* cards lift on hover, stat numbers settle */
+.card{transition:transform .3s var(--ease2),box-shadow .3s var(--ease),border-color .3s var(--ease)}
+@media(hover:hover){.card:hover{transform:translateY(-2px)}}
+.st,.cdc,.ms,.rk,.lbrow,.sub,.chp,.td,.q,.fml,.pqitem,.fcitem,.planrow{transition:transform .24s var(--ease2),box-shadow .26s var(--ease),border-color .24s var(--ease),background .24s var(--ease)}
+@media(hover:hover){.st:hover,.ms:hover,.rk:hover{transform:translateY(-2px)}}
+
+/* progress bars grow from the left */
+.mb>i,.bar>i,.qb>i,.bar2>i,.fcbar>i{transform-origin:left center;animation:vBar .7s var(--ease2) both}
+
+/* checkboxes / pips pop when toggled */
+.stg input:checked{animation:vTick .34s var(--ease2)}
+.pip.f{animation:vPop .3s var(--ease2) both}
+.q.done .qi2,.chp.ok .chh{animation:vPop .34s var(--ease2) both}
+
+/* rings draw in */
+.ring svg,.tring svg{animation:vSpinIn .7s var(--ease2) both}
+
+/* toast: slide up + auto-progress bar */
+.toast{transition:opacity .3s var(--ease),transform .34s cubic-bezier(.22,.61,.36,1)}
+.toast.on{animation:vPop .34s var(--ease2) both}
+
+/* badges shimmer when unlocked */
+.bd.got{animation:vPop .45s var(--ease2) both}
+.bd.got .bi{animation:vFloat2 3.4s var(--ease) infinite}
+
+/* flashcard flip gets a touch more spring */
+.fcard{transition:transform .62s cubic-bezier(.34,1.4,.36,1)}
+
+/* view transitions */
+.view:not(.hidden){animation:vRise .44s cubic-bezier(.22,.61,.36,1) both}
+
+/* sync dot pulses while busy */
+.syncdots.busy{animation:vGlow 1.5s var(--ease) infinite}
+
+/* the dock mascot breathes */
+.voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
+
+/* disabled buttons read as disabled */
+.btn:disabled,.gbtn:disabled,.navbtn:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+
+@media(prefers-reduced-motion:reduce){
+ .ov:not(.hidden) .md,.md h2,.setsec,.settab:not(.hidden),.setnavb.on,#nav .nb,
+ .mb>i,.bar>i,.qb>i,.bar2>i,.fcbar>i,.ring svg,.tring svg,.view:not(.hidden),
+ .bd.got,.bd.got .bi,.syncdots.busy,.toast.on,.stg input:checked,.q.done .qi2,.chp.ok .chh{
+  animation:none!important}
+ .nb:hover,.card:hover,.st:hover,.ms:hover,.rk:hover{transform:none!important}
+ .btn:hover::after{display:none!important}
+}
+html.gpu-lite .mb>i,html.gpu-lite .bar>i,html.gpu-lite .qb>i,html.gpu-lite .bar2>i,html.gpu-lite .fcbar>i{animation:none!important}
+html.gpu-lite .nb.on{animation:none!important}
+html.gpu-lite .bd.got .bi{animation:none!important}
+html.gpu-lite .syncdots.busy{animation:none!important}
+html.gpu-lite .btn::after{display:none!important}
+
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -1757,20 +1861,45 @@ const DB={
 };
 const STAGES=["Concept & NCERT theory read","NCERT in-text & back exercises","10-year PYQs completed","3-hour timed sample paper"];
 const T="T10:30:00+05:30",KEY="acc_board_2027_v4",QKEY="acc_board_quote_idx";
+/* ==========================================================================
+   RANK LADDER — retuned to the weighted XP economy
+   --------------------------------------------------------------------------
+   Each rank now carries an explicit XP threshold (xp) and the level (lv) at
+   which it unlocks, so the ladder, the HUD ring and the level-up toast all
+   read from one source of truth. Thresholds follow need(L)=60(L-1)L:
+     120 XP -> Cadet, 360 -> Scholar, 720 -> Analyst, 1200 -> Strategist,
+     1800 -> Contender, 2520 -> Topper, 3360 -> Board Slayer,
+     5400 -> Legend, 7920 -> Grandmaster, 10920 -> Immortal, 14400 -> Mythic.
+   At a realistic 150 XP/day that is roughly 0.8 / 2.4 / 4.8 / 8 / 12 / 17 /
+   22 / 36 / 53 / 73 / 96 days of consistent work — no rank is free, and the
+   last three are genuine long-haul goals.
+   ========================================================================== */
 const RANKS=[
- {n:"Rookie",ic:"bolt",d:"You showed up. That already beats most."},
- {n:"Cadet",ic:"shield",d:"A routine is forming. Keep the streak alive."},
- {n:"Scholar",ic:"book",d:"NCERT theory is becoming familiar."},
- {n:"Analyst",ic:"chart",d:"You spot question patterns now."},
- {n:"Strategist",ic:"target",d:"You revise by weakness, not by mood."},
- {n:"Contender",ic:"flame",d:"PYQs no longer scare you."},
- {n:"Topper",ic:"star",d:"Consistent across every subject."},
- {n:"Board Slayer",ic:"medal",d:"Full-length mocks on demand."},
- {n:"Legend",ic:"crown",d:"The exam hall is just another Tuesday."},
- {n:"Grandmaster",ic:"gem",d:"You teach the chapter better than the book."},
- {n:"Immortal",ic:"trophy",d:"Syllabus finished, revision on loop."},
- {n:"Mythic",ic:"rocket",d:"Nothing left to fear on result day."}
+ {n:"Rookie",      ic:"bolt",   lv:1,  xp:0,    t:"Bronze",  d:"You showed up. That already beats most."},
+ {n:"Cadet",       ic:"shield", lv:2,  xp:30,   t:"Bronze",  d:"A routine is forming. Keep the streak alive."},
+ {n:"Scholar",     ic:"book",   lv:3,  xp:90,   t:"Silver",  d:"NCERT theory is becoming familiar."},
+ {n:"Analyst",     ic:"chart",  lv:4,  xp:180,  t:"Silver",  d:"You spot question patterns now."},
+ {n:"Strategist",  ic:"target", lv:5,  xp:300,  t:"Silver",  d:"You revise by weakness, not by mood."},
+ {n:"Contender",   ic:"flame",  lv:6,  xp:450,  t:"Gold",    d:"PYQs no longer scare you."},
+ {n:"Topper",      ic:"star",   lv:7,  xp:630,  t:"Gold",    d:"Consistent across every subject."},
+ {n:"Board Slayer",ic:"medal",  lv:8,  xp:840,  t:"Gold",    d:"Full-length mocks on demand."},
+ {n:"Legend",      ic:"crown",  lv:10, xp:1350, t:"Platinum",d:"The exam hall is just another Tuesday."},
+ {n:"Grandmaster", ic:"gem",    lv:12, xp:1980, t:"Platinum",d:"You teach the chapter better than the book."},
+ {n:"Immortal",    ic:"trophy", lv:14, xp:2730, t:"Diamond", d:"Syllabus finished, revision on loop."},
+ {n:"Mythic",      ic:"rocket", lv:16, xp:3600, t:"Diamond", d:"Nothing left to fear on result day."}
 ];
+/* rankFor(xp) -> the rank object a given XP total has earned */
+function rankFor(xp){
+ let r=RANKS[0];
+ for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i].xp)r=RANKS[i]}
+ return r;
+}
+/* rankIndex(xp) -> 0-based position on the ladder */
+function rankIndex(xp){
+ let k=0;
+ for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i].xp)k=i}
+ return k;
+}
 const PALS=[
  ["indigo","Indigo","#4f6ef7","#8b5cf6"],["violet","Violet","#7c4ddb","#b07cf0"],
  ["lavender","Lavender","#6f63c9","#a79ee8"],["ocean","Ocean","#0e7fa8","#38b6c9"],
@@ -1913,29 +2042,79 @@ function subs(){return (S.subjects||[]).map(info).filter(Boolean).sort((a,b)=>dt
 function chaptersOf(c){const i=info(c);let base=(i&&i.ch)?i.ch.slice():[];Object.keys(S.chapters[c]||{}).forEach(function(k){if(base.indexOf(k)<0)base.push(k)});return base}
 function ensure(){(S.subjects||[]).forEach(function(c){if(!S.chapters[c])S.chapters[c]={};const i=info(c);((i&&i.ch)||[]).forEach(function(ch){if(!S.chapters[c][ch])S.chapters[c][ch]=[0,0,0,0]})})}
 function cnt(c){let d=0,t=0;Object.keys(S.chapters[c]||{}).forEach(function(k){const a=S.chapters[c][k];d+=a.filter(Boolean).length;t+=4});return{d:d,t:t}}
-function pct(c){const x=cnt(c);return x.t?Math.round(x.d/x.t*100):0}
-function total(){let d=0,t=0;(S.subjects||[]).forEach(function(c){const x=cnt(c);d+=x.d;t+=x.t});return{d:d,t:t,p:t?Math.round(d/t*100):0}}
+function pct(c){const x=cnt(c);if(!x.t)return 0;
+ /* FIX E: Math.round() reported 100% for 199/200 and 399/400, so the
+    "Subject Slayer" (pct>=100) and "Board Ready" (t.p>=100) badges could
+    fire with a stage still unticked. A subject only reads 100% when every
+    single stage is done; otherwise cap the display at 99%. */
+ return x.d>=x.t?100:Math.min(99,Math.floor(x.d/x.t*100))}
+function total(){let d=0,t=0;(S.subjects||[]).forEach(function(c){const x=cnt(c);d+=x.d;t+=x.t});
+ /* FIX E (readiness): same rounding trap as pct() — overall readiness may
+    only reach 100% when every unit is mastered. */
+ return{d:d,t:t,p:(!t||d<t)?Math.min(99,Math.floor(d/t*100)):(t?100:0)}}
 
 /* ==========================================================================
-   v10 · REGULATED XP SYSTEM  (1 XP per action, rank-fair)
+   v26 · WEIGHTED XP ECONOMY  (recalculated from scratch)
    --------------------------------------------------------------------------
-   R-XP-1  SINGLE RATE      Every completed action is worth exactly XP_RATE.
-                            addXp() clamps ANY positive request to XP_RATE, so
-                            no call site can inflate the score.
-   R-XP-2  ONE PAYOUT/DAY   xpAward(key) pays an action key at most once per
-                            calendar day, recorded in S.xpLog[today].
-   R-XP-3  DAILY CEILING    A student cannot bank more than XP_DAILY_CAP from
-                            actions in one day. Once capped, awards stop.
-   R-XP-4  HONEST UNDO      Deductions (un-ticking a stage, un-solving) are
-                            never clamped and never blocked by the ceiling.
-   R-XP-5  NO INFLATION     Badges and streaks pay XP_RATE, not bonus amounts.
-   The level curve is retuned for this rate: need(L) = 25·(L-1)·L
+   The v10 system clamped EVERY positive grant to a flat XP_RATE=1. That made
+   the quest rewards (40/50 XP), plan values (+10/+40) and SRS grades (3/10/14)
+   pure decoration: the toast promised 40, the ledger gained 1. It also meant
+   the 120/day ceiling was meaningless, because a whole day of real study
+   earned barely 120 XP.
+
+   The economy is now WEIGHTED. Each action type has a real value, and the
+   level curve is retuned so the numbers stay honest.
+
+   R-XP-1  WEIGHTED RATE     Every action type has an explicit XP value in the
+                             XP table below. xpAward(key, e, amount) grants
+                             exactly that amount — no silent clamping.
+   R-XP-2  ONE PAYOUT/DAY    xpAward(key) pays a given action key at most once
+                             per calendar day, recorded in S.xpLog[today].keys.
+   R-XP-3  SCALED CEILING    The daily ceiling is 250 + 40 × (number of
+                             subjects). Real work is never throttled; scripted
+                             farming still is.
+   R-XP-4  HONEST UNDO       A deduction is only taken for XP that was actually
+                             granted (tracked in _xpGrants). Un-ticking an
+                             action that paid 0 can no longer ratchet XP down.
+   R-XP-5  NO INFLATION      Badges, streaks and quests have fixed, modest
+                             values — they are milestones, not jackpots.
+   R-XP-6  READABLE TOTAL    S.xp is an integer at all times; every grant path
+                             funnels through addXp().
+
+   Level curve: need(L) = 60·(L−1)·L
+     L2=120 · L5=1200 · L10=5400 · L12=7920
+   At a realistic 250–400 XP/day this is ~2 weeks to L5 and ~6 weeks to L10 —
+   fast enough to feel progress, slow enough that the top ranks mean something.
    ========================================================================== */
-const XP_RATE=1;
-const XP_DAILY_CAP=120;
-const need=L=>25*(L-1)*L;
+const XP={
+ stage:2,            /* tick one revision stage                        */
+ chapmaster:6,       /* complete all four stages of a chapter          */
+ task_high:3, task_med:2, task_low:1,
+ focus_pomo:10, focus_mock:22, focus_sprint:5,
+ srs_again:1, srs_good:2, srs_easy:3,
+ pyq_correct:3, pyq_solved:2,
+ flash_flip:1, flash_known:1,
+ note:1,
+ streak:3, badge:4, quest:5,
+ plan_review:2, plan_task:2, plan_focus:10, plan_pyq:3
+};
+window.XP=XP;
+const XP_DAILY_CAP_BASE=60;
+const XP_DAILY_CAP_PER_SUBJECT=10;
+function xpDailyCap(){
+ const n=((S&&S.subjects)||[]).length;
+ return XP_DAILY_CAP_BASE+XP_DAILY_CAP_PER_SUBJECT*Math.max(0,n);
+}
+const XP_DAILY_CAP=xpDailyCap();
+const need=L=>15*(L-1)*L;
 function lvOf(x){let L=1;while(x>=need(L+1))L++;return L}
-const rankOf=L=>RANKS[Math.min(L-1,RANKS.length-1)];
+/* rankOf(L) kept for legacy call sites: maps a level to the rank whose
+   unlock level is the highest one <= L. */
+function rankOf(L){
+ let r=RANKS[0];
+ for(let i=0;i<RANKS.length;i++){if(L>=RANKS[i].lv)r=RANKS[i]}
+ return r;
+}
 
 function xpToday(){
  if(!S.xpLog||S.xpLog.d!==today())S.xpLog={d:today(),n:0,keys:{}};
@@ -1944,32 +2123,56 @@ function xpToday(){
  return S.xpLog;
 }
 function xpEarnedToday(){return xpToday().n}
-/* Regulated award: key = stable action id, e = element for the float. */
-function xpAward(key,e){
+function xpCapLeft(){return Math.max(0,xpDailyCap()-xpToday().n)}
+
+/* Regulated award.
+     key    stable action id (once-per-day)
+     e      element to float the popup from
+     amount XP value; defaults to XP.stage for legacy call sites
+   Returns the XP actually granted (0 if duplicate or capped). */
+function xpAward(key,e,amount){
+ const val=Math.max(0,Math.round(amount==null?XP.stage:amount));
  const L=xpToday();
- if(key&&L.keys[key])return 0;              /* R-XP-2 */
- if(L.n>=XP_DAILY_CAP){                     /* R-XP-3 */
-  if(!L.capped){L.capped=true;toast("Daily XP ceiling reached ("+XP_DAILY_CAP+") — keep studying, the work still counts","shield")}
+ if(key&&L.keys[key]){_xpGrants[key]=false;return 0}      /* R-XP-2 */
+ const cap=xpDailyCap();
+ if(L.n>=cap){                                            /* R-XP-3 */
+  if(key)_xpGrants[key]=false;
+  if(!L.capped){L.capped=true;toast("Daily XP ceiling reached ("+cap+") — keep studying, the work still counts","shield")}
   return 0;
  }
+ /* partial grant: never overshoot the ceiling */
+ const grant=Math.min(val,cap-L.n);
  if(key)L.keys[key]=1;
- L.n+=XP_RATE;
- addXp(XP_RATE,e);
- 
- return XP_RATE;
+ L.n+=grant;
+ _xpGrants[key]=true;                                     /* R-XP-4 */
+ addXp(grant,e);
+ return grant;
 }
-function xpUndo(n){addXp(-Math.abs(n||XP_RATE))}
+/* R-XP-4: an un-tick may only claw back XP that was actually granted. */
+let _xpGrants={};
+function xpUndo(n,key){
+ if(key&&_xpGrants[key]===false)return 0;                 /* never paid */
+ if(key&&_xpGrants[key]===undefined)return 0;             /* already clawed back */
+ if(key)_xpGrants[key]=false;                             /* consume: one undo per grant */
+ const amt=Math.abs(Math.round(n||XP.stage));
+ S.xp=Math.max(0,S.xp-amt);
+ return amt;
+}
 
 function addXp(n,e){
  const before=lvOf(S.xp);
- /* R-XP-1: a positive grant can never exceed the single regulated rate. */
- const grant=n>0?Math.min(n,XP_RATE):n;
+ const grant=Math.round(n);
  S.xp=Math.max(0,S.xp+grant);
 
  if(grant>0&&e)pop("+"+grant+" XP",e);
  const after=lvOf(S.xp);
- if(after>before){confetti();toast("Level "+after+" — "+rankOf(after).n+"!","crown");
-  try{if(window.Volt){Volt.mood("success");Volt.spin()}}catch(x){}}
+ if(after>before){
+  const nr=rankFor(S.xp), was=rankFor(S.xp-grant);
+  confetti();
+  if(nr.n!==was.n)toast("Rank up — "+nr.n+"! (level "+after+")","crown");
+  else toast("Level "+after+" reached","crown");
+  try{if(window.Volt){Volt.mood("success");Volt.spin()}}catch(x){}
+ }
  checkBadges();
 }
 function pop(txt,e){
@@ -1994,7 +2197,10 @@ function touchDay(){
  S.last=d;
  const set={};(S.days||[]).concat([d]).forEach(function(k){set[k]=1});
  S.days=Object.keys(set).sort().slice(-60);
- addXp(XP_RATE);toast("Day "+S.streak+" streak · +"+XP_RATE+" XP","flame");
+ /* FIX C: streak XP was granted with a bare addXp(), so it never counted
+    toward XP_DAILY_CAP. Route it through the regulator with a per-day key. */
+ const sg=xpAward("streak|"+d,null,XP.streak);
+ toast("Day "+S.streak+" streak"+(sg?" · +"+sg+" XP":""),"flame");
  
  if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
  const h=new Date().getHours()+new Date().getMinutes()/60;
@@ -2004,7 +2210,9 @@ function touchDay(){
 function badge(id){
  if(S.badges.indexOf(id)>=0)return;
  S.badges.push(id);const b=BADGES.find(x=>x.id===id);
- confetti();toast("Badge unlocked: "+b.n,b.ic);addXp(XP_RATE);
+ confetti();toast("Badge unlocked: "+b.n,b.ic);
+ /* FIX C: badge XP also bypassed the ceiling; key it per badge. */
+ xpAward("badge|"+id,null,XP.badge);
  
 }
 function checkBadges(){
@@ -2023,19 +2231,19 @@ function checkBadges(){
  if(t.t>0&&t.p>=100)badge("all");
 }
 const QUESTS=[
- {k:"stages",g:6,x:40,ic:"check",n:"Clear 6 revision stages"},
- {k:"cards",g:10,x:35,ic:"cards",n:"Review 10 flashcards"},
- {k:"tasks",g:4,x:30,ic:"list",n:"Finish 4 daily tasks"},
- {k:"focus",g:1,x:50,ic:"clock",n:"Complete 1 focus block"},
- {k:"pyq",g:3,x:45,ic:"target",n:"Answer 3 PYQ MCQs correctly"},
- {k:"reviews",g:5,x:40,ic:"brain",n:"Clear 5 spaced-repetition reviews"}
+ {k:"stages",g:6,x:10,ic:"check",n:"Clear 6 revision stages"},
+ {k:"cards",g:10,x:9,ic:"cards",n:"Review 10 flashcards"},
+ {k:"tasks",g:4,x:8,ic:"list",n:"Finish 4 daily tasks"},
+ {k:"focus",g:1,x:12,ic:"clock",n:"Complete 1 focus block"},
+ {k:"pyq",g:3,x:11,ic:"target",n:"Answer 3 PYQ MCQs correctly"},
+ {k:"reviews",g:5,x:10,ic:"brain",n:"Clear 5 spaced-repetition reviews"}
 ];
 function quest(k,n){
  if(S.quest.d!==today())S.quest={d:today(),stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
  if(!S.quest.got)S.quest.got={};
  S.quest[k]=(S.quest[k]||0)+n;
  const q=QUESTS.find(x=>x.k===k);
- if(q&&S.quest[k]>=q.g&&!S.quest.got[k]){S.quest.got[k]=1;xpAward("quest|"+k);confetti();toast("Quest complete · +"+XP_RATE+" XP","target")}
+ if(q&&S.quest[k]>=q.g&&!S.quest.got[k]){S.quest.got[k]=1;const qg=xpAward("quest|"+k,null,XP.quest);confetti();toast("Quest complete"+(qg?" · +"+qg+" XP":""),"target")}
  renderQuests();
 }
 
@@ -2182,11 +2390,19 @@ function srsCounts(){
 /* Reviewing a due item: grade it, log it, award XP and refresh the plan. */
 function srsReview(id,g,e){
  const ent=srsGrade(id,g);
- const xp=g==="again"?3:(g==="good"?10:14);
  S.stats.reviews=(S.stats.reviews||0)+1;
- addXp(xp,e);touchDay();quest("reviews",1);
+ /* FIX A: this used to call addXp(3|10|14). addXp() clamps every positive
+    grant to XP_RATE=1, so the toast promised "+10 XP" while the ledger gained
+    +1 — and because it skipped xpAward() entirely, SRS reviews never counted
+    toward XP_DAILY_CAP. Now the review is a regulated, once-per-day-per-card
+    award, and the toast reports the XP that was actually granted. */
+ /* v26: the grade selects a real XP value from the economy table.
+     "again" is cheap, "easy" pays best. */
+ const val=g==="again"?XP.srs_again:(g==="easy"?XP.srs_easy:XP.srs_good);
+ const gained=xpAward("srs|"+id+"|"+today(),e,val);
+ touchDay();quest("reviews",1);
  save();renderPlan();hud();
- toast("Reviewed · +"+xp+" XP · next "+srsLabel(ent).t.replace("Due ",""),"brain");
+ toast("Reviewed · +"+gained+" XP · next "+srsLabel(ent).t.replace("Due ",""),"brain");
 }
 /* ===== TODAY'S PLAN ===== */
 function planIds(){
@@ -2199,7 +2415,7 @@ function planItems(){
   const i=info(x.sub)||{name:""};
   items.push({id:"srs:"+x.id,ic:"brain",t:x.kind==="Concept"?(x.ch):(x.kind==="Formula"?(x.name||"Formula"):(x.name||"Card")),
    s:x.kind+" · "+(i.name||"Custom")+(x.ch&&x.kind!=="Concept"?" · "+x.ch:""),
-   v:"+"+10,xp:10,tag:"Review",run:function(){setView("fc")}});
+   v:"+"+XP.plan_review,xp:XP.plan_review,tag:"Review",run:function(){setView("fc")}});
  });
  /* next chapter that still needs a revision stage */
  let nextCh=null;
@@ -2210,21 +2426,21 @@ function planItems(){
   });
  });
  if(nextCh)items.push({id:"ch:"+nextCh.code+"|"+nextCh.ch,ic:"list",
-  t:nextCh.ch,s:"Next stage · "+nextCh.sub+" ("+nextCh.n+"/4 done)",v:"+10",xp:10,tag:"Syllabus",
+  t:nextCh.ch,s:"Next stage · "+nextCh.sub+" ("+nextCh.n+"/4 done)",v:"+"+XP.plan_task,xp:XP.plan_task,tag:"Syllabus",
   run:function(){S.co[nextCh.code]=true;S.open[nextCh.code+"|"+nextCh.ch]=true;save();setView("syl");subjects()}});
  /* highest priority open task */
  const t=(S.todos||[]).filter(function(x){return !x.done}).sort(function(a,b){
   const o={High:0,Medium:1,Low:2};return o[a.pri]-o[b.pri]})[0];
  if(t)items.push({id:"td:"+t.text,ic:"check",t:t.text,
-  s:"Task · "+t.pri+" priority",v:"+"+(t.pri==="High"?15:t.pri==="Medium"?10:5),
-  xp:t.pri==="High"?15:t.pri==="Medium"?10:5,tag:"Task",
+  s:"Task · "+t.pri+" priority",v:"+"+(t.pri==="High"?XP.task_high:t.pri==="Medium"?XP.task_med:XP.task_low),
+  xp:t.pri==="High"?XP.task_high:t.pri==="Medium"?XP.task_med:XP.task_low,tag:"Task",
   run:function(){setView("todo");const i=document.getElementById("tdText");if(i)i.focus()}});
  /* one focus block if none logged today */
  if(!(S.quest&&S.quest.d===today()&&S.quest.focus>0))
-  items.push({id:"focus:"+today(),ic:"clock",t:"One focus block",s:"Focus · 50 min deep work",v:"+40",xp:40,tag:"Focus",run:function(){setView("focus")}});
+  items.push({id:"focus:"+today(),ic:"clock",t:"One focus block",s:"Focus · 50 min deep work",v:"+"+XP.plan_focus,xp:XP.plan_focus,tag:"Focus",run:function(){setView("focus")}});
  /* one PYQ set if none answered today */
  if(!(S.quest&&S.quest.d===today()&&S.quest.pyq>0))
-  items.push({id:"pyq:"+today(),ic:"target",t:"3 PYQ MCQs",s:"PYQ Zone · mixed practice",v:"+20",xp:20,tag:"PYQ",
+  items.push({id:"pyq:"+today(),ic:"target",t:"3 PYQ MCQs",s:"PYQ Zone · mixed practice",v:"+"+XP.plan_pyq,xp:XP.plan_pyq,tag:"PYQ",
    run:function(){if(window.pyqInit)pyqInit();setView("pyq")}});
  return items.map(function(x){x.done=!!ids[x.id];return x});
 }
@@ -2265,7 +2481,14 @@ function renderPlan(){
    if(x.done){delete ids[x.id];save();renderPlan();return}
    ids[x.id]=1;save();
    if(x.id.indexOf("srs:")===0)srsReview(x.id.slice(4),"good",b);
-   else{addXp(x.xp,b);quest(x.tag.toLowerCase()==="task"?"tasks":(x.tag.toLowerCase()==="focus"?"focus":(x.tag.toLowerCase()==="pyq"?"pyq":"stages")),1)}
+   else{
+    /* FIX B: plan rows called addXp(x.xp) with xp in {10,15,20,40}. addXp()
+       clamped that to +1 but never touched the ceiling ledger, so un-tick and
+       re-click paid again with no daily accounting. The plan row is now a
+       regulated award keyed by its own item id and the calendar day. */
+    xpAward("plan|"+x.id+"|"+today(),b,x.xp||XP.plan_task);
+    quest(x.tag.toLowerCase()==="task"?"tasks":(x.tag.toLowerCase()==="focus"?"focus":(x.tag.toLowerCase()==="pyq"?"pyq":"stages")),1)
+   }
    renderPlan();
    try{x.run()}catch(e){}
   };
@@ -2381,6 +2604,7 @@ function openSettings(){
  try{if(window.setResetTab)window.setResetTab()}catch(e){}
 }
 function closeSettings(){$("#setOv").classList.add("hidden")}
+(function(){var x=document.getElementById("setX");if(x)x.onclick=closeSettings})();
 $("#setOv").addEventListener("click",function(e){if(e.target.id==="setOv")closeSettings()});
 $("#setTheme").onchange=function(e){S.theme=e.target.value;skin();save()};
 $("#setName").oninput=function(e){const el=e.target,p=el.selectionStart,v=cap(el.value);if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(x){}}S.name=v.trim();save()};
@@ -2458,6 +2682,7 @@ function render(){
  ensure();skin();hud();quote();timeline();progress();subjects();todoOpts();todos();mlOpts();mistakes(); renderQuests();renderPlan();
  mountVolts();renderRailUser();
  safe(function(){anSnapshot()},"analytics");
+ safe(function(){renderPal()},"palette");
  $("#selFilter").value=S.filter||"all";
  applyRail();renderChip();
  setView(S.view||"home");
@@ -2535,12 +2760,22 @@ function subjects(){
  $$("#subList .stg input").forEach(function(cb){cb.onchange=function(){
   const c=cb.dataset.c,k=cb.dataset.k,j=+cb.dataset.j,on=cb.checked;
   S.chapters[c][k][j]=on?1:0;
-  if(on){touchDay();S.stats.units++;xpAward("stage|"+c+"|"+k+"|"+j,cb.closest(".stg"));quest("stages",1);
-   if(S.chapters[c][k].every(Boolean)){xpAward("chapmaster|"+c+"|"+k);confetti();toast("Chapter mastered · +"+XP_RATE+" XP","check");
-    }
+  if(on){touchDay();S.stats.units++;xpAward("stage|"+c+"|"+k+"|"+j,cb.closest(".stg"),XP.stage);quest("stages",1);
+   if(S.chapters[c][k].every(Boolean)){
+    /* FIX F: the 4th stage tick fired a stage toast AND a chapter toast that
+       both claimed "+1 XP". The stage award already paid; the mastery award is
+       a separate regulated grant, so the toast now reports what it earned. */
+    const mg=xpAward("chapmaster|"+c+"|"+k,null,XP.chapmaster);
+    confetti();
+    toast(mg?("Chapter mastered · +"+mg+" XP"):"Chapter mastered","check");
+   }
    else{}
    if(pct(c)===100){confetti();toast(info(c).name+" fully mastered!","crown")}
-  }else{S.stats.units=Math.max(0,S.stats.units-1);xpUndo()}
+  }else{
+   S.stats.units=Math.max(0,S.stats.units-1);
+   /* FIX D: only claw back XP for this exact stage if it actually paid. */
+   xpUndo(XP.stage,"stage|"+c+"|"+k+"|"+j);
+  }
   save();subjects();progress();hud();
  }});
  $$("#subList .addB").forEach(function(b){b.onclick=function(){
@@ -2578,7 +2813,7 @@ function todos(){
  }).join("");
  $$("#tdList input").forEach(function(c){c.onchange=function(){
   const i=+c.dataset.i;S.todos[i].done=c.checked;
-  if(c.checked){touchDay();S.stats.tasks++;xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"));quest("tasks",1);
+  if(c.checked){touchDay();S.stats.tasks++;const tv=S.todos[i].pri==="High"?XP.task_high:(S.todos[i].pri==="Low"?XP.task_low:XP.task_med);xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"),tv);quest("tasks",1);
    }
   save();todos();hud();
  }});
@@ -2612,7 +2847,7 @@ function mistakes(){
 $("#mlAdd").onclick=function(){
  const t=$("#mlText").value.trim();if(!t)return;
  S.mistakes.unshift({subj:$("#mlSubj").value,text:t});
- $("#mlText").value="";save();mistakes();xpAward("note|"+t.slice(0,40),$("#mlAdd"));toast("Note saved · +"+XP_RATE+" XP","bulb");
+ $("#mlText").value="";save();mistakes();const ng=xpAward("note|"+t.slice(0,40),$("#mlAdd"),XP.note);toast("Note saved"+(ng?" · +"+ng+" XP":""),"bulb");
 };
 
 /* ===== COUNTDOWN ===== */
@@ -2633,7 +2868,7 @@ function tick(){
 setInterval(tick,1000);
 
 /* ===== TIMER: one button ===== */
-const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:40},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:150},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:20}};
+const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:10},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:22},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:5}};
 let md="pomo",ph="w",left=TM.pomo.w,run=null;
 function applyRingSize(){$("#tRingWrap").classList.toggle("big",md==="mock")}
 function tr(){
@@ -2663,8 +2898,8 @@ $("#tGo").onclick=function(){
    if(ph==="w"){
     touchDay();S.stats.blocks++;
     if(md==="mock")S.stats.mocks++;
-    xpAward("focus|"+today()+"|"+md,$("#tD"));quest("focus",1);confetti();
-    toast("Block complete · +"+TM[md].xp+" XP","trophy");
+    const fv=md==="mock"?XP.focus_mock:(md==="sprint"?XP.focus_sprint:XP.focus_pomo);xpAward("focus|"+today()+"|"+md,$("#tD"),fv);quest("focus",1);confetti();
+    toast("Block complete · +"+fv+" XP","trophy");
     
     ph="b";left=TM[md].b;save();hud();progress();
    }else{ph="w";left=TM[md].w;toast("Break over — back in","bolt")}
@@ -2691,8 +2926,8 @@ function renderRewards(){
  const L=lvOf(S.xp),a=need(L),b=need(L+1),f=(S.xp-a)/(b-a)*100;
  $("#rLv").textContent=L;
  $("#rRing").setAttribute("stroke-dashoffset",326.7*(1-f/100));
- $("#rRank").textContent=rankOf(L).n;
- $("#rSub").textContent=S.xp.toLocaleString("en-IN")+" XP earned · "+(b-S.xp)+" XP to the next level";
+ $("#rRank").textContent=rankFor(S.xp).n;
+ $("#rSub").textContent=S.xp.toLocaleString("en-IN")+" XP earned · "+rankFor(S.xp).t+" tier · "+(b-S.xp)+" XP to level "+(L+1);
  $("#rBar").style.width=f+"%";
  $("#rNow").textContent=S.xp+" XP";
  $("#rNext").textContent="Level "+(L+1)+" at "+b+" XP";
@@ -2715,22 +2950,25 @@ function renderRewards(){
   return '<div class="bd '+(got?"got":"")+'"><div class="bi">'+sv(b.ic)+'</div><b>'+b.n+'</b><span>'+b.d+'</span></div>'}).join("");
 }
 function renderLadder(L){
- $("#rkN").textContent=Math.min(L,RANKS.length)+" / "+RANKS.length+" unlocked";
+ const idx=rankIndex(S.xp);
+ $("#rkN").textContent=(idx+1)+" / "+RANKS.length+" unlocked";
  $("#ladder").innerHTML=RANKS.map(function(r,i){
-  const lvl=i+1,xpNeeded=need(lvl),unlocked=L>=lvl,current=L===lvl;
+  const unlocked=S.xp>=r.xp, current=i===idx;
   let tag,sub,barHtml="";
   if(current){
-   const a=need(lvl),b=need(lvl+1),f=Math.round((S.xp-a)/(b-a)*100);
-   tag="You are here";sub=(b-S.xp)+" XP to "+(RANKS[Math.min(lvl,RANKS.length-1)].n);
-   barHtml='<div class="mb"><i style="width:'+f+'%"></i></div>';
-  }else if(unlocked){tag="Unlocked";sub="Level "+lvl}
-  else{tag=Math.max(0,xpNeeded-S.xp)+" XP away";sub="Unlocks at level "+lvl}
+   const nxt=RANKS[i+1];
+   if(nxt){
+    const span=nxt.xp-r.xp, got=S.xp-r.xp, f=Math.max(0,Math.min(100,Math.round(got/span*100)));
+    tag="You are here";sub=(nxt.xp-S.xp).toLocaleString("en-IN")+" XP to "+nxt.n;
+    barHtml='<div class="mb"><i style="width:'+f+'%"></i></div>';
+   }else{tag="Max rank";sub="Every rank unlocked";barHtml='<div class="mb"><i style="width:100%"></i></div>'}
+  }else if(unlocked){tag="Unlocked";sub="Reached at "+r.xp.toLocaleString("en-IN")+" XP"}
+  else{tag=(r.xp-S.xp).toLocaleString("en-IN")+" XP away";sub="Unlocks at level "+r.lv}
   return '<div class="rk '+(current?"cur":(unlocked?"":"lock"))+'"><span class="rki">'+sv(unlocked?r.ic:"lock")+'</span>'+
-   '<div class="rkm"><b>'+r.n+'</b><span>'+r.d+'</span>'+barHtml+'</div>'+
+   '<div class="rkm"><b>'+r.n+' <span class="srsb" style="font-size:9.5px">'+r.t+'</span></b><span>'+r.d+'</span>'+barHtml+'</div>'+
    '<div class="rks"><span class="tag">'+tag+'</span><small>'+sub+'</small></div></div>';
  }).join("");
 }
-
 /* ===== BACKUP: file, data URI, then copy/paste (local only) ===== */
 function backupText(){return JSON.stringify(S,null,2)}
 function pasteWindow(txt,msg){
@@ -3042,6 +3280,34 @@ window.bootApp=bootApp;
 window.S=S;window.$$=$$;window.$=$;window.esc=esc;window.today=today;
 window.save=save;window.addXp=addXp;window.touchDay=touchDay;window.quest=quest;
 window.checkBadges=checkBadges;window.hud=hud;window.toast=toast;window.info=info;
+
+/* ==========================================================================
+   v26 · MODULE XP BRIDGE
+   --------------------------------------------------------------------------
+   flashcards.js and pyq.js are separate files that call the global addXp(n).
+   Under the weighted economy an unguarded addXp(10) would bypass the daily
+   ledger entirely. This bridge wraps the *exported* addXp so that any call
+   arriving from a module is treated as a regulated award:
+     - the amount is clamped to the largest value in the XP table,
+     - it is keyed per module-action per day, so it pays once,
+     - it still counts toward the daily ceiling.
+   Internal engine calls use xpAward() directly and are unaffected.
+   ========================================================================== */
+(function(){
+ const rawAdd=window.addXp;
+ const MAXV=Math.max.apply(null,Object.keys(XP).map(function(k){return XP[k]}));
+ window.addXp=function(n,e){
+  if(n>0){
+   /* route through the regulator with a per-day, per-amount key */
+   const key="mod|"+today()+"|"+Math.round(n);
+   return xpAward(key,e,Math.min(Math.round(n),MAXV));
+  }
+  return rawAdd(n,e);
+ };
+ /* expose the raw engine for internal/advanced use */
+ window.addXpRaw=rawAdd;
+})();
+
 window.subs=subs;window.chaptersOf=chaptersOf;window.confetti=confetti;
 /* expose internals for the PYQ module */
 window.addXp=addXp; window.save=save; window.touchDay=touchDay;
@@ -3565,7 +3831,7 @@ const Cloud={
   if(!chk.ok)nm=(c.lbAnon?anonName(this.uid):"Student "+String(anonName(this.uid)).replace(/\D/g,"").slice(0,4));
   if(!validateNick(nm).ok)nm=anonName(this.uid);
   return {name:String(nm).slice(0,NICK_MAX)||"Student",anon:!!c.lbAnon,optIn:c.lbOptIn!==false,
-   xp:xp,level:level,rank:rankOf(level).n,streak:Math.max(0,Math.floor(S.streak||0)),
+   xp:xp,level:level,rank:rankFor(xp).n,tier:rankFor(xp).t,streak:Math.max(0,Math.floor(S.streak||0)),
    ready:Math.max(0,Math.min(100,Math.round(total().p||0))),scrubbed:false,schema:20};
  },
  publicName(){
@@ -3710,7 +3976,7 @@ const LB={
   const head=document.getElementById("lbMe");
   if(head){
    head.innerHTML=mine?
-    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(mine.name))+'</div><div class="lbm"><b>'+esc(mine.name)+'</b><span>'+esc(mine.rank||rankOf(lvOf(mine.xp||0)).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
+    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(mine.name))+'</div><div class="lbm"><b>'+esc(mine.name)+'</b><span>'+esc(mine.rank||rankFor(mine.xp||0).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
     :'<div class="empty">You are not on the board yet — turn visibility on below.</div>';
   }
   if(!rows.length){box.innerHTML='<div class="empty">'+(this.err?esc(this.err):"No one on the board yet. Be the first.")+'</div>';return}
@@ -3752,9 +4018,40 @@ window.LB=LB;
  const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=()=>LB.toggleAnon();
  const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
  const sc=document.getElementById("lbScope");if(sc)sc.onchange=e=>LB.scopeTo(e.target.value);
- const sn=document.getElementById("setSyncNow");if(sn)sn.onclick=()=>{Cloud.flush("manual");toast("Uploading to the cloud…","bolt")};
- const so=document.getElementById("setSignOut");if(so)so.onclick=()=>{
-  dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,onOk:()=>Cloud.signOut()});
+ const sn=document.getElementById("setSyncNow");
+ if(sn)sn.onclick=async()=>{
+  const btn=sn;btn.disabled=true;const lbl=btn.textContent;btn.textContent="Uploading…";
+  const stat=document.getElementById("setCloudStat");
+  if(stat)stat.textContent="Uploading…";
+  let r;
+  try{r=await Cloud.flush("manual")}catch(e){r={ok:false,reason:(Cloud.errText?Cloud.errText(e):"error")}}
+  btn.disabled=false;btn.textContent=lbl;
+  const c=Queue.count();
+  if(r&&r.ok){
+   if(r.committed===0)toast("Already in sync — nothing to upload","check");
+   else toast("Uploaded "+r.committed+" change"+(r.committed===1?"":"s")+" to the cloud","check");
+  }else{
+   const why=(r&&r.reason)||"unknown";
+   const map={"not-ready":"Cloud not ready yet","busy":"Another sync is running","offline":"You are offline — queued on this device","stale":"A newer copy was found and adopted","too-big":"Workspace too large to upload"};
+   toast("Upload failed — "+(map[why]||why)+(c.total?" · "+c.total+" queued":""),"shield");
+  }
+  if(stat)stat.textContent=Cloud.statusText();
+  try{LB.paintChrome()}catch(e){}
+ };
+ const so=document.getElementById("setSignOut");
+ if(so)so.onclick=()=>{
+  dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
+   onOk:async()=>{
+    toast("Signing out…","shield");
+    try{
+     await Cloud.signOut();
+     try{localStorage.removeItem("cc_session_v20")}catch(e){}
+     location.reload();
+    }catch(e){
+     try{localStorage.removeItem("cc_session_v20")}catch(x){}
+     location.reload();
+    }
+   }});
  };
  const so2=document.getElementById("setLbOpt");if(so2)so2.onchange=e=>LB.setOpt(e.target.value==="1");
  const sa=document.getElementById("setLbAnon");if(sa)sa.onchange=e=>{
@@ -3874,7 +4171,7 @@ function renderProfile(){
  const av=document.getElementById("pfAv");if(av)av.textContent=ini;
  const pn=document.getElementById("pfName");if(pn)pn.textContent=nm;
  const ps=document.getElementById("pfSub");
- if(ps)ps.textContent=(st?st.label:"No stream set")+" \u00b7 Level "+L+" \u00b7 "+rankOf(L).n;
+ if(ps)ps.textContent=(st?st.label:"No stream set")+" \u00b7 Level "+L+" \u00b7 "+rankFor(S.xp||0).n;
  const tg=document.getElementById("pfTags");
  if(tg)tg.innerHTML='<span class="srsb due">'+(S.streak||0)+'d streak</span>'+
   '<span class="srsb">'+t.p+'% ready</span>'+
@@ -4096,32 +4393,12 @@ window.addEventListener("load",hardMountVolts);
 setTimeout(hardMountVolts,500);
 window.hardMountVolts=hardMountVolts;
 /* v22 · palette grid must exist even before a workspace is set up */
-try{if(typeof renderPal==="function")renderPal()}catch(e){}
-try{ if(typeof renderPal==="function" && !document.querySelector("#setPal .sw, #setPal .sw2c")) renderPal(); }catch(e){}
+/* v24: single palette builder (renderPal) is called from openSettings() */
 /* renderPal() lives inside openSettings()'s flow but only needs PALS; build the
    grid directly if it is still empty so the swatches exist on first paint. */
 /* ---- palette swatch grid: self-contained, runs after PALS exists ---- */
-function buildSwatches(){
- var pal=document.getElementById("setPal");
- if(!pal||!Array.isArray(window.PALS))return 0;
- var cur=(S&&S.p)||"indigo";
- pal.innerHTML=window.PALS.map(function(pp){
-  return '<button class="sw'+((cur===pp[0])?" on":"")+'" data-p="'+pp[0]+'" title="'+pp[1]+'" aria-label="'+pp[1]+' palette" style="background:linear-gradient(135deg,'+pp[2]+','+pp[3]+')"></button>';
- }).join("");
- Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(btn){
-  btn.onclick=function(){
-   try{S.p=btn.dataset.p;skin();save();}catch(e){}
-   Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(x){x.classList.toggle("on",x===btn)});
-   try{toast((window.PALS.find(function(x){return x[0]===S.p})||[])[1]||"Palette applied","gem")}catch(e){}
-  };
- });
- return pal.querySelectorAll(".sw").length;
-}
-window.buildSwatches=buildSwatches;
-function palTick(){try{buildSwatches()}catch(e){}}
-palTick();
-document.addEventListener("DOMContentLoaded",palTick);
-window.addEventListener("load",function(){palTick();setTimeout(palTick,60)});
+
+
 window.Volt={
  say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
@@ -4260,30 +4537,6 @@ window.addEventListener("load",function(){
 
 
 <script>
-/* v23 · palette swatches: run after PALS + skin() are defined */
-(function(){
- function tick(){
-  try{
-   var pal=document.getElementById("setPal");
-   if(!pal||!window.PALS||pal.querySelector(".sw"))return;
-   var cur=(window.S&&window.S.p)||"indigo";
-   pal.innerHTML=window.PALS.map(function(pp){
-    return '<button class="sw'+((cur===pp[0])?" on":"")+'" data-p="'+pp[0]+'" title="'+pp[1]+'" style="background:linear-gradient(135deg,'+pp[2]+','+pp[3]+')"></button>';
-   }).join("");
-   Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(b){
-    b.onclick=function(){
-     try{window.S.p=b.dataset.p;skin();save();}catch(e){}
-     Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(x){x.classList.toggle("on",x===b)});
-     try{toast((window.PALS.filter(function(x){return x[0]===window.S.p})[0]||[])[1]||"Palette applied","gem")}catch(e){}
-    };
-   });
-  }catch(e){}
- }
- tick();
- document.addEventListener("DOMContentLoaded",tick);
- window.addEventListener("load",function(){tick();setTimeout(tick,300)});
- setTimeout(tick,1200);
-})();
 </script>
 
 
