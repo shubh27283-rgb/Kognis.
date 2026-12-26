@@ -1743,7 +1743,7 @@ function blank(){return{name:"",stream:"",subjects:[],custom:[],chapters:{},todo
 try{Object.defineProperty(window,"S",{get:function(){return S},set:function(v){S=v},configurable:true})}catch(e){window.S=S}
 let S=(function(){try{const r=STORE.get(KEY);return r?Object.assign(blank(),JSON.parse(r)):null}catch(e){return null}})();
 if(!S)S=blank();window.S=S;
-function save(){try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}catch(e){}try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}}window.S=S;
+function save(){try{if(S){if(!S.prefs)S.prefs=blank().prefs;if(S.p)S.prefs.palette=S.p;else if(S.prefs.palette)S.p=S.prefs.palette}}catch(e){}try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}catch(e){}try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}}window.S=S;
 function toast(m,ic){const t=$("#toast");t.innerHTML=(ic?sv(ic):"")+"<span>"+m+"</span>";t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2200)}
 
 /* in-app dialog: browsers block confirm/prompt inside embedded previews */
@@ -2200,6 +2200,10 @@ function renderChip(){
 }
 
 function skin(){
+ /* v18: the palette is authoritative from S.p, with S.prefs.palette as a
+    fallback for states written before the two were kept in step. */
+ if(!S.p&&S.prefs&&S.prefs.palette)S.p=S.prefs.palette;
+ if(S.p&&S.prefs&&S.prefs.palette!==S.p)S.prefs.palette=S.p;
  document.body.setAttribute("data-theme",S.theme||"light");
  document.body.setAttribute("data-p",S.p||"indigo");
  const pf=(S&&S.prefs)||{};
@@ -3006,8 +3010,8 @@ function cloudPublicName(){
    the bottom of this file; client rules are a convenience, server rules are
    the enforcement.
    ========================================================================== */
-const DB_MIN_GAP_MS=25;            /* R-DB-1  min gap between state pushes      */
-const DB_MAX_PUSH_PER_MIN=600;        /* R-DB-3  state pushes per rolling minute   */
+const DB_MIN_GAP_MS=750;            /* R-DB-1  min gap between state pushes      */
+const DB_MAX_PUSH_PER_MIN=80;        /* R-DB-3  state pushes per rolling minute   */
 const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
 const LB_MIN_GAP_MS=15000;           /* R-LB-1  min gap between board publishes   */
 const LB_MAX_PUB_PER_MIN=4;          /* R-LB-2  board publishes per rolling minute*/
@@ -3457,8 +3461,21 @@ const Cloud={
  /* v9: shared "adopt a remote state" path used by both the compressed and
     legacy snapshot branches, so the two can never drift apart. */
  _adopt(st){
+  /* v18: capture the palette BEFORE the merge. blank() defaults p to
+     "indigo", so a cloud copy that lacks p (or carries a stale one) used to
+     snap the app back to indigo on every snapshot - which read as
+     "the palette does not save". The user's explicit choice wins. */
+  var _keepP=(S&&S.p)||null;
+  var _keepPal=(S&&S.prefs&&S.prefs.palette)||null;
   S=Object.assign(blank(),st);window.S=S;
+  if(!S.p||S.p==="indigo"){
+   if(_keepP&&_keepP!=="indigo")S.p=_keepP;
+   else if(_keepPal)S.p=_keepPal;
+  }
+  if(!S.prefs)S.prefs=blank().prefs;
+  if(S.p)S.prefs.palette=S.p;
   S.stats=Object.assign(blank().stats,S.stats);S.prefs=Object.assign(blank().prefs,S.prefs);
+  if(S.p)S.prefs.palette=S.p;
   S.cloud=Object.assign(blank().cloud,S.cloud);
   S.fc=Object.assign({known:{},custom:{},xp:{}},S.fc);
   S.quest=Object.assign(blank().quest,S.quest||{});
@@ -3935,7 +3952,17 @@ window.LB=LB;
    toast("Nickname saved","check");
   });
  }
- const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=e=>{ack.checked?LB.toggleAnon():LB.toggleAnon()};
+ const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=e=>{
+  /* v18 FIX: both branches called toggleAnon(), which FLIPS the flag - so
+     unchecking immediately flipped it back on. Set the value explicitly. */
+  if(!S.cloud)S.cloud=blank().cloud;
+  S.cloud.lbAnon=!!ack.checked;save();
+  Cloud._lbFp=null;Cloud._lbXp=null;
+  try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(x){}
+  Cloud.publish({force:true});
+  toast(S.cloud.lbAnon?"You are now anonymous on the board":"Your name is shown on the board","shield");
+  LB.paintChrome();
+ };
  const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
  const sc=document.getElementById("lbScope");if(sc)sc.onchange=e=>LB.scopeTo(e.target.value);
  const sn=document.getElementById("setSyncNow");if(sn)sn.onclick=()=>{Cloud.schedPush(true);toast("Pushing to the cloud…","bolt")};
@@ -3978,7 +4005,7 @@ window.LB=LB;
    there are unsaved changes, and Cloud._doPush() still de-dupes so the
    network is not hammered — but a pending edit now leaves the device
    almost immediately instead of waiting up to 20 s. */
-setInterval(function(){if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},25);
+setInterval(function(){if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},750);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
@@ -4667,7 +4694,7 @@ window.addEventListener("load",function(){if(shown&&!done)armWatchdog()});
 <script>
 (function(){function go(){window.dispatchEvent(new Event("modulesready"))}
 function chk(){if(window.fcInit&&window.fmInit&&window.pyqInit)return go();return false}
-if(!chk()){var n=0,iv=setInterval(function(){if(chk()||++n>240)clearInterval(iv)},25);
+if(!chk()){var n=0,iv=setInterval(function(){if(chk()||++n>240)clearInterval(iv)},750);
 window.addEventListener("load",function(){setTimeout(function(){clearInterval(iv);go()},1200)})}
 /* v12: the data modules are live - one more reason for the boot loader to
    stop holding. It still honours its minimum display time. */
