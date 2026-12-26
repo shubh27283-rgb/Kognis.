@@ -827,156 +827,6 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
  .bar>i::after,.blbar>i::after{animation:none!important}
 }
 
-
-.gstage{margin:26px 0 10px;display:flex;justify-content:center;padding:30px 0 16px}
-.gstage .volt{width:100%}
-@media(max-width:620px){.gstage{padding:26px 0 12px}}
-.gstage .volt-bubble{transform:none;max-width:100%;width:max-content;margin-bottom:6px;
- overflow-wrap:anywhere;word-break:break-word;hyphens:auto;text-align:center}
-.gstage .volt-bubble{max-width:min(290px,100%)}
-/* v16: on phones the gate card is narrow - keep the bubble inside it. */
-@media(max-width:620px){
- .gstage{padding:20px 0 10px;margin:18px 0 8px}
- .gstage .volt-bubble{max-width:100%;font-size:12.5px;padding:9px 12px}
- .volt--lg{--vw:88px;--vh:82px}
-}
-/* ===== v15 · VOLT — 3D ROBOT MASCOT (ported from the robot-mascot kit) =====
-   The original kit shipped its own paper/ink palette and a full-screen
-   "scene". Here it is rebuilt on the app's own tokens (--surface, --border,
-   --a, --a2) so it recolours with the palette, works in light AND dark, and
-   drops into the existing cards without a second design language.
-   The mascot is a real 3D head: .volt-head3d is the perspective parent,
-   .volt-head is the rotating body, and the two .volt-face planes are
-   backface-hidden so the password field can turn him around. */
-.volt{position:relative;display:flex;flex-direction:column;align-items:center;
- perspective:800px;--volt-ink:var(--text);--volt-shell:var(--surface);--volt-screen:var(--text)}
-.volt--sm{--vw:58px;--vh:54px}
-.volt--md{--vw:82px;--vh:76px}
-.volt--lg{--vw:104px;--vh:96px}
-.volt-body{position:relative;z-index:1;animation:voltFloat 4s ease-in-out infinite alternate;transform-style:preserve-3d}
-@keyframes voltFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-/* antenna */
-.volt-antenna{position:absolute;top:-27px;left:50%;transform:translateX(-50%);
- display:flex;flex-direction:column;align-items:center;z-index:2}
-.volt--lg .volt-antenna{top:-24px}
-.volt-rod{width:4px;height:18px;background:var(--volt-ink);border-radius:2px}
-.volt--lg .volt-rod{height:16px}
-.volt-tip{width:13px;height:13px;border-radius:50%;background:var(--a);
- border:2px solid var(--volt-ink);order:-1;margin-bottom:-2px;position:relative;
- animation:voltBob 2.4s ease-in-out infinite}
-.volt--lg .volt-tip{width:12px;height:12px}
-.volt-tip::after{content:"";position:absolute;top:2px;left:3px;width:4px;height:4px;
- border-radius:50%;background:rgba(255,255,255,.85)}
-@keyframes voltBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-.volt[data-mood="excited"] .volt-tip{animation-duration:.4s;background:#e0a63a}
-.volt[data-mood="success"] .volt-tip{background:#16a34a}
-/* head */
-.volt-head3d{width:var(--vw);height:var(--vh);perspective:700px;transform-style:preserve-3d;
- transform:translateY(var(--hy,0px)) scale(var(--hsc,1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
- transition:transform .25s ease-out;will-change:transform}
-.volt.is-hyped .volt-head3d{--hy:5px;--hsc:1.04}
-.volt.is-pressed .volt-head3d{--hy:9px;--hsc:.94}
-.volt-head{position:relative;width:100%;height:100%;transform-style:preserve-3d;
- transition:transform .65s cubic-bezier(.5,-.3,.25,1.35)}
-.volt.is-turned .volt-head{transform:rotateY(180deg)}
-.volt.is-spinning .volt-head{animation:voltVictory .9s ease-in-out}
-@keyframes voltVictory{to{transform:rotateY(360deg)}}
-.volt-ear{position:absolute;top:34%;width:12px;height:29%;background:var(--volt-shell);
- border:2px solid var(--volt-ink);border-radius:8px;transform:translateZ(0)}
-.volt--lg .volt-ear{width:13px}
-.volt-ear--l{left:-9px}
-.volt-ear--r{right:-9px}
-.volt-face{position:absolute;inset:0;border-radius:26%;backface-visibility:hidden;
- -webkit-backface-visibility:hidden;background:var(--volt-shell);border:2px solid var(--volt-ink);
- box-shadow:4px 5px 0 color-mix(in srgb,var(--volt-ink) 16%,transparent)}
-.volt--lg .volt-face{border-radius:34px}
-.volt-face--back{transform:rotateY(180deg);display:grid;place-items:center}
-/* visor */
-.volt-visor{position:absolute;inset:15% 11% 14%;background:var(--volt-screen);border-radius:20%;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%;overflow:hidden}
-.volt-eyes{display:flex;gap:26%;transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .18s ease-out}
-.volt-eye{width:19px;height:25px;border-radius:9px;background:var(--volt-shell);transition:all .22s ease}
-.volt--sm .volt-eye{width:12px;height:16px;border-radius:6px}
-.volt--md .volt-eye{width:15px;height:20px;border-radius:7px}
-.volt--sm .volt-eyes{gap:22%}
-.volt-eyes.blink .volt-eye{transform:scaleY(.08)}
-.volt[data-mood="happy"] .volt-eye,.volt[data-mood="success"] .volt-eye{
- width:25px;height:12px;background:transparent;border:5px solid var(--volt-shell);
- border-bottom:none;border-radius:25px 25px 0 0}
-.volt--sm[data-mood="happy"] .volt-eye,.volt--sm[data-mood="success"] .volt-eye{width:16px;height:8px;border-width:3px}
-.volt--md[data-mood="happy"] .volt-eye,.volt--md[data-mood="success"] .volt-eye{width:20px;height:10px;border-width:4px}
-.volt[data-mood="excited"] .volt-eye{transform:scale(1.2);border-radius:50%;height:21px}
-.volt[data-mood="pressed"] .volt-eye{width:24px;height:12px;background:transparent;
- border:5px solid var(--volt-shell);border-top:none;border-radius:0 0 24px 24px}
-.volt--sm[data-mood="pressed"] .volt-eye{width:16px;height:8px;border-width:3px}
-.volt-cheek{position:absolute;top:59%;width:13px;height:7px;border-radius:50%;background:var(--a);
- opacity:0;transition:opacity .3s ease}
-.volt--sm .volt-cheek{width:9px;height:5px}
-.volt-cheek--l{left:12%}
-.volt-cheek--r{right:12%}
-.volt[data-mood="happy"] .volt-cheek,.volt[data-mood="excited"] .volt-cheek,
-.volt[data-mood="pressed"] .volt-cheek,.volt[data-mood="success"] .volt-cheek{opacity:.9}
-.volt-mouth{width:13px;height:4px;border-radius:4px;background:var(--volt-shell);transition:all .25s ease}
-.volt--sm .volt-mouth{width:9px;height:3px}
-.volt[data-mood="watching"] .volt-mouth{width:8px;height:8px;border-radius:50%}
-.volt[data-mood="happy"] .volt-mouth{width:30px;height:12px;border-radius:0 0 16px 16px}
-.volt--sm[data-mood="happy"] .volt-mouth{width:18px;height:8px}
-.volt[data-mood="excited"] .volt-mouth{width:22px;height:16px;border-radius:0 0 13px 13px}
-.volt[data-mood="pressed"] .volt-mouth{width:27px;height:15px;border-radius:0 0 14px 14px}
-.volt[data-mood="success"] .volt-mouth{width:38px;height:17px;border-radius:0 0 20px 20px}
-.volt--sm[data-mood="success"] .volt-mouth{width:24px;height:11px}
-/* back panel + password meter */
-.volt-panel{width:78%;padding:9% 7%;background:var(--volt-screen);border-radius:16px;
- display:flex;flex-direction:column;align-items:center;gap:7px}
-.volt-lights{display:flex;gap:5px}
-.volt-lights i{width:5px;height:5px;border-radius:50%;background:var(--a);animation:voltBob 1.8s ease-in-out infinite}
-.volt-lights i:nth-child(2){animation-delay:.3s;background:#e0a63a}
-.volt-lights i:nth-child(3){animation-delay:.6s;background:#16a34a}
-.volt-meter{display:flex;gap:4px}
-.volt-meter i{width:12px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--volt-shell) 26%,transparent);transition:background .25s ease}
-.volt--sm .volt-meter i{width:8px;height:11px}
-.volt-meter[data-lvl="1"] i.on{background:#ef5350}
-.volt-meter[data-lvl="2"] i.on{background:#ff9f43}
-.volt-meter[data-lvl="3"] i.on{background:#e0a63a}
-.volt-meter[data-lvl="4"] i.on{background:#16a34a}
-.volt-label{font-size:8.5px;font-weight:800;letter-spacing:1.4px;max-width:100%;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap;color:var(--volt-shell)}
-/* speech bubble */
-.volt-bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
- background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:12.5px;
- font-weight:600;line-height:1.35;padding:8px 13px;border-radius:12px;width:max-content;
- max-width:min(250px,72vw);text-align:center;box-shadow:var(--shadow);z-index:3}
-.volt-bubble::after{content:"";position:absolute;top:calc(100% - 5px);left:50%;width:10px;height:10px;
- background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);
- transform:translateX(-50%) rotate(45deg)}
-.volt-bubble.pop{animation:voltPop .3s cubic-bezier(.34,1.56,.64,1)}
-@keyframes voltPop{from{transform:translateX(-50%) scale(.8)}to{transform:translateX(-50%) scale(1)}}
-/* docked companion on the Overview page */
-.volt-dock{position:fixed;right:16px;bottom:16px;z-index:38;display:flex;flex-direction:column;
- align-items:center;gap:4px;pointer-events:none}
-.volt-dock>*{pointer-events:auto}
-.volt-dock .volt{cursor:pointer}
-.volt-dock .volt-hint{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
- color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;
- padding:3px 9px;opacity:0;transition:opacity .2s}
-.volt-dock:hover .volt-hint{opacity:1}
-@media(max-width:620px){
- .volt-dock{right:10px;bottom:10px}
- .volt-dock .volt--sm{--vw:60px;--vh:56px}
- .volt-bubble{font-size:11.5px;padding:7px 11px}
-}
-/* gate + loader variants */
-.gate .volt,.blcard .volt{margin:0 auto 6px}
-.gate .volt-bubble{bottom:calc(100% + 12px)}
-.blcard .volt-bubble{display:none}
-/* reduced motion + the app's own gpu-lite switch */
-@media(prefers-reduced-motion:reduce){
- .volt-body,.volt-tip,.volt-lights i,.volt.is-spinning .volt-head,.volt-bubble.pop{animation:none!important}
- .volt-head{transition-duration:.01s}.volt-eyes{transition:none}
-}
-html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite .volt-lights i{animation:none!important}
-html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
-
 </style>
 </head>
 </head>
@@ -1202,7 +1052,6 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="two">
     <div class="card" id="tcard">
       <h2 id="h-tm">Focus &amp; mock timer</h2>
-      <div id="voltFocus" style="display:flex;justify-content:center;margin:4px 0 6px"></div>
       <button class="ib fsb" id="fsBtn" title="Full screen">⛶</button>
       <div class="tbody">
         <div class="mode">
@@ -1280,35 +1129,6 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="card"><h2 id="h-cal">Study streak · last 21 days</h2><div class="cal" id="cal"></div><p class="hint" style="margin:12px 0 0">One stage, task, flashcard or focus block lights up the day.</p></div>
   <div class="card"><h2 id="h-bd">Badges <span class="n" id="bdCount">0</span></h2><div class="bgrid" id="badges"></div></div>
 </section>
-</div>
-
-<div class="volt-dock" id="voltDock" aria-hidden="false">
-  <div class="volt volt--sm" data-volt="1" data-mood="idle" data-sfx="" role="img" aria-label="Volt, your study companion robot">
-  <div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Tap me. I react to everything you do.</span></div>
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">NOT LOOKING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-  <span class="volt-hint">Volt</span>
 </div>
 
 <section id="v-lb" class="view hidden">
@@ -1406,40 +1226,13 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
 
 <div class="gate hidden" id="gate">
   <div class="gcard">
-    <div class="gbrand"><span class="logo">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
-    <div class="gstage">
-      <div class="volt volt--lg" data-volt="1" data-mood="idle" role="img" aria-label="Volt, your study companion robot">
-  <div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Hi. I'm Volt. Sign in and I'll keep score.</span></div>
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">NOT LOOKING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-    </div>
+    <div class="gbrand"><span class="logo">◆</span><div><b>Command Center</b><small>CBSE Class 12 · 2027</small></div></div>
     <h1>Your board-prep workspace</h1>
     <p class="gsub">Sign in to sync your syllabus progress, XP, streak and rank across every device you study on.</p>
     <ul class="glist">
-      <li><span>&#9729;</span>Progress saved to the cloud automatically</li>
-      <li><span>&#127942;</span>Global XP leaderboard with anonymous mode</li>
-      <li><span>&#128293;</span>Streaks, ranks and badges that follow you</li>
+      <li><span>☁</span>Progress saved to the cloud automatically</li>
+      <li><span>🏆</span>Global XP leaderboard with anonymous mode</li>
+      <li><span>🔥</span>Streaks, ranks and badges that follow you</li>
     </ul>
     <button class="gbtn" id="gateGo">
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.3z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.4 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
@@ -1447,38 +1240,13 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
     </button>
     <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
     <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
-    <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
+    <p class="gfoot">No guest mode — every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
   </div>
 </div>
 
 <div class="gate hidden" id="bootLoader" role="status" aria-live="polite" aria-label="Loading your workspace">
   <div class="blcard">
     <div class="blbrand"><span class="blmark">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
-    <div class="volt volt--md" data-volt="1" data-mood="idle" data-sfx="" role="img" aria-label="Volt, your study companion robot">
-  
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">RESTORING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
     <div class="blring">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="9"/>
@@ -1776,7 +1544,6 @@ function xpAward(key,e){
  if(key)L.keys[key]=1;
  L.n+=XP_RATE;
  addXp(XP_RATE,e);
- try{if(window.Volt){Volt.mood("excited");Volt.say(Volt.line("xp",{n:XP_RATE}))}}catch(x){}
  return XP_RATE;
 }
 function xpUndo(n){addXp(-Math.abs(n||XP_RATE))}
@@ -1789,8 +1556,7 @@ function addXp(n,e){
  if(window.Cloud&&grant>0){Cloud.touch();try{Cloud.publish()}catch(x){}}
  if(grant>0&&e)pop("+"+grant+" XP",e);
  const after=lvOf(S.xp);
- if(after>before){confetti();toast("Level "+after+" — "+rankOf(after).n+"!","crown");
-  try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("level",{l:after,rank:rankOf(after).n}))}}catch(x){}}
+ if(after>before){confetti();toast("Level "+after+" — "+rankOf(after).n+"!","crown")}
  checkBadges();
 }
 function pop(txt,e){
@@ -1816,7 +1582,6 @@ function touchDay(){
  const set={};(S.days||[]).concat([d]).forEach(function(k){set[k]=1});
  S.days=Object.keys(set).sort().slice(-60);
  addXp(XP_RATE);toast("Day "+S.streak+" streak · +"+XP_RATE+" XP","flame");
- try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("streak",{s:S.streak}))}}catch(x){}
  if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
  const h=new Date().getHours()+new Date().getMinutes()/60;
  if(h<6.5)badge("early");
@@ -1826,7 +1591,6 @@ function badge(id){
  if(S.badges.indexOf(id)>=0)return;
  S.badges.push(id);const b=BADGES.find(x=>x.id===id);
  confetti();toast("Badge unlocked: "+b.n,b.ic);addXp(XP_RATE);
- try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("badge"))}}catch(x){}
 }
 function checkBadges(){
  const t=total(),st=S.stats,L=lvOf(S.xp);
@@ -1863,7 +1627,6 @@ function quest(k,n){
 /* ===== SETUP ===== */
 let D={name:"",stream:"",el:[],cus:[]};
 function openSetup(){
- try{if(window.Volt){Volt.mood("watching");Volt.say(Volt.line("setup"))}}catch(x){}
  D={name:S?S.name:"",stream:S?S.stream:"",el:S?(S.subjects||[]).filter(c=>DB.electives.indexOf(c)>=0):[],cus:S?(S.custom||[]).slice():[]};
  $("#ov").classList.remove("hidden");step(1);$("#nameIn").value=D.name;
  $("#cWrap").classList.add("hidden");$("#cToggle").textContent="+ Add a custom subject";
@@ -2296,9 +2059,7 @@ function subjects(){
   const c=cb.dataset.c,k=cb.dataset.k,j=+cb.dataset.j,on=cb.checked;
   S.chapters[c][k][j]=on?1:0;
   if(on){touchDay();S.stats.units++;xpAward("stage|"+c+"|"+k+"|"+j,cb.closest(".stg"));quest("stages",1);
-   if(S.chapters[c][k].every(Boolean)){xpAward("chapmaster|"+c+"|"+k);confetti();toast("Chapter mastered · +"+XP_RATE+" XP","check");
-    try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("chapter"))}}catch(x){}}
-   else{try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("stage"))}}catch(x){}}
+   if(S.chapters[c][k].every(Boolean)){xpAward("chapmaster|"+c+"|"+k);confetti();toast("Chapter mastered · +"+XP_RATE+" XP","check")}
    if(pct(c)===100){confetti();toast(info(c).name+" fully mastered!","crown")}
   }else{S.stats.units=Math.max(0,S.stats.units-1);xpUndo()}
   save();subjects();progress();hud();
@@ -2338,8 +2099,7 @@ function todos(){
  }).join("");
  $$("#tdList input").forEach(function(c){c.onchange=function(){
   const i=+c.dataset.i;S.todos[i].done=c.checked;
-  if(c.checked){touchDay();S.stats.tasks++;xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"));quest("tasks",1);
-   try{if(window.Volt){Volt.mood("happy");Volt.say(Volt.line("task"))}}catch(x){}}
+  if(c.checked){touchDay();S.stats.tasks++;xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"));quest("tasks",1)}
   save();todos();hud();
  }});
  $$("#tdList [data-r]").forEach(function(b){b.onclick=function(){S.todos.splice(+b.dataset.r,1);save();todos()}});
@@ -2414,8 +2174,7 @@ $$(".mp").forEach(function(p){p.onclick=function(){
  applyRingSize();tr();syncGo();
 }});
 $("#tGo").onclick=function(){
- if(run){clearInterval(run);run=null;syncGo();toast("Paused","clock");
-  try{if(window.Volt){Volt.mood("idle");Volt.say(Volt.line("focusPause"))}}catch(x){}return}
+ if(run){clearInterval(run);run=null;syncGo();toast("Paused","clock");return}
  run=setInterval(function(){
   left--;
   if(ph==="w"&&left%60===0&&left>0){S.stats.mins++;save()}
@@ -2425,7 +2184,6 @@ $("#tGo").onclick=function(){
     if(md==="mock")S.stats.mocks++;
     xpAward("focus|"+today()+"|"+md,$("#tD"));quest("focus",1);confetti();
     toast("Block complete · +"+TM[md].xp+" XP","trophy");
-    try{if(window.Volt){Volt.mood("success");Volt.spin();Volt.say(Volt.line("focusDone"))}}catch(x){}
     ph="b";left=TM[md].b;save();hud();progress();
    }else{ph="w";left=TM[md].w;toast("Break over — back in","bolt")}
   }
@@ -2433,7 +2191,6 @@ $("#tGo").onclick=function(){
  },1000);
  syncGo();
  toast("Timer running. Phone face down.","bolt");
- try{if(window.Volt){Volt.mood("watching");Volt.say(Volt.line("focusOn"))}}catch(x){}
 };
 $("#tReset").onclick=function(){clearInterval(run);run=null;ph="w";left=TM[md].w;tr();syncGo()};
 $("#fsBtn").onclick=function(){
@@ -2575,7 +2332,6 @@ $("#wipeBtn").onclick=function(){
    $("#toast").classList.remove("on");
    openSetup();
    toast("Everything reset","shield");
-   try{if(window.Volt){Volt.mood("idle");Volt.say(Volt.line("wiped"))}}catch(x){}
   }
  });
 };
@@ -2912,10 +2668,10 @@ function cloudPublicName(){
    the bottom of this file; client rules are a convenience, server rules are
    the enforcement.
    ========================================================================== */
-const DB_MIN_GAP_MS=800;             /* v16 R-DB-1  was 3000 - felt like nothing synced */
+const DB_MIN_GAP_MS=3000;            /* R-DB-1  min gap between state pushes      */
 const DB_MAX_PUSH_PER_MIN=12;        /* R-DB-3  state pushes per rolling minute   */
 const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
-const LB_MIN_GAP_MS=4000;            /* v16 R-LB-1  was 15000 - board lagged badly */
+const LB_MIN_GAP_MS=15000;           /* R-LB-1  min gap between board publishes   */
 const LB_MAX_PUB_PER_MIN=4;          /* R-LB-2  board publishes per rolling minute*/
 
 /* ==========================================================================
@@ -3298,9 +3054,7 @@ const Cloud={
    this.ready=true;
   }catch(e){
    AuthUI.fail(authErr(e));
-   /* v16: allow a genuine retry after an SDK/network failure. Previously
-      _initStarted stayed true forever, so "Retry connection" did nothing. */
-   this._initStarted=false;this._initPromise=null;
+   /* v12: SDK/network failure must never leave the loader on screen. */
    try{if(window.BootLoader)BootLoader.abort()}catch(x){}
   }
   })();
@@ -3344,15 +3098,6 @@ const Cloud={
   }else{
    S=blank();window.S=S;save();openSetup();
   }
-  /* v16 SYNC FIX: seed the local revision counter from the cloud copy.
-     Without this, rev restarted at 0 on every reload and R-DB-7 rejected
-     every single push as "stale" - the app looked like it never synced. */
-  try{
-   const rs=await api.getDoc(api.doc(this.db,"users",u.uid));
-   if(rs&&rs.exists()){const rd=rs.data()||{};if(typeof rd.rev==="number"&&rd.rev>0){this.rev=rd.rev;this._lastWrittenRev=rd.rev;this._appliedRev=rd.rev}}
-  }catch(e){}
-  try{const lr=parseInt(STORE.get("acc_board_2027_rev")||"0",10);if(!isNaN(lr)&&lr>this.rev)this.rev=lr}catch(e){}
-  this._revKnown=true;
   this.watch(u.uid);
   this.publish();
   /* v12: if the loader is up and no snapshot is coming (fresh account on an
@@ -3464,8 +3209,6 @@ const Cloud={
     ------------------------------------------------------------------------------ */
  schedPush(force){
   if(!this.user||!this.db)return;
-  /* v16: a force push bypasses the coalescing window entirely. */
-  if(force){this._doPush(true);return}
   const now=Date.now();
   this._pushWin=(this._pushWin||[]).filter(t=>now-t<60000);
   if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
@@ -3514,20 +3257,11 @@ async push(force){this.schedPush(force)},
   const myRev=this.rev;
 
   try{
-   /* v16 SPEED: the R-DB-7 conflict check costs a full getDoc() round-trip
-      before every single write. Once we have seeded the server revision, that
-      read is redundant - skip it unless this is a forced push. */
-   let srv=null;
-   if(force||!this._revKnown){
-    const snap=await api.getDoc(api.doc(this.db,"users",uid));
-    srv=snap&&snap.exists()?snap.data():null;
-    if(srv&&typeof srv.rev==="number")this._revKnown=true;
-   }
-   if(srv&&typeof srv.rev==="number"&&srv.rev>myRev&&!force){
-    /* v16: only a STRICTLY newer server copy wins. The old `>myRev-1` test
-       also matched our own echoed write and bounced every push once. */
-    this.rev=srv.rev;
-    try{STORE.set("acc_board_2027_rev",String(srv.rev))}catch(e){}
+   /* R-DB-7 : conflict check against the server revision */
+   const snap=await api.getDoc(api.doc(this.db,"users",uid));
+   const srv=snap&&snap.exists()?snap.data():null;
+   if(srv&&typeof srv.rev==="number"&&srv.rev>myRev-1&&!force){
+    this.rev=srv.rev;                             /* adopt server, keep ours queued */
     this.syncing=false;this._queued=true;this.emit();
     return;
    }
@@ -3553,8 +3287,6 @@ async push(force){this.schedPush(force)},
       the snapshot is our own write, not a remote edit. */
    this._lastWrittenRev=myRev;
    this._appliedRev=myRev;
-   /* v16: persist the counter so the next reload continues from it. */
-   try{STORE.set("acc_board_2027_rev",String(myRev))}catch(e){}
    this.dirty=false;this.rateLimited=false;this.err=null;
    this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
    this.mirrorWrite();this.emit();
@@ -3677,13 +3409,9 @@ window.Cloud=Cloud;
 const AuthUI={
  booted:false,
  show(){
-  /* v16: always re-show the gate. The old `if(this.booted)return` latch meant
-     the gate could never come back after a sign-out, leaving the user locked
-     out of a blurred dashboard with no sign-in button. */
-  this.booted=true;
+  if(this.booted)return;this.booted=true;
   document.body.classList.add("locked");
   const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
-  try{if(window.BootLoader&&BootLoader.isVisible&&BootLoader.isVisible())BootLoader.abort()}catch(e){}
   this.stat("Sign in with your school Google account to continue.");
  },
  hide(){
@@ -3787,7 +3515,6 @@ const LB={
   S.cloud.lbAnon=!S.cloud.lbAnon;save();
   this.paintChrome();Cloud.publish();
   toast(S.cloud.lbAnon?"You are now anonymous on the board":"Your name is shown on the board","shield");
-  try{if(window.Volt)Volt.say(Volt.line("lbAnon"))}catch(x){}
  },
  setOpt(v){
   if(!S.cloud)S.cloud=blank().cloud;
@@ -3795,7 +3522,6 @@ const LB={
   if(v)Cloud.publish();else Cloud.unpublish();
   this.render();
   toast(v?"Leaderboard visibility on":"Hidden from the leaderboard","shield");
-  try{if(window.Volt)Volt.say(Volt.line(v?"lbOn":"lbOff"))}catch(x){}
  }
 };
 window.LB=LB;
@@ -3827,8 +3553,6 @@ window.LB=LB;
    paint(res);
    if(res.ok){S.cloud.lbHandle=res.value;S.cloud.lbBlocked="";save()}
    else{S.cloud.lbBlocked=res.reason;save()}
-   try{if(window.Volt){Volt.mood(res.ok?"happy":"shy");
-    Volt.say(res.ok?Volt.line("nickOk"):Volt.line("nickBad",{reason:res.reason}))}}catch(x){}
   });
   hd.addEventListener("change",e=>{
    const res=validateNickname(e.target.value);
@@ -3871,34 +3595,20 @@ window.LB=LB;
   if(st)st.textContent=c.statusText();
   const b=document.getElementById("syncDot");
   if(b){b.className="syncdots "+(c.user?(c.dirty?"pend":(c.syncing?"busy":"ok")):"off");b.title=c.statusText()}
-  try{
-   if(window.Volt&&c.user){
-    if(c.err&&!window._voltSyncBad){window._voltSyncBad=1;Volt.mood("shy");Volt.say(Volt.line("syncBad"))}
-    else if(!c.err&&!c.dirty&&!c.syncing&&window._voltSyncBad){window._voltSyncBad=0;Volt.mood("happy");Volt.say(Volt.line("syncOk"))}
-   }
-  }catch(x){}
   LB.paintChrome();
  });
  window.addEventListener("online",()=>{Cloud.online=true;Cloud.schedPush(true);toast("Back online — syncing","bolt")});
  window.addEventListener("offline",()=>{Cloud.online=false;toast("Offline — changes are saved on this device","shield")});
- setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},5000);
+ setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},20000);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
    bootApp() calls fcRestore()/fmInit()/pyqInit() the moment a snapshot arrives,
    so firing on "load" raced those modules and left those panels blank. */
 (function(){
- function start(){
+ window.addEventListener("modulesready",function(){
   try{Cloud.init()}catch(e){AuthUI.fail(authErr(e));try{if(window.BootLoader)BootLoader.finish()}catch(x){}}
- }
- window.addEventListener("modulesready",start);
- /* v16 SYNC FIX: modulesready depends on fcInit/fmInit/pyqInit, which live in
-    formulas.js / flashcards.js / pyq.js. If those modules are absent or slow,
-    that event never fires and Cloud.init() was never called - so nothing ever
-    synced. These two independent triggers guarantee sync always starts.
-    Cloud.init() is single-flight, so duplicate calls are harmless. */
- document.addEventListener("DOMContentLoaded",start);
- window.addEventListener("load",start);
+ });
 })();
 
 /* ==========================================================================
@@ -4383,256 +4093,5 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
 })();
 </script>
 
-<script>
-
-/* ==========================================================================
-   v15 · VOLT — THE APP MASCOT
-   --------------------------------------------------------------------------
-   The robot from the mascot kit, re-tasked from "login form guard" to
-   "study companion". It is NOT decoration bolted on: every mood and line is
-   driven by real app state.
-
-     app event                         ->  Volt reaction
-     ---------------------------------------------------------------------
-     addXp() / xpAward()               ->  excited + "+N XP" line
-     level up                          ->  success spin + confetti line
-     touchDay() / streak day           ->  happy, streak line
-     stage ticked, chapter mastered    ->  happy / success
-     badge unlocked                    ->  success
-     focus timer running / paused      ->  watching / idle
-     focus block complete              ->  success + victory spin
-     leaderboard publish / opt-out     ->  watching / shy
-     nickname rejected by sanitiser    ->  shy + the actual reason
-     password field focused            ->  turns around (privacy, as designed)
-     card flip / PYQ answer            ->  watching / happy / pressed
-     idle for 45s                      ->  sleepy nudge
-     tap the robot                     ->  random quip
-
-   The password turn-away is kept from the original kit because it is the
-   one genuinely useful behaviour: the mascot looks away while you type a
-   secret. It is bound to any input[type=password] in the document.
-   ========================================================================== */
-(function(){
-"use strict";
-const VOLT_QUIPS=[
- "One stage at a time. That's the whole trick.",
- "NCERT first. Then the fancy stuff.",
- "Your streak is watching you. Politely.",
- "Ten minutes now beats two hours tomorrow.",
- "Wrong answers are just intel.",
- "Board examiners love a labelled diagram.",
- "Read the question twice. Answer once.",
- "Revise what you got wrong, not what feels nice.",
- "Hydrate. Your brain is mostly water.",
- "Sleep is a study technique. Use it."
-];
-const VOLT_LINES={
- xp:["+{n} XP. Filed.","Banked. +{n} XP.","That's +{n} XP in the vault."],
- level:["Level {l}. {rank}. Up we go.","{rank} unlocked at level {l}."],
- streak:["Day {s} streak. Do not break it now.","{s} days running. I'm impressed."],
- stage:["Stage cleared. Three to go.","Ticked. Keep the rhythm."],
- chapter:["Chapter mastered. Beautiful.","That chapter is done. Rotate it later."],
- badge:["Badge earned. Wear it proudly.","New badge. I'm doing a little dance."],
- focusOn:["Timer running. Phone face down.","Deep work. I'll keep watch."],
- focusPause:["Paused. Stretch, then back in."],
- focusDone:["Block complete. That's real work.","Focus block done. Take the break."],
- pyqRight:["Correct. Pattern recognised."],
- pyqWrong:["Not it. Log it and move on."],
- flip:["Card flipped. Recall beats re-reading."],
- task:["Task down. Next one.","Done. Momentum is a habit."],
- lbOn:["Your rank is live on the board."],
- lbOff:["Hidden. Only you can see your rank."],
- lbAnon:["Anonymous. Rank counts, name doesn't."],
- nickBad:["{reason}"],
- nickOk:["Nickname accepted. See you on the board."],
- syncOk:["Synced. Everything is safe in the cloud."],
- syncBad:["Sync hiccup. Your work is still on this device."],
- idle:["Still here. Still studying?","I can wait. I'm a robot.","One more chapter?"],
- tap:["Beep. That tickles.","Careful, I'm calibrated.","Yes? I'm listening."],
- hello:["Hi. I'm Volt. I keep score around here.","Volt online. Let's get to work."],
- setup:["Name and stream first. Then we begin."],
- wiped:["Everything reset. Clean slate.","Fresh start. I won't judge."]
-};
-function voltPick(a){return a[Math.floor(Math.random()*a.length)]}
-function voltSay(text){
- if(!text)return;
- document.querySelectorAll(".volt-bubble").forEach(function(b){
-  const t=b.querySelector(".volt-bubble-txt");if(!t)return;
-  if(t.textContent===text)return;
-  t.textContent=text;
-  b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
- });
-}
-function voltMood(m){
- if(m==="success"){ /* success is sticky until something resets it */ }
- document.querySelectorAll(".volt").forEach(function(v){
-  if(v.dataset.mood==="success"&&m!=="success"&&m!=="idle")v.dataset.mood=m;
-  else if(v.dataset.mood!=="success")v.dataset.mood=m;
- });
-}
-function voltSpin(){
- document.querySelectorAll(".volt").forEach(function(v){
-  v.classList.add("is-spinning");
-  setTimeout(function(){v.classList.remove("is-spinning")},950);
- });
-}
-function voltTurn(on){
- document.querySelectorAll(".volt").forEach(function(v){v.classList.toggle("is-turned",on)});
- document.querySelectorAll(".volt-label").forEach(function(l){
-  l.textContent=on?"NOT LOOKING":"RESTORING";
- });
-}
-function voltLook(x,y){
- document.querySelectorAll(".volt-eyes").forEach(function(e){
-  e.style.setProperty("--lx",x+"px");e.style.setProperty("--ly",y+"px");
- });
-}
-function voltTilt(ry,rx){
- document.querySelectorAll(".volt-head3d").forEach(function(h){
-  h.style.setProperty("--ry",ry+"deg");h.style.setProperty("--rx",rx+"deg");
- });
-}
-function voltHype(on){
- document.querySelectorAll(".volt").forEach(function(v){
-  if(on&&v.classList.contains("is-pressed"))return;
-  v.classList.toggle("is-hyped",on);
- });
- if(on){voltMood("excited");voltSay(voltPick(["Ooh. Do it.","This is my favourite part."]))}
- else voltMood("idle");
-}
-function voltPress(){
- document.querySelectorAll(".volt").forEach(function(v){v.classList.add("is-pressed");v.dataset.mood="pressed"});
- voltSay(voltPick(["Ahh. That's the stuff.","Beep. Do that again.","Mmm. Satisfying."]));
- setTimeout(function(){
-  document.querySelectorAll(".volt").forEach(function(v){
-   v.classList.remove("is-pressed");
-   if(v.dataset.mood==="pressed")v.dataset.mood="idle";
-  });
- },340);
-}
-function voltMeter(score){
- document.querySelectorAll(".volt-meter").forEach(function(m){
-  m.dataset.lvl=score;
-  Array.prototype.forEach.call(m.children,function(b,i){b.classList.toggle("on",i<score)});
- });
- document.querySelectorAll(".volt-label").forEach(function(l){
-  l.textContent=["NOT LOOKING","TOO SHORT","GETTING THERE","STRONG","FORT KNOX"][score]||"NOT LOOKING";
- });
-}
-/* public API used by the rest of the app */
-window.Volt={
- say:voltSay,mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
- hype:voltHype,press:voltPress,meter:voltMeter,
- line:function(k,o){const a=VOLT_LINES[k];if(!a)return"";let s=voltPick(a);
-  Object.keys(o||{}).forEach(function(x){s=s.split("{"+x+"}").join(o[x])});return s},
- quip:function(){return voltPick(VOLT_QUIPS)}
-};
-
-/* ---- blink loop (paused while turned away or celebrating) ---- */
-(function blink(){
- setTimeout(function(){
-  const v=document.querySelector(".volt");
-  if(v&&v.dataset.mood!=="success"&&!v.classList.contains("is-turned")){
-   document.querySelectorAll(".volt-eyes").forEach(function(e){
-    e.classList.add("blink");setTimeout(function(){e.classList.remove("blink")},150);
-   });
-  }
-  blink();
- },2600+Math.random()*2600);
-})();
-
-/* ---- pointer follow: the head tracks the cursor ---- */
-(function(){
- let pending=false;
- document.addEventListener("mousemove",function(e){
-  if(pending)return;pending=true;
-  requestAnimationFrame(function(){
-   pending=false;
-   const v=document.querySelector(".volt");if(!v)return;
-   const r=v.getBoundingClientRect();
-   const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/260));
-   const dy=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/260));
-   voltLook(dx*7,dy*6);
-   if(!v.classList.contains("is-turned"))voltTilt(dx*12,-dy*9);
-  });
- },{passive:true});
-})();
-
-/* ---- tap the mascot for a quip ---- */
-document.addEventListener("click",function(e){
- const v=e.target.closest&&e.target.closest(".volt");
- if(!v)return;
- voltPress();voltSay(voltPick(VOLT_LINES.tap));
- setTimeout(function(){voltSay(window.Volt.quip())},1600);
-});
-
-/* ---- password fields: Volt looks away while you type a secret ---- */
-document.addEventListener("focusin",function(e){
- const t=e.target;
- if(t&&t.tagName==="INPUT"&&t.type==="password"){voltTurn(true);voltMood("shy");voltSay("A secret? Say no more. *turns around*")}
-});
-document.addEventListener("focusout",function(e){
- const t=e.target;
- if(t&&t.tagName==="INPUT"&&t.type==="password"){
-  setTimeout(function(){
-   const a=document.activeElement;
-   if(a&&a.tagName==="INPUT"&&a.type==="password")return;
-   voltTurn(false);voltLook(0,0);voltTilt(0,0);voltMood("idle");
-  },60);
- }
-});
-document.addEventListener("input",function(e){
- const t=e.target;
- if(!t||t.tagName!=="INPUT"||t.type!=="password")return;
- const v=t.value;let score=0;
- if(v.length>=8)score++;
- if(/[a-z]/.test(v)&&/[A-Z]/.test(v))score++;
- if(/\d/.test(v))score++;
- if(/[^a-zA-Z0-9]/.test(v))score++;
- if(v.length>0&&score===0)score=1;
- voltMeter(score);
-});
-
-/* ---- idle nudge ---- */
-(function(){
- let last=Date.now();
- ["mousemove","keydown","pointerdown","scroll"].forEach(function(ev){
-  document.addEventListener(ev,function(){last=Date.now()},{passive:true});
- });
- setInterval(function(){
-  if(Date.now()-last<45000)return;
-  last=Date.now();
-  const v=document.querySelector(".volt");
-  if(!v||v.classList.contains("is-turned"))return;
-  voltMood("watching");voltSay(voltPick(VOLT_LINES.idle));
- },15000);
-})();
-
-/* ---- boot greeting + Focus-page mount ---- */
-window.addEventListener("load",function(){
- setTimeout(function(){
-  const v=document.querySelector(".volt-dock .volt");
-  if(v&&!v.classList.contains("is-turned"))voltSay(voltPick(VOLT_LINES.hello));
- },1400);
- const slot=document.getElementById("voltFocus");
- if(slot&&!slot.dataset.done){
-  slot.dataset.done="1";
-  slot.innerHTML='<div class="volt volt--md" data-volt="1" data-mood="idle" role="img" aria-label="Volt, your study companion robot">'+
-   '<div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Pick a mode. I\'ll watch the clock.</span></div>'+
-   '<div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>'+
-   '<div class="volt-body"><div class="volt-head3d"><div class="volt-head">'+
-   '<span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>'+
-   '<div class="volt-face volt-face--front"><div class="volt-visor">'+
-   '<div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>'+
-   '<span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>'+
-   '<span class="volt-mouth"></span></div></div>'+
-   '<div class="volt-face volt-face--back"><div class="volt-panel"><span class="volt-lights"><i></i><i></i><i></i></span>'+
-   '<div class="volt-meter"><i></i><i></i><i></i><i></i></div><p class="volt-label">NOT LOOKING</p></div></div>'+
-   '</div></div></div></div>';
- }
-});
-})();
-
-</script>
 </body>
 </html>
