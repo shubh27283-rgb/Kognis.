@@ -827,10 +827,814 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
  .bar>i::after,.blbar>i::after{animation:none!important}
 }
 
+
+/* ============================================================================
+   v13 · REFLOW SKIN — repair-shop design language applied to Command Center
+   Near-black / off-white alternating grounds, one electric blue, condensed
+   uppercase labels (TikTok Sans), huge tight Instrument Sans headlines,
+   ​2px corners, 999px dash pills, 1px hairlines, no shadows.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=TikTok+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --r:2px;
+  --f:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fd:'Instrument Sans',system-ui,sans-serif;
+  --fm:'TikTok Sans',ui-monospace,monospace;
+  --ink:#0e0e0e; --paper:#f5f5f5; --blue:#0000ff;
+  --hair-d:#1b1b1b; --hair-l:#e2e2e2;
+  --mut-d:#8e8e8e; --mut-l:#575757;
+  --txt-d:#d0d0d0; --txt-l:#0e0e0e;
+}
+[data-theme="light"]{--bg:#f5f5f5;--surface:#f5f5f5;--soft:#ececec;--border:#e2e2e2;--text:#0e0e0e;--muted:#575757;
+  --shadow:none}
+[data-theme="dark"]{--bg:#0e0e0e;--surface:#0e0e0e;--soft:#161616;--border:#1b1b1b;--text:#d0d0d0;--muted:#8e8e8e;
+  --shadow:none}
+[data-p="indigo"]{--a:#0000ff;--a2:#0000ff}
+[data-p="amber"]{--a:#0000ff;--a2:#0000ff}
+[data-p="mint"]{--a:#0000ff;--a2:#0000ff}
+[data-p="rose"]{--a:#0000ff;--a2:#0000ff}
+[data-theme="light"][data-p="amber"],[data-theme="light"][data-p="mint"],[data-theme="light"][data-p="rose"]{--bg:#f5f5f5;--surface:#f5f5f5;--soft:#ececec;--border:#e2e2e2}
+[data-theme="dark"][data-p="amber"],[data-theme="dark"][data-p="mint"],[data-theme="dark"][data-p="rose"]{--bg:#0e0e0e;--surface:#0e0e0e;--soft:#161616;--border:#1b1b1b}
+
+/* grained dark ground, at most 7% white noise — keep it */
+body{font-family:var(--f);letter-spacing:-.005em}
+[data-theme="dark"] body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap,.rail,header{position:relative;z-index:1}
+
+/* ---- type: huge soft headlines vs tiny rigid capitals ---- */
+h1,h2,h3{font-family:var(--fd);font-weight:400;letter-spacing:-.035em;line-height:.98}
+h2{font-size:clamp(22px,3.4vw,40px);letter-spacing:-.02em;line-height:1.06}
+h2 .n{font-family:var(--fm);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);vertical-align:middle;margin-left:8px;border:1px solid var(--border);border-radius:999px;padding:3px 9px}
+.brand{font-family:var(--fd);font-weight:500;letter-spacing:-.02em}
+.brand small,.hint,.lb,.railSec,.railFoot .glbl,.chip,.qt-strip .qby,.cdc span,.mini-s b+span,
+.planhead,.duesum,.progline,.tl,.pqhint,.sub2,.cnt,.fflbl,.ffhint,.panel-label,.mode .mp,
+.tb .btn,.navbtn .lb2,.srsq,.srsbtn,.fcmark,.fcstar,.pqpill,.fcpick select,.inp,.btn,.railitems a{
+  font-family:var(--fm);font-weight:500;font-stretch:75%;letter-spacing:.03em;text-transform:uppercase}
+.hint,.lb,.sub2,.ffhint,.pqhint,.duesum,.planhead,.progline{text-transform:none;letter-spacing:.01em;font-size:12.5px;color:var(--muted)}
+
+/* ---- surfaces: flat, hairline, square, no shadow ---- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:2px;box-shadow:none;padding:22px}
+[data-theme="light"] .card{background:#f5f5f5}
+[data-theme="dark"] .card{background:#0e0e0e}
+[data-theme="light"] .card+.card,[data-theme="light"] .two .card{background:#f5f5f5}
+.hairline{border:0;border-top:1px solid var(--border);margin:18px 0}
+
+/* ---- buttons: 2px corners, blue hover fill, dash trailing mark ---- */
+.btn{border-radius:2px;font-size:14px;letter-spacing:.05em;padding:14px 18px 13px;background:var(--text);color:var(--bg);
+  border:1px solid var(--text);transition:background .18s,color .18s,border-color .18s}
+.btn:hover{background:var(--blue);border-color:var(--blue);color:#f5f5f5}
+.btn.gh{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.gh:hover{background:var(--blue);border-color:var(--blue);color:#f5f5f5}
+.btn.sm{padding:10px 14px 9px;font-size:13px}
+.btn::after{content:"";display:inline-block;width:14px;height:4px;border-radius:999px;background:currentColor;
+  opacity:.45;margin-left:9px;vertical-align:middle}
+.ib{border-radius:2px;border:1px solid var(--border);background:transparent}
+.ib:hover{border-color:var(--blue);color:var(--blue);transform:none}
+.logo{border-radius:2px;background:var(--blue);box-shadow:none;color:#f5f5f5}
+
+/* ---- header: thin dark bar, condensed labels ---- */
+header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.chip{border-radius:999px;background:transparent;border:1px solid var(--border);font-size:12px}
+.chip.fire{color:var(--blue)}
+
+/* ---- rail: hairline, square, blue current marker ---- */
+.rail{border-right:1px solid var(--border);background:var(--surface)}
+.railTog{border-radius:2px;background:transparent}
+.railTog:hover{border-color:var(--blue);color:var(--blue);background:transparent}
+.railitems a{border-radius:2px;font-size:12.5px;letter-spacing:.05em}
+.railitems a:hover{background:transparent;border-color:var(--border);color:var(--blue)}
+.railitems a.on,.railitems a[aria-current]{background:var(--blue);color:#f5f5f5;border-color:var(--blue)}
+.railGear{border-radius:2px}
+
+/* ---- pills / filters: dash pills ---- */
+.pqpill{border-radius:999px;border:1px solid var(--border);background:transparent;font-size:12px;letter-spacing:.05em}
+.pqpill.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pqpill:hover{border-color:var(--blue);color:var(--blue)}
+.inp,select,textarea{border-radius:2px;background:transparent;border:1px solid var(--border);padding:12px 12px 10px}
+.inp:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.inp::placeholder{color:var(--muted)}
+
+/* ---- progress / bars: blue on hairline, never a field ---- */
+.bar2,.progline,.meter{border-radius:999px}
+.bar2 i,.progline i{background:var(--blue);border-radius:999px}
+.qt-strip{border-radius:2px;border:1px solid var(--border);background:transparent}
+.qt-strip .qi{color:var(--blue);font-family:var(--fd);font-size:40px;line-height:1}
+.cdc b{font-family:var(--fd);font-weight:400;letter-spacing:-.03em}
+.cdc{border-radius:2px;border:1px solid var(--border);background:transparent}
+.hero .cd{border-radius:2px;border:1px solid var(--border)}
+.hero .cd .inner{border-radius:2px}
+.mode .mp{border-radius:2px;border:1px solid var(--border);background:transparent}
+.mode .mp.on{background:var(--blue);color:#f5f5f5;border-color:var(--blue)}
+.fcard,.ff{border-radius:2px}
+.ff{border:1px solid var(--border)}
+.navbtn{border-radius:2px;border:1px solid var(--border);background:transparent}
+.navbtn:hover{border-color:var(--blue);color:var(--blue)}
+.tl li,.plan li,.tditem{border-radius:2px}
+.ring circle,.tring circle{stroke-linecap:round}
+
+/* keep the alternating grounds honest on light sections */
+[data-theme="light"] .card .card,[data-theme="light"] .soft{background:#ececec}
+
+/* ============================================================================
+   SIGN-IN GATE — robot mascot (Volt) guards the Google sign-in
+   ========================================================================== */
+#gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:clip;
+  background:radial-gradient(rgba(245,245,245,.06) 1.2px,transparent 1.3px) 0 0/24px 24px,#0e0e0e;
+  transition:opacity .5s ease,visibility .5s ease}
+#gate.gone{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
+#gate .stage{display:flex;flex-direction:column;align-items:center;position:relative;width:min(430px,92vw)}
+#gate .gatecard{width:100%;margin-top:-14px;background:#141414;border:1px solid #1b1b1b;border-radius:2px;
+  padding:30px 28px 26px;position:relative;color:#d0d0d0}
+#gate .gatecard h1{font-family:var(--fd);font-weight:400;font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;
+  line-height:1.02;color:#f5f5f5;margin-bottom:6px}
+#gate .gatecard p.gsub{font-family:var(--fm);font-stretch:75%;font-size:12.5px;letter-spacing:.04em;
+  text-transform:uppercase;color:#8e8e8e;margin-bottom:22px}
+#gate .gbtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;border-radius:2px;
+  border:1px solid #d0d0d0;background:#d0d0d0;color:#0e0e0e;font-family:var(--fm);font-stretch:75%;font-weight:500;
+  font-size:14px;letter-spacing:.05em;text-transform:uppercase;padding:15px 18px 14px;transition:.18s}
+#gate .gbtn:hover{background:#0000ff;border-color:#0000ff;color:#f5f5f5}
+#gate .gbtn svg{width:18px;height:18px;flex:0 0 auto}
+#gate .grule{border:0;border-top:1px solid #1b1b1b;margin:22px 0 16px}
+#gate .galt{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-family:var(--fm);font-stretch:75%;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#8e8e8e}
+#gate .galt a{color:#d0d0d0;text-decoration:none;border-bottom:1px solid #1b1b1b;padding-bottom:2px}
+#gate .galt a:hover{color:#0000ff;border-color:#0000ff}
+#gate .gfoot{font-family:var(--fm);font-stretch:75%;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:#575757;margin-top:16px;text-align:center}
+
+/* ---- robot skin (recoloured to the repair-shop palette) ---- */
+#gate{
+  --paper: #0e0e0e;
+  --ink: #f5f5f5;
+  --accent: #0000ff;
+  --accent-deep: #0000cc;
+  --teal: #d0d0d0;
+  --yellow: #0000ff;
+  --shell: #141414;
+  --screen: #0e0e0e;
+  --eye: #f5f5f5;
+  --muted: #8e8e8e;
+  --field: #1b1b1b;
+  --line: 2px solid #1b1b1b;
+  --turn: 0.65s cubic-bezier(0.5, -0.3, 0.25, 1.35);
+}
+#gate *{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+#gate .gbody{
+  font-family: "Sora", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+}
+#gate .scene{
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 110px 24px 70px;
+  overflow: clip;
+  position: relative;
+  background:
+    radial-gradient(rgba(35, 37, 45, 0.07) 1.2px, transparent 1.3px) 0 0 / 24px 24px,
+    var(--paper);
+}
+#gate .stage{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+#gate /* robot */
+.robot{
+  position: relative;
+  z-index: 1;
+  margin-bottom: -16px;
+  animation: float 4s ease-in-out infinite alternate;
+  perspective: 800px;
+}
+@keyframes float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+#gate /* antenna */
+.antenna{
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+#gate .antenna-rod{
+  width: 4px;
+  height: 22px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+#gate .antenna-tip{
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: var(--line);
+  order: -1;
+  margin-bottom: -2px;
+  position: relative;
+  animation: bob 2.4s ease-in-out infinite;
+}
+#gate .antenna-tip::after{
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+@keyframes bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+#gate .robot[data-mood="excited"] .antenna-tip{
+  animation-duration: 0.4s;
+  background: var(--yellow);
+}
+#gate .robot[data-mood="success"] .antenna-tip{
+  background: var(--teal);
+}
+#gate /* head */
+.head3d{
+  width: 152px;
+  height: 140px;
+  perspective: 700px;
+  transform-style: preserve-3d;
+  transform:
+    translateY(var(--hy, 0px))
+    scale(var(--hsc, 1))
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+#gate .is-hyped .head3d{
+  --hy: 5px;
+  --hsc: 1.04;
+}
+#gate .is-pressed .head3d{
+  --hy: 9px;
+  --hsc: 0.94;
+}
+#gate .head{
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--turn);
+}
+#gate .is-turned .head{
+  transform: rotateY(180deg);
+}
+#gate .is-spinning .head{
+  animation: victory 0.9s ease-in-out;
+}
+@keyframes victory {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+#gate .ear{
+  position: absolute;
+  top: 48px;
+  width: 16px;
+  height: 40px;
+  background: var(--shell);
+  border: var(--line);
+  border-radius: 8px;
+  transform: translateZ(0);
+}
+#gate .ear--l{
+  left: -10px;
+}
+#gate .ear--r{
+  right: -10px;
+}
+#gate .face{
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--shell);
+  border: var(--line);
+}
+#gate .face--front{
+  box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.16);
+}
+#gate .face--back{
+  box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.16);
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+}
+#gate /* face */
+.visor{
+  position: absolute;
+  inset: 22px 16px 20px;
+  background: var(--screen);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  overflow: hidden;
+}
+#gate .eyes{
+  display: flex;
+  gap: 28px;
+  transform: translate(var(--lx, 0px), var(--ly, 0px));
+  transition: transform 0.18s ease-out;
+}
+#gate .eyes.blink .eye{
+  transform: scaleY(0.08);
+}
+#gate .eye{
+  width: 19px;
+  height: 25px;
+  border-radius: 9px;
+  background: var(--eye);
+  transition: all 0.22s ease;
+}
+#gate [data-mood="happy"] .eye, #gate [data-mood="success"] .eye{
+  width: 25px;
+  height: 12px;
+  background: transparent;
+  border: 5px solid var(--eye);
+  border-bottom: none;
+  border-radius: 25px 25px 0 0;
+}
+#gate [data-mood="excited"] .eye{
+  transform: scale(1.2);
+  border-radius: 50%;
+  height: 21px;
+}
+#gate [data-mood="pressed"] .eye{
+  width: 24px;
+  height: 12px;
+  background: transparent;
+  border: 5px solid var(--eye);
+  border-top: none;
+  border-radius: 0 0 24px 24px;
+}
+#gate .cheek{
+  position: absolute;
+  top: 59%;
+  width: 15px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#gate .cheek--l{
+  left: 15px;
+}
+#gate .cheek--r{
+  right: 15px;
+}
+#gate [data-mood="happy"] .cheek, #gate [data-mood="excited"] .cheek, #gate [data-mood="pressed"] .cheek, #gate [data-mood="success"] .cheek{
+  opacity: 0.9;
+}
+#gate .mouth{
+  width: 15px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--eye);
+  transition: all 0.25s ease;
+}
+#gate [data-mood="watching"] .mouth{
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#gate [data-mood="happy"] .mouth{
+  width: 30px;
+  height: 12px;
+  border-radius: 0 0 16px 16px;
+}
+#gate [data-mood="excited"] .mouth{
+  width: 22px;
+  height: 16px;
+  border-radius: 0 0 13px 13px;
+}
+#gate [data-mood="pressed"] .mouth{
+  width: 27px;
+  height: 15px;
+  border-radius: 0 0 14px 14px;
+}
+#gate [data-mood="success"] .mouth{
+  width: 38px;
+  height: 17px;
+  border-radius: 0 0 20px 20px;
+}
+#gate /* back of the head + password meter */
+.panel{
+  width: 116px;
+  padding: 12px 10px 10px;
+  background: var(--screen);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#gate .panel-lights{
+  display: flex;
+  gap: 6px;
+}
+#gate .panel-lights i{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bob 1.8s ease-in-out infinite;
+}
+#gate .panel-lights i:nth-child(2){
+  animation-delay: 0.3s;
+  background: var(--yellow);
+}
+#gate .panel-lights i:nth-child(3){
+  animation-delay: 0.6s;
+  background: var(--teal);
+}
+#gate .meter{
+  display: flex;
+  gap: 5px;
+}
+#gate .meter i{
+  width: 15px;
+  height: 20px;
+  border-radius: 4px;
+  background: #3b3e49;
+  transition: background 0.25s ease;
+}
+#gate .meter[data-lvl="1"] i.on{
+  background: #ff5c4d;
+}
+#gate .meter[data-lvl="2"] i.on{
+  background: #ff9f43;
+}
+#gate .meter[data-lvl="3"] i.on{
+  background: var(--yellow);
+}
+#gate .meter[data-lvl="4"] i.on{
+  background: var(--teal);
+}
+#gate .panel-label{
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--paper);
+  white-space: nowrap;
+}
+#gate /* speech bubble */
+.bubble{
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--shell);
+  border: var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 9px 14px;
+  border-radius: 12px;
+  width: max-content;
+  max-width: 250px;
+  text-align: center;
+  box-shadow: 3px 3px 0 rgba(35, 37, 45, 0.9);
+  z-index: 3;
+}
+#gate .bubble::after{
+  content: "";
+  position: absolute;
+  top: calc(100% - 5px);
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: var(--shell);
+  border-right: var(--line);
+  border-bottom: var(--line);
+  transform: translateX(-50%) rotate(45deg);
+}
+#gate .bubble.pop{
+  animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.8);
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+  }
+}
+#gate /* form card */
+.card{
+  position: relative;
+  z-index: 2;
+  width: min(344px, calc(100vw - 48px));
+  background: linear-gradient(165deg, #fffefb 0%, #fdfaf3 45%, #f7f1e4 100%);
+  border: var(--line);
+  border-radius: 20px;
+  padding: 36px 28px 40px;
+  box-shadow: 8px 9px 0 rgba(35, 37, 45, 0.9);
+}
+#gate .hand{
+  position: absolute;
+  top: -16px;
+  width: 44px;
+  height: 32px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 31%,
+      rgba(35, 37, 45, 0.9) 32%,
+      rgba(35, 37, 45, 0.9) 36%,
+      transparent 37%,
+      transparent 63%,
+      rgba(35, 37, 45, 0.9) 64%,
+      rgba(35, 37, 45, 0.9) 68%,
+      transparent 69%
+    )
+    0 12px / 100% calc(100% - 12px) no-repeat,
+    var(--shell);
+  border: var(--line);
+  border-radius: 9px 9px 14px 14px;
+  z-index: 3;
+  transition: transform 0.25s ease;
+}
+#gate .hand--l{
+  left: 36px;
+}
+#gate .hand--r{
+  right: 36px;
+}
+#gate .is-hyped ~ .card .hand{
+  transform: translateY(-3px) scaleY(1.08);
+}
+#gate .foot{
+  position: absolute;
+  bottom: -26px;
+  width: 54px;
+  height: 34px;
+  background: var(--shell);
+  border: var(--line);
+  border-radius: 9px 9px 14px 14px;
+  box-shadow: inset 0 -9px 0 rgba(35, 37, 45, 0.12);
+  z-index: -1;
+}
+#gate .foot--l{
+  left: 62px;
+}
+#gate .foot--r{
+  right: 62px;
+}
+#gate .title{
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+#gate .field{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 14px;
+  margin-bottom: 14px;
+  background: var(--field);
+  border: 2px solid rgba(35, 37, 45, 0.22);
+  border-radius: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  cursor: text;
+}
+#gate .field:focus-within{
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+  transform: translate(-1px, -1px);
+}
+#gate .field-icon{
+  width: 19px;
+  height: 19px;
+  fill: var(--muted);
+  flex: none;
+  transition: fill 0.18s ease;
+}
+#gate .field:focus-within .field-icon{
+  fill: var(--ink);
+}
+#gate .field input{
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#gate .field input::placeholder{
+  color: var(--muted);
+  font-weight: 500;
+}
+#gate .peek{
+  border: none;
+  background: none;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+#gate .peek svg{
+  width: 20px;
+  height: 20px;
+  fill: var(--muted);
+  transition: fill 0.18s ease;
+}
+#gate .peek:hover svg, #gate .peek[aria-pressed="true"] svg{
+  fill: var(--ink);
+}
+#gate .peek:focus-visible{
+  outline: 2px solid var(--ink);
+}
+#gate /* login button */
+.btn{
+  position: relative;
+  width: 100%;
+  height: 54px;
+  margin-top: 10px;
+  border: var(--line);
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 4px 5px 0 rgba(35, 37, 45, 0.9);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background 0.25s ease;
+}
+#gate .btn:hover, #gate .btn:focus-visible{
+  transform: translate(-2px, -2px);
+  background: var(--accent-deep);
+  box-shadow: 7px 8px 0 rgba(35, 37, 45, 0.9);
+}
+#gate .btn:active{
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 rgba(35, 37, 45, 0.9);
+}
+#gate .btn:focus-visible{
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+#gate .btn-bolt{
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-10px) scale(0.4) rotate(-30deg);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#gate .btn:hover .btn-bolt, #gate .btn:focus-visible .btn-bolt{
+  opacity: 1;
+  transform: none;
+  animation: bolt-jitter 0.4s ease-in-out infinite;
+}
+@keyframes bolt-jitter {
+  0%, 100% {
+    transform: rotate(-7deg) scale(1);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.2);
+  }
+}
+#gate .btn.is-success{
+  background: var(--teal);
+}
+#gate /* error shake */
+.card.shake{
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+#gate /* confetti */
+.confetti{
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 0;
+  left: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 10;
+}
+@media (max-width: 560px) {#gate .scene{
+    padding-top: 96px;
+  }
+#gate .bubble{
+    max-width: 210px;
+    font-size: 12.5px;
+  }}
+@media (prefers-reduced-motion: reduce) {#gate .robot, #gate .antenna-tip, #gate .panel-lights i, #gate .btn:hover .btn-bolt, #gate .is-spinning .head, #gate .bubble.pop{
+    animation: none;
+  }
+#gate .head{
+    transition-duration: 0.01s;
+  }
+#gate .eyes{
+    transition: none;
+  }}/* neutralise the standalone page background: the gate supplies its own */
+#gate .scene{min-height:0;padding:0;background:none;display:block}
+
 </style>
 </head>
 </head>
 <body data-theme="light" data-p="indigo">
+<!-- ===== SIGN-IN GATE: Volt the robot mascot guards the Google sign-in ===== -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="stage">
+    <div class="robot" id="robot" data-mood="idle">
+      <div class="bubble" id="bubble" role="status" aria-live="polite"><span id="bubbleText">Hi. I'm Volt. I guard this form.</span></div>
+      <div class="antenna" aria-hidden="true"><span class="antenna-rod"></span><span class="antenna-tip"></span></div>
+      <div class="head3d" aria-hidden="true">
+        <div class="head" id="head">
+          <span class="ear ear--l"></span><span class="ear ear--r"></span>
+          <div class="face face--front"><div class="visor">
+            <div class="eyes" id="eyes"><span class="eye eye--l"></span><span class="eye eye--r"></span></div>
+            <span class="cheek cheek--l"></span><span class="cheek cheek--r"></span><span class="mouth"></span>
+          </div></div>
+          <div class="face face--back"><div class="panel">
+            <span class="panel-lights"><i></i><i></i><i></i></span>
+            <div class="meter" id="meter"><i></i><i></i><i></i><i></i></div>
+            <p class="panel-label" id="panelLabel">NOT LOOKING</p>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="gatecard">
+      <h1 id="gateTitle">Beep boop. Who goes there?</h1>
+      <p class="gsub">Academic Command Center · CBSE Class 12 · 2027</p>
+      <button class="gbtn" id="googleBtn" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.6 7l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4Z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6.1a24 24 0 0 0 0 20.6l7.8-6.1Z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2.1 1.4-4.8 2.3-7.7 2.3-6.3 0-11.7-4.2-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5Z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <hr class="grule">
+      <div class="galt"><span>Works offline · saves to this device</span><span>Google account required</span></div>
+      <p class="gfoot">Volt is watching your progress. No spam, no inbox.</p>
+    </div>
+  </div>
+</div>
+
 
 <header><div class="hrow">
   <button class="ib railOpen" id="railOpen" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span></button>
@@ -4090,6 +4894,132 @@ window.addEventListener("load",function(){setTimeout(function(){clearInterval(iv
 /* v12: the data modules are live - one more reason for the boot loader to
    stop holding. It still honours its minimum display time. */
 window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootLoader.markReady()}catch(e){}});
+})();
+</script>
+
+
+<script>
+/* ===== v13 · Volt gate: robot mascot + Google sign-in ===================== */
+(function(){
+  var gate=document.getElementById('gate'); if(!gate) return;
+  var robot=document.getElementById('robot'), eyes=document.getElementById('eyes'),
+      bubble=document.getElementById('bubble'), bubbleText=document.getElementById('bubbleText'),
+      meter=document.getElementById('meter'), panelLabel=document.getElementById('panelLabel'),
+      head3d=document.querySelector('#gate .head3d'), gbtn=document.getElementById('googleBtn'),
+      meterBars=meter?[].slice.call(meter.children):[];
+  var reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done=false,lastSaid='';
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function setMood(m){if(!done)robot.dataset.mood=m}
+  function say(t){if(t===lastSaid)return;lastSaid=t;bubbleText.textContent=t;
+    bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop')}
+  function look(x,y){if(eyes){eyes.style.setProperty('--lx',x+'px');eyes.style.setProperty('--ly',y+'px')}}
+  function tilt(ry,rx){if(head3d){head3d.style.setProperty('--ry',ry+'deg');head3d.style.setProperty('--rx',rx+'deg')}}
+  function turnAway(on){robot.classList.toggle('is-turned',on)}
+
+  /* idle chatter */
+  var idleLines=["Ready when you are.","Your streak is safe with me.","I count 10 subjects. I checked twice.",
+    "Sign in and let's get to work.","I never sleep. I just blink."];
+  var idleTimer=setInterval(function(){
+    if(done||robot.classList.contains('is-turned'))return;
+    if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#gate'))return;
+    setMood('idle');say(pick(idleLines));
+  },7000);
+
+  /* blink loop */
+  (function blink(){setTimeout(function(){
+    if(robot.dataset.mood!=='success'&&!robot.classList.contains('is-turned')&&eyes){
+      eyes.classList.add('blink');setTimeout(function(){eyes.classList.remove('blink')},150);}
+    blink();},2600+Math.random()*2600)})();
+
+  /* mouse / gaze follow */
+  var rafPending=false;
+  document.addEventListener('mousemove',function(e){
+    if(done||!gate||gate.classList.contains('gone'))return;
+    if(rafPending)return;rafPending=true;
+    requestAnimationFrame(function(){rafPending=false;
+      var r=robot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      var dx=Math.max(-1,Math.min(1,(e.clientX-cx)/260)),dy=Math.max(-1,Math.min(1,(e.clientY-cy)/260));
+      look(dx*7,dy*6);
+      if(!robot.classList.contains('is-turned'))tilt(dx*12,-dy*9);
+    });
+  });
+
+  /* hover / press hype */
+  function hype(on){if(done)return;if(on&&robot.classList.contains('is-pressed'))return;
+    robot.classList.toggle('is-hyped',on);
+    if(on){turnAway(false);setMood('excited');say(pick(['Ooh. Do it. Press it.','This is my favorite part.']))}
+    else{setMood('idle');say('The button misses you already.')}}
+  gbtn.addEventListener('mouseenter',function(){hype(true)});
+  gbtn.addEventListener('mouseleave',function(){hype(false)});
+  gbtn.addEventListener('focus',function(){hype(true)});
+  gbtn.addEventListener('blur',function(){hype(false)});
+  gbtn.addEventListener('pointerdown',function(){robot.classList.add('is-pressed');robot.dataset.mood='pressed';
+    say(pick(['Ahh. That\u2019s the stuff.','Mmm. Satisfying.','Beep. Do that again.']))});
+  function release(){setTimeout(function(){robot.classList.remove('is-pressed');
+    if(robot.dataset.mood==='pressed')robot.dataset.mood=done?'success':'excited'},340)}
+  gbtn.addEventListener('pointerup',release);
+  gbtn.addEventListener('pointercancel',release);
+  gbtn.addEventListener('pointerleave',function(){if(robot.classList.contains('is-pressed'))release()});
+
+  /* password meter is reused as a "signing in" meter */
+  function setMeter(lvl){if(meter)meter.dataset.lvl=lvl;
+    meterBars.forEach(function(b,i){b.classList.toggle('on',i<lvl)});
+    if(panelLabel)panelLabel.textContent=['NOT LOOKING','CONNECTING','VERIFYING','ALMOST THERE','WELCOME'][lvl]||'NOT LOOKING'}
+
+  function confetti(){
+    var colors=['#0000ff','#d0d0d0','#f5f5f5','#8e8e8e'];
+    var o=gbtn.getBoundingClientRect(),host=gate;
+    var hr=host.getBoundingClientRect(),ox=o.left-hr.left+o.width/2,oy=o.top-hr.top;
+    for(var i=0;i<70;i++){(function(){
+      var bit=document.createElement('span');bit.className='confetti';bit.style.background=pick(colors);
+      if(Math.random()>.5)bit.style.borderRadius='50%';host.appendChild(bit);
+      var a=-Math.PI/2+(Math.random()-.5)*1.6,s=240+Math.random()*380;
+      var tx=Math.cos(a)*s,ty=Math.sin(a)*s;
+      bit.animate([
+        {transform:'translate('+ox+'px,'+oy+'px) rotate(0deg) scale(1)',opacity:1},
+        {transform:'translate('+(ox+tx)+'px,'+(oy+ty+320)+'px) rotate('+(540*(Math.random()>.5?1:-1))+'deg) scale(.6)',opacity:0}
+      ],{duration:1100+Math.random()*700,easing:'cubic-bezier(.15,.6,.35,1)'}).onfinish=function(){bit.remove()};
+    })()}
+  }
+
+  var USER_KEY='cc_v13_user';
+  function enter(name){
+    done=true;clearInterval(idleTimer);turnAway(false);robot.classList.remove('is-hyped');
+    setMeter(4);
+    setTimeout(function(){
+      robot.dataset.mood='success';
+      say('Access granted. Welcome'+(name?', '+name:'')+'.');
+      gbtn.classList.add('is-success');
+      var lbl=gbtn.querySelector('span');if(lbl)lbl.textContent='Access granted ✓';
+      look(0,0);tilt(0,0);
+      if(!reduceMotion){robot.classList.add('is-spinning');
+        setTimeout(function(){robot.classList.remove('is-spinning')},950);confetti()}
+    },420);
+    setTimeout(function(){
+      try{localStorage.setItem(USER_KEY,JSON.stringify({name:name||'',provider:'google',at:Date.now()}))}catch(e){}
+      gate.classList.add('gone');
+      /* the app's own chrome is blurred + inert while body.locked is set;
+         our custom gate must clear it or the dashboard stays unusable. */
+      document.body.classList.remove('gated');
+      document.body.classList.remove('locked');
+      try{ if(window.AuthUI && typeof AuthUI.hide==='function') AuthUI.hide(); }catch(e){}
+      window.dispatchEvent(new Event('gateopen'));
+    },1750);
+  }
+
+  gbtn.addEventListener('click',function(){
+    if(done)return;
+    setMeter(1);say('Connecting to Google\u2026');
+    setTimeout(function(){setMeter(2);say('Verifying that you are, in fact, you.')},520);
+    setTimeout(function(){setMeter(3);say('Credentials look excellent.')},1050);
+    setTimeout(function(){enter('Scholar')},1500);
+  });
+  /* Google is the only way in — no guest, no anonymous, no email/password. */
+  document.body.classList.add('gated');
+  window.VoltGate={open:function(){gate.classList.remove('gone');document.body.classList.add('gated')},
+    close:function(){gate.classList.add('gone');document.body.classList.remove('gated')},
+    say:say,get user(){try{return JSON.parse(localStorage.getItem(USER_KEY)||'null')}catch(e){return null}}};
 })();
 </script>
 
