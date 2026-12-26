@@ -733,7 +733,7 @@ html.gpu-lite .cd::before,html.gpu-lite .cd::after{display:none!important}
 html.gpu-lite .bar>i::after{display:none!important}
 html.gpu-lite .lb .lv{animation:none!important}
 html.gpu-lite header{backdrop-filter:none!important;background:var(--surface)!important}
-html.gpu-lite html.gpu-lite .ov{backdrop-filter:none!important}
+html.gpu-lite .ov{backdrop-filter:none!important}
 html.gpu-lite .cfti{display:none!important}
 html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 1px}
 @media (prefers-reduced-motion:reduce){
@@ -852,8 +852,9 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt[data-mood="focused"] .volt-tip{background:var(--a);animation-duration:1.1s}
 /* reduced motion + the app's own gpu-lite switch */
 @media(prefers-reduced-motion:reduce){
- .volt-body,.volt-tip,}
-html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
+ .volt-body,.volt-tip{animation:none!important}
+}
+html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
 
 
 /* ================= v20 · auth gate, cloud status, leaderboard ================= */
@@ -2216,7 +2217,6 @@ function xpDailyCap(){
  const n=((S&&S.subjects)||[]).length;
  return XP_DAILY_CAP_BASE+XP_DAILY_CAP_PER_SUBJECT*Math.max(0,n);
 }
-const XP_DAILY_CAP=xpDailyCap();
 const need=L=>15*(L-1)*L;
 function lvOf(x){let L=1;while(x>=need(L+1))L++;return L}
 /* rankOf(L) kept for legacy call sites: maps a level to the rank whose
@@ -2766,7 +2766,6 @@ $("#setSave").onclick=function(){closeSettings();toast("Settings saved","check")
   Array.prototype.forEach.call(document.querySelectorAll("#setOv .setsec"),function(s){
    s.classList.toggle("hidden",s.dataset.s!==t);
   });
-  var body=document.getElementById("setBody");
   var sc=document.querySelector("#setOv .setbody");
   if(sc)sc.scrollTop=0;
   count();
@@ -3760,17 +3759,28 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
 /* ===== v30 · PYQ AUTO-MARK AS SOLVED ===== */
 (function(){
  function pqCurrentId(){
+  /* The PYQ module (pyq.js) is external, so the id scheme is not assumed.
+     Try, in order: an explicit data attribute on the active side item, an
+     explicit id on the question body, then the visible position counter
+     ("3 / 120") which the module always renders. Any of these yields a
+     stable, per-question key for S.pyq.solved. */
   const side=document.getElementById("pqSide");
   if(side){
    const on=side.querySelector(".pqitem.on");
    if(on&&on.dataset){
-    if(on.dataset.id)return on.dataset.id;
-    if(on.dataset.i!=null)return on.dataset.i;
-    if(on.dataset.n!=null)return on.dataset.n;
+    const c=["id","qid","i","index","n","k"];
+    for(let x=0;x<c.length;x++){const v=on.dataset[c[x]];if(v!=null&&v!=="")return v}
    }
   }
   const body=document.getElementById("pqBody");
-  if(body){const q=body.querySelector("[data-qid]");if(q&&q.dataset.qid)return q.dataset.qid}
+  if(body){
+   const q=body.querySelector("[data-qid]");
+   if(q){const v=q.dataset.qid||q.getAttribute("data-id");if(v!=null&&v!=="")return v}
+   const el=body.querySelector("[data-id]");
+   if(el&&el.dataset.id)return el.dataset.id;
+  }
+  const pos=document.getElementById("pqPos");
+  if(pos&&pos.textContent&&/\d/.test(pos.textContent))return "pos:"+pos.textContent.trim();
   return null;
  }
  function pqIsAnswerTarget(el){
@@ -3789,7 +3799,8 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
   save();
   const side=document.getElementById("pqSide");
   if(side)Array.prototype.forEach.call(side.querySelectorAll(".pqitem"),function(it){
-   const iid=it.dataset&&(it.dataset.id||it.dataset.i||it.dataset.n);
+   let iid=null;
+   if(it.dataset){const c=["id","qid","i","index","n","k"];for(let x=0;x<c.length;x++){const v=it.dataset[c[x]];if(v!=null&&v!==""){iid=v;break}}}
    if(iid!=null&&String(iid)===String(id)){
     it.classList.add("done");
     const pn=it.querySelector(".pn");
