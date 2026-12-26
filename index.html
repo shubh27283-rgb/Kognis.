@@ -1053,17 +1053,17 @@ html.gpu-lite .shimmer::after{animation:none;opacity:.4}
 .voltdock{position:fixed;right:18px;bottom:26px;z-index:60;display:flex;align-items:flex-end;
  gap:10px;pointer-events:none;max-width:74px}
 /* v32: on phones lift the dock above the toast band so they never collide */
-@media(max-width:620px){.voltdock{right:8px;bottom:70px;transform:scale(.82);transform-origin:bottom right;opacity:.85}}
+@media(max-width:620px){.voltdock{right:8px;bottom:70px;opacity:.85}}
 @media(max-width:620px){.voltdock .volt{opacity:.8}}
 /* never let the mascot sit over an open modal or the auth gate */
 body.locked .voltdock,.ov:not(.hidden)~.voltdock{display:none!important}
 #gate:not(.hidden)~.voltdock{display:none!important}
-@media(max-width:620px) and (max-height:560px){.voltdock{bottom:66px;transform:scale(.9);transform-origin:bottom right}}
+@media(max-width:620px) and (max-height:560px){.voltdock{bottom:66px}}
 .voltdock .volt{pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(10,20,40,.16))}
 .voltdock .volt-bubble,.voltdock .volt-say,.voltdock .volt-label{display:none!important}
 .voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
 .voltdock .volt{opacity:.94;transition:opacity .3s var(--ease),transform .3s var(--ease2)}
-.voltdock .volt:hover{opacity:1;transform:translateY(-2px)}
+.voltdock .volt:hover{opacity:1}
 @media(max-width:620px){.voltdock{right:8px!important;bottom:70px!important;left:auto!important;top:auto!important}.voltdock .volt{transform:scale(.58);transform-origin:bottom right;opacity:.55}.voltdock .volt:hover{opacity:1}}
 @media(max-height:520px) and (orientation:landscape){.voltdock{display:none}}
 html.gpu-lite .voltdock .volt-body{animation:none!important}
