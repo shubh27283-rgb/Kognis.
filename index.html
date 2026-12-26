@@ -720,10 +720,6 @@ body{overscroll-behavior-y:contain}
  .navbtn{height:42px}
  .fcacts .fcmark,.fcacts .fcstar{padding:10px 8px}
 }
-
-
- padding:30px 28px;box-shadow:0 30px 80px rgba(10,20,40,.28);animation:gin .45s cubic-bezier(.2,.9,.3,1)}
- background:var(--surface);border:1.5px solid var(--border);font-weight:700;font-size:14.5px;transition:.18s;color:var(--text)}
 /* perf: off-screen views are skipped during layout and paint */
 .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .hidden{content-visibility:hidden}
@@ -756,7 +752,7 @@ html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-i
    backface-hidden so the password field can turn him around. */
 .volt{position:relative;display:flex;flex-direction:column;align-items:center;
  perspective:800px;--volt-ink:var(--text);--volt-shell:var(--surface);--volt-screen:var(--text)}
-.volt--sm{--vw:58px;--vh:54px}
+.volt--sm{--vw:44px;--vh:41px}
 .volt--md{--vw:82px;--vh:76px}
 .volt--lg{--vw:104px;--vh:96px}
 .volt-body{position:relative;z-index:1;width:var(--vw);height:var(--vh);animation:voltFloat 4s ease-in-out infinite alternate;transform-style:preserve-3d}
@@ -771,6 +767,9 @@ html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-i
  border:2px solid var(--volt-ink);order:-1;margin-bottom:-2px;position:relative;
  animation:voltBob 2.4s ease-in-out infinite}
 .volt--lg .volt-tip{width:12px;height:12px}
+.volt--sm .volt-antenna{top:-19px}
+.volt--sm .volt-rod{height:12px}
+.volt--sm .volt-tip{width:9px;height:9px}
 .volt-tip::after{content:"";position:absolute;top:2px;left:3px;width:4px;height:4px;
  border-radius:50%;background:rgba(255,255,255,.85)}
 .volt[data-mood="excited"] .volt-tip{animation-duration:.4s;background:#e0a63a}
@@ -801,41 +800,41 @@ html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-i
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9%;overflow:hidden}
 .volt-eyes{display:flex;gap:26%;transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .18s ease-out}
 .volt-eye{width:19px;height:25px;border-radius:9px;background:var(--volt-shell);transition:all .22s ease}
-.volt--sm .volt-eye{width:12px;height:16px;border-radius:6px}
+.volt--sm .volt-eye{width:9px;height:12px;border-radius:5px}
 .volt--md .volt-eye{width:15px;height:20px;border-radius:7px}
 .volt--sm .volt-eyes{gap:22%}
 .volt-eyes.blink .volt-eye{transform:scaleY(.08)}
 .volt[data-mood="happy"] .volt-eye,.volt[data-mood="success"] .volt-eye{
  width:25px;height:12px;background:transparent;border:5px solid var(--volt-shell);
  border-bottom:none;border-radius:25px 25px 0 0}
-.volt--sm[data-mood="happy"] .volt-eye,.volt--sm[data-mood="success"] .volt-eye{width:16px;height:8px;border-width:3px}
+.volt--sm[data-mood="happy"] .volt-eye,.volt--sm[data-mood="success"] .volt-eye{width:12px;height:6px;border-width:2.5px}
 .volt--md[data-mood="happy"] .volt-eye,.volt--md[data-mood="success"] .volt-eye{width:20px;height:10px;border-width:4px}
 .volt[data-mood="excited"] .volt-eye{transform:scale(1.2);border-radius:50%;height:21px}
 .volt[data-mood="pressed"] .volt-eye{width:24px;height:12px;background:transparent;
  border:5px solid var(--volt-shell);border-top:none;border-radius:0 0 24px 24px}
-.volt--sm[data-mood="pressed"] .volt-eye{width:16px;height:8px;border-width:3px}
+.volt--sm[data-mood="pressed"] .volt-eye{width:12px;height:6px;border-width:2.5px}
 .volt-cheek{position:absolute;top:59%;width:13px;height:7px;border-radius:50%;background:var(--a);
  opacity:0;transition:opacity .3s ease}
-.volt--sm .volt-cheek{width:9px;height:5px}
+.volt--sm .volt-cheek{width:7px;height:4px}
 .volt-cheek--l{left:12%}
 .volt-cheek--r{right:12%}
 .volt[data-mood="happy"] .volt-cheek,.volt[data-mood="excited"] .volt-cheek,
 .volt[data-mood="pressed"] .volt-cheek,.volt[data-mood="success"] .volt-cheek{opacity:.9}
 .volt-mouth{width:13px;height:4px;border-radius:4px;background:var(--volt-shell);transition:all .25s ease}
-.volt--sm .volt-mouth{width:9px;height:3px}
+.volt--sm .volt-mouth{width:7px;height:3px}
 .volt[data-mood="watching"] .volt-mouth{width:8px;height:8px;border-radius:50%}
 .volt[data-mood="happy"] .volt-mouth{width:30px;height:12px;border-radius:0 0 16px 16px}
-.volt--sm[data-mood="happy"] .volt-mouth{width:18px;height:8px}
+.volt--sm[data-mood="happy"] .volt-mouth{width:14px;height:6px}
 .volt[data-mood="excited"] .volt-mouth{width:22px;height:16px;border-radius:0 0 13px 13px}
 .volt[data-mood="pressed"] .volt-mouth{width:27px;height:15px;border-radius:0 0 14px 14px}
 .volt[data-mood="success"] .volt-mouth{width:38px;height:17px;border-radius:0 0 20px 20px}
-.volt--sm[data-mood="success"] .volt-mouth{width:24px;height:11px}
+.volt--sm[data-mood="success"] .volt-mouth{width:18px;height:8px}
 /* back panel + password meter */
- display:flex;flex-direction:column;align-items:center;gap:7px}
-.volt--sm  text-overflow:ellipsis;white-space:nowrap;color:var(--volt-shell)}
+.volt-back{display:flex;flex-direction:column;align-items:center;gap:7px}
+.volt--sm .volt-back{text-overflow:ellipsis;white-space:nowrap;color:var(--volt-shell)}
 /* v17 · extended expression set */
 .volt[data-mood="curious"] .volt-eye{height:28px;border-radius:50%}
-.volt--sm[data-mood="curious"] .volt-eye{height:18px}
+.volt--sm[data-mood="curious"] .volt-eye{height:14px}
 .volt[data-mood="curious"] .volt-mouth{width:10px;height:10px;border-radius:50%;transform:translateX(4px)}
 .volt[data-mood="bored"] .volt-eye{height:9px;border-radius:5px}
 .volt[data-mood="bored"] .volt-mouth{width:22px;height:3px;border-radius:2px;opacity:.6}
@@ -1016,7 +1015,7 @@ html.gpu-lite .shimmer::after{animation:none;opacity:.4}
 .voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
 .voltdock .volt{opacity:.94;transition:opacity .3s var(--ease),transform .3s var(--ease2)}
 .voltdock .volt:hover{opacity:1;transform:translateY(-2px)}
-@media(max-width:620px){.voltdock{right:10px;bottom:74px}.voltdock .volt{transform:scale(.82);transform-origin:bottom right}}
+@media(max-width:620px){.voltdock{right:10px;bottom:74px}.voltdock .volt{transform:scale(.72);transform-origin:bottom right}}
 @media(max-height:520px) and (orientation:landscape){.voltdock{display:none}}
 html.gpu-lite .voltdock .volt-body{animation:none!important}
 @media(prefers-reduced-motion:reduce){.voltdock .volt-body{animation:none!important}}
@@ -1067,8 +1066,8 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 
 /* v23 · volt-body must not collapse: it only holds absolutely-positioned children */
 .volt-body{width:var(--vw);height:var(--vh)}
-.voltdock{width:82px;height:96px}
-.voltdock .volt-body{width:58px;height:54px}
+.voltdock{width:62px;height:74px}
+.voltdock .volt-body{width:44px;height:41px}
 
 </style>
 </head>
@@ -4108,7 +4107,7 @@ window.addEventListener("load",function(){
     if(el&&el.parentNode!==document.body)document.body.appendChild(el);
    });
    var d=document.getElementById("voltDock");
-   if(d){d.style.position="fixed";d.style.right="18px";d.style.bottom="18px";d.style.left="auto";d.style.top="auto";d.style.zIndex="60";d.style.width="82px";d.style.height="96px";}
+   if(d){d.style.position="fixed";d.style.right="18px";d.style.bottom="18px";d.style.left="auto";d.style.top="auto";d.style.zIndex="60";d.style.width="62px";d.style.height="74px";}
    if(window.mountVolts)window.mountVolts();
   }catch(e){}
  }
