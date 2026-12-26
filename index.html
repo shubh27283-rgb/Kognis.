@@ -782,8 +782,8 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt-head3d{width:var(--vw);height:var(--vh);perspective:700px;transform-style:preserve-3d;
  transform:translateY(var(--hy,0px)) scale(var(--hsc,1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
  transition:transform .25s ease-out;will-change:transform}
-.volt.is-hyped .volt-head3d{--hy:5px;--hsc:1.04}
-.volt.is-pressed .volt-head3d{--hy:9px;--hsc:.94}
+.volt.is-hyped .volt-head3d{--hy:5px;--hsc:1}
+.volt.is-pressed .volt-head3d{--hy:9px;--hsc:1}
 .volt-head{position:relative;width:100%;height:100%;transform-style:preserve-3d;
  transition:transform .65s cubic-bezier(.5,-.3,.25,1.35)}
 .volt.is-turned .volt-head{transform:rotateY(180deg)}
@@ -832,6 +832,39 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt[data-mood="excited"] .volt-mouth{width:22px;height:16px;border-radius:0 0 13px 13px}
 .volt[data-mood="pressed"] .volt-mouth{width:27px;height:15px;border-radius:0 0 14px 14px}
 .volt[data-mood="success"] .volt-mouth{width:38px;height:17px;border-radius:0 0 20px 20px}
+/* v36b · FIX: .volt-visor is overflow:hidden, which clipped the tongue flat at
+   the visor edge. When cheeky, the visor must let the tongue hang out, and the
+   mouth moves up slightly so the tongue clears the panel. */
+.volt[data-mood="cheeky"] .volt-visor{overflow:visible}
+.volt[data-mood="cheeky"] .volt-eyes{transform:translate(var(--lx,0px),calc(var(--ly,0px) - 4px))}
+.volt[data-mood="cheeky"] .volt-mouth{margin-top:-4px}
+.volt--sm[data-mood="cheeky"] .volt-mouth{margin-top:-3px}
+/* v36 · CHEEKY — the tongue-out face used when an answer goes wrong.
+   The mouth becomes a wide grin and a pink tongue drops out of it.
+   Purely CSS: no extra DOM, so it works on every existing .volt instance. */
+.volt[data-mood="cheeky"] .volt-mouth{width:30px;height:13px;border-radius:0 0 15px 15px;position:relative;overflow:visible}
+.volt[data-mood="cheeky"] .volt-mouth::after{content:"";position:absolute;left:50%;bottom:-11px;
+ transform:translateX(-50%);width:16px;height:15px;background:#ef6f8b;
+ border-radius:0 0 9px 9px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.volt[data-mood="cheeky"] .volt-mouth::before{content:"";position:absolute;left:50%;bottom:-1px;
+ transform:translateX(-50%);width:20px;height:2px;background:var(--volt-shell);border-radius:2px;z-index:1}
+.volt--sm[data-mood="cheeky"] .volt-mouth{width:22px;height:11px;border-radius:0 0 11px 11px}
+.volt--sm[data-mood="cheeky"] .volt-mouth::after{width:13px;height:13px;bottom:-9px;border-radius:0 0 7px 7px}
+.volt--sm[data-mood="cheeky"] .volt-mouth::before{width:15px;height:2px;bottom:-1px}
+.volt--md[data-mood="cheeky"] .volt-mouth{width:20px;height:9px}
+.volt--md[data-mood="cheeky"] .volt-mouth::after{width:9px;height:8px;bottom:-6px}
+/* cheeky squint: one eye narrower than the other */
+.volt[data-mood="cheeky"] .volt-eye:first-child{height:13px;border-radius:6px}
+.volt[data-mood="cheeky"] .volt-eye:last-child{height:19px;border-radius:8px}
+.volt--sm[data-mood="cheeky"] .volt-eye:first-child{height:6px;border-radius:3px}
+.volt--sm[data-mood="cheeky"] .volt-eye:last-child{height:11px;border-radius:5px}
+.volt[data-mood="cheeky"] .volt-cheek{opacity:.9}
+.volt[data-mood="cheeky"] .volt-tip{background:#ef6f8b}
+/* a small, non-scaling wiggle so the cheeky face reads as alive */
+.volt[data-mood="cheeky"]{animation:vCheeky 1.1s ease-in-out infinite}
+@keyframes vCheeky{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.volt[data-mood="cheeky"]{animation:none!important}}
+html.gpu-lite .volt[data-mood="cheeky"]{animation:none!important}
 .volt--sm[data-mood="success"] .volt-mouth{width:18px;height:8px}
 /* back panel + password meter */
 .volt-back{display:flex;flex-direction:column;align-items:center;gap:7px}
@@ -1167,15 +1200,15 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 
 /* v23 · volt-body must not collapse: it only holds absolutely-positioned children */
 .volt-body{width:var(--vw);height:var(--vh)}
-.voltdock{width:74px;height:88px}
-.voltdock .volt-body{width:52px;height:48px}
+.voltdock{width:63px;height:75px}
+.voltdock .volt-body{width:44px;height:41px}
 /* v27: slightly larger dock mascot, lifted clear of the bottom edge */
-.voltdock .volt--sm{--vw:52px;--vh:48px}
-.voltdock .volt--sm .volt-eye{width:11px;height:14px;border-radius:6px}
-.voltdock .volt--sm .volt-mouth{width:8px;height:3px}
-.voltdock .volt--sm .volt-antenna{top:-21px}
-.voltdock .volt--sm .volt-rod{height:14px}
-.voltdock .volt--sm .volt-tip{width:11px;height:11px}
+.voltdock .volt--sm{--vw:44px;--vh:41px}
+.voltdock .volt--sm .volt-eye{width:9px;height:12px;border-radius:5px}
+.voltdock .volt--sm .volt-mouth{width:7px;height:3px}
+.voltdock .volt--sm .volt-antenna{top:-18px}
+.voltdock .volt--sm .volt-rod{height:12px}
+.voltdock .volt--sm .volt-tip{width:9px;height:9px}
 
 
 /* ===== v24 · GHOST-SPACE FIX ===========================================
@@ -5941,7 +5974,7 @@ window.hardMountVolts=hardMountVolts;
    VoltAnim(name) plays one animation for a moment and returns to idle.
    Volt.anim(name) is the same call. Volt.animations lists all 30.
    Nothing in this file writes text anywhere: the mascot has no speech. */
-window.VOLT_ANIMS=["dizzy","wobble","bounce","nod","shake","giggle","jump","tilt","peek","wave",
+window.VOLT_ANIMS=["cheeky","dizzy","wobble","bounce","nod","shake","giggle","jump","tilt","peek","wave",
  "think","celebrate","float","sway","tremble","flip","stretch","squash","drift","hover",
  "pendulum","breathe","quiver","roll","zigzag","pogo","duck","tiptoe","spook","cheer"];
 window.VoltAnim=function(name,ms){
@@ -5986,6 +6019,35 @@ window.Volt={
 /* ---- pointer follow: the head tracks the cursor ---- */
 (function(){
  let pending=false;
+ /* v36 · CLICK / TAP TRACKING
+    The mascot previously only followed the mouse. A tap had no effect, so on
+    touch devices the eyes never moved. This aims the pupils at the exact point
+    the user clicked or tapped, then relaxes back to centre after a moment.
+    It is deliberately cheap: one rAF, no layout thrash, and it bails out
+    while the mascot is turned away for a password field. */
+ function gazeAt(cx,cy){
+  const v=document.querySelector(".volt");if(!v)return;
+  if(v.classList.contains("is-turned"))return;
+  const r=v.getBoundingClientRect();
+  if(!r.width)return;
+  const dx=Math.max(-1,Math.min(1,(cx-(r.left+r.width/2))/180));
+  const dy=Math.max(-1,Math.min(1,(cy-(r.top+r.height/2))/180));
+  voltLook(dx*9,dy*7);
+  voltTilt(dx*14,-dy*10);
+  clearTimeout(window.__voltGazeT);
+  window.__voltGazeT=setTimeout(function(){
+   const vv=document.querySelector(".volt");
+   if(vv&&!vv.classList.contains("is-turned")){voltLook(0,0);voltTilt(0,0)}
+  },1400);
+ }
+ document.addEventListener("pointerdown",function(e){
+  if(e.target&&e.target.closest&&e.target.closest(".volt"))return;
+  requestAnimationFrame(function(){gazeAt(e.clientX,e.clientY)});
+ },{passive:true});
+ document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest(".volt"))return;
+  requestAnimationFrame(function(){gazeAt(e.clientX,e.clientY)});
+ },{passive:true});
  document.addEventListener("mousemove",function(e){
   if(pending)return;pending=true;
   requestAnimationFrame(function(){
@@ -6006,6 +6068,35 @@ document.addEventListener("click",function(e){
  if(!v)return;
  voltPress();
 });
+
+/* ---- v36 · WRONG ANSWER -> tongue out ----
+   A wrong PYQ answer shows the "Not quite" toast. Watching the toast text is
+   the least invasive hook: it catches every wrong-answer path (option click,
+   keyboard 1-4, any future route) without touching pyq.js internals. The
+   cheeky face holds for ~2.4s, then the mascot returns to its normal idle
+   rotation. */
+(function(){
+ function cheeky(ms){
+  document.querySelectorAll(".volt").forEach(function(v){
+   if(v.classList.contains("is-turned"))return;
+   v.dataset.mood="cheeky";
+  });
+  clearTimeout(window.__voltCheekyT);
+  window.__voltCheekyT=setTimeout(function(){
+   document.querySelectorAll(".volt").forEach(function(v){
+    if(v.dataset.mood==="cheeky")v.dataset.mood="idle";
+   });
+  },ms||2400);
+ }
+ window.voltCheeky=cheeky;
+ var toastEl=document.getElementById("toast");
+ if(toastEl&&window.MutationObserver){
+  new MutationObserver(function(){
+   var t=(toastEl.textContent||"");
+   if(/not quite|incorrect|wrong answer|that's not right/i.test(t))cheeky(2400);
+  }).observe(toastEl,{childList:true,subtree:true,characterData:true});
+ }
+})();
 
 /* ---- password fields: Volt looks away while you type a secret ---- */
 document.addEventListener("focusin",function(e){
