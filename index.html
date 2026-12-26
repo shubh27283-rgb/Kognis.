@@ -15,12 +15,42 @@
 [data-p="amber"]{--a:#d08324;--a2:#e0a63a}
 [data-p="mint"]{--a:#14a06e;--a2:#4fc08d}
 [data-p="rose"]{--a:#e0556e;--a2:#f08aa0}
+[data-p="ocean"]{--a:#0e7fa8;--a2:#38b6c9}
+[data-p="violet"]{--a:#7c4ddb;--a2:#b07cf0}
+[data-p="slate"]{--a:#4a5a72;--a2:#7d90ab}
+[data-p="clay"]{--a:#b45f3f;--a2:#d98a5e}
+[data-p="forest"]{--a:#2f7d4f;--a2:#5fae76}
+[data-p="plum"]{--a:#8d3f74;--a2:#c06ba4}
+[data-p="sand"]{--a:#a8894a;--a2:#cbb072}
+[data-p="ice"]{--a:#3d7fbf;--a2:#7fb8e6}
+[data-p="coral"]{--a:#d2604a;--a2:#ef937f}
+[data-p="lavender"]{--a:#6f63c9;--a2:#a79ee8}
 [data-theme="light"][data-p="amber"]{--bg:#f6efe1;--surface:#fffdf8;--soft:#f3ebd9;--border:#e8dcc0}
 [data-theme="light"][data-p="mint"]{--bg:#e9f3ed;--surface:#f8fcfa;--soft:#e0efe7;--border:#cbe3d6}
 [data-theme="light"][data-p="rose"]{--bg:#f7edf0;--surface:#fffafb;--soft:#f6e6ea;--border:#ecd2d9}
 [data-theme="dark"][data-p="amber"]{--bg:#120e07;--surface:#1c160d;--soft:#241d12;--border:#352b1c}
 [data-theme="dark"][data-p="mint"]{--bg:#06110d;--surface:#0e1b16;--soft:#14241d;--border:#1e3329}
 [data-theme="dark"][data-p="rose"]{--bg:#130a0d;--surface:#1e1216;--soft:#26171c;--border:#382129}
+[data-theme="light"][data-p="ocean"]{--bg:#e9f2f6;--surface:#fbfdfe;--soft:#e2eff4;--border:#c9e0e8}
+[data-theme="light"][data-p="violet"]{--bg:#f1eefb;--surface:#fdfcff;--soft:#e9e4f8;--border:#d8d0f0}
+[data-theme="light"][data-p="slate"]{--bg:#eef1f5;--surface:#fdfefe;--soft:#e6eaf0;--border:#d3dae3}
+[data-theme="light"][data-p="clay"]{--bg:#f6efe9;--surface:#fffcf9;--soft:#f2e7dd;--border:#e6d3c3}
+[data-theme="light"][data-p="forest"]{--bg:#eaf3ec;--surface:#fafdfa;--soft:#e2efe5;--border:#cbe2d1}
+[data-theme="light"][data-p="plum"]{--bg:#f6ecf2;--surface:#fefafc;--soft:#f2e2ec;--border:#e6ccdd}
+[data-theme="light"][data-p="sand"]{--bg:#f5f0e4;--surface:#fffdf7;--soft:#f0e9d8;--border:#e3d8bd}
+[data-theme="light"][data-p="ice"]{--bg:#ecf3fa;--surface:#fbfdff;--soft:#e3eefa;--border:#cfe1f2}
+[data-theme="light"][data-p="coral"]{--bg:#f8eee9;--surface:#fffbf9;--soft:#f5e5de;--border:#edd2c6}
+[data-theme="light"][data-p="lavender"]{--bg:#f0eefb;--surface:#fdfcff;--soft:#e8e5f8;--border:#d9d4f0}
+[data-theme="dark"][data-p="ocean"]{--bg:#060f14;--surface:#0d1a20;--soft:#13232b;--border:#1d323c}
+[data-theme="dark"][data-p="violet"]{--bg:#0c0917;--surface:#161226;--soft:#1e1932;--border:#2b2344}
+[data-theme="dark"][data-p="slate"]{--bg:#0a0d12;--surface:#141922;--soft:#1b222d;--border:#28313e}
+[data-theme="dark"][data-p="clay"]{--bg:#120c08;--surface:#1e150f;--soft:#271c14;--border:#382a1e}
+[data-theme="dark"][data-p="forest"]{--bg:#06110a;--surface:#0e1c13;--soft:#14251a;--border:#1e3526}
+[data-theme="dark"][data-p="plum"]{--bg:#120810;--surface:#1e121b;--soft:#261824;--border:#382233}
+[data-theme="dark"][data-p="sand"]{--bg:#110e07;--surface:#1c180e;--soft:#241f13;--border:#352e1d}
+[data-theme="dark"][data-p="ice"]{--bg:#070e15;--surface:#0f1821;--soft:#15212c;--border:#1f303d}
+[data-theme="dark"][data-p="coral"]{--bg:#140b08;--surface:#20130f;--soft:#281a14;--border:#3a271e}
+[data-theme="dark"][data-p="lavender"]{--bg:#0b0916;--surface:#151224;--soft:#1d1930;--border:#2a2442}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--f);background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;overflow-x:hidden}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -729,7 +759,7 @@ html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-i
 .volt--sm{--vw:58px;--vh:54px}
 .volt--md{--vw:82px;--vh:76px}
 .volt--lg{--vw:104px;--vh:96px}
-.volt-body{position:relative;z-index:1;animation:voltFloat 4s ease-in-out infinite alternate;transform-style:preserve-3d}
+.volt-body{position:relative;z-index:1;width:var(--vw);height:var(--vh);animation:voltFloat 4s ease-in-out infinite alternate;transform-style:preserve-3d}
 @keyframes voltFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 /* antenna */
 .volt-antenna{position:absolute;top:-27px;left:50%;transform:translateX(-50%);
@@ -891,12 +921,155 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
  .lbi{width:34px;height:34px;font-size:12.5px}
  .lbxp{min-width:54px}
 }
+
 html.gpu-lite .gate{backdrop-filter:none!important}
+
+/* ===== v21 · STAR SPRINKLES =============================================
+   A fixed, non-interactive layer of tiny pale dots behind the UI. They read
+   as faint dust/stars rather than confetti: low opacity, no colour, no
+   motion except a very slow drift. Pointer-events are off so nothing is
+   ever blocked, and the whole layer is dropped under gpu-lite. */
+.sprinkle{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+ background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%, color-mix(in srgb,var(--text) 26%,transparent) 50%, transparent 51%),
+  radial-gradient(1.1px 1.1px at 34% 62%, color-mix(in srgb,var(--text) 18%,transparent) 50%, transparent 51%),
+  radial-gradient(1.6px 1.6px at 58% 27%, color-mix(in srgb,var(--text) 22%,transparent) 50%, transparent 51%),
+  radial-gradient(1.2px 1.2px at 79% 71%, color-mix(in srgb,var(--text) 20%,transparent) 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 91% 39%, color-mix(in srgb,var(--text) 17%,transparent) 50%, transparent 51%),
+  radial-gradient(1.1px 1.1px at 22% 84%, color-mix(in srgb,var(--text) 21%,transparent) 50%, transparent 51%),
+  radial-gradient(1.3px 1.3px at 47% 8%,  color-mix(in srgb,var(--text) 19%,transparent) 50%, transparent 51%),
+  radial-gradient(1.2px 1.2px at 68% 92%, color-mix(in srgb,var(--text) 16%,transparent) 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 5% 47%,  color-mix(in srgb,var(--text) 18%,transparent) 50%, transparent 51%),
+  radial-gradient(1.1px 1.1px at 86% 12%, color-mix(in srgb,var(--text) 20%,transparent) 50%, transparent 51%);
+ background-size:620px 620px, 540px 540px, 700px 700px, 480px 480px, 660px 660px,
+                 580px 580px, 760px 760px, 520px 520px, 640px 640px, 600px 600px;
+ background-repeat:repeat;
+ opacity:.55;animation:sprDrift 90s linear infinite}
+@keyframes sprDrift{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}
+ to{background-position:620px 620px,-540px 540px,700px -700px,-480px -480px,660px 660px,-580px 580px,760px -760px,-520px -520px,640px 640px,-600px 600px}}
+/* a second, larger and even fainter pass so the field does not look tiled */
+.sprinkle::after{content:"";position:absolute;inset:0;opacity:.5;
+ background-image:
+  radial-gradient(2px 2px at 16% 33%, color-mix(in srgb,var(--text) 12%,transparent) 50%, transparent 51%),
+  radial-gradient(1.8px 1.8px at 72% 55%, color-mix(in srgb,var(--text) 11%,transparent) 50%, transparent 51%),
+  radial-gradient(2.2px 2.2px at 41% 78%, color-mix(in srgb,var(--text) 10%,transparent) 50%, transparent 51%),
+  radial-gradient(1.7px 1.7px at 88% 22%, color-mix(in srgb,var(--text) 12%,transparent) 50%, transparent 51%);
+ background-size:900px 900px, 820px 820px, 960px 960px, 880px 880px;
+ background-repeat:repeat;animation:sprDrift2 140s linear infinite}
+@keyframes sprDrift2{from{background-position:0 0,0 0,0 0,0 0}
+ to{background-position:-900px 900px,820px -820px,-960px -960px,880px 880px}}
+/* page content must sit above the dust */
+.wrap,header,footer,.rail,.gate{position:relative;z-index:1}
+header,.rail{z-index:45}
+.gate{z-index:120}
+html.gpu-lite .sprinkle{animation:none!important}
+html.gpu-lite .sprinkle::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){.sprinkle,.sprinkle::after{animation:none!important}}
+
+/* ===== v21 · PALE MOTION KIT ============================================
+   Deliberately quiet: long durations, small travel, low contrast. Nothing
+   here should read as "flashy"; the goal is a surface that feels alive but
+   flat and calm. */
+:root{--ease:cubic-bezier(.4,0,.2,1);--ease2:cubic-bezier(.22,.61,.36,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes softPulse{0%,100%{opacity:.55}50%{opacity:.9}}
+@keyframes sheen{0%{background-position:-140% 0}100%{background-position:240% 0}}
+.view:not(.hidden){animation:fadeUp .5s var(--ease2) both}
+.card{animation:fadeIn .55s var(--ease2) both}
+.card:nth-child(2){animation-delay:.04s}
+.card:nth-child(3){animation-delay:.08s}
+.card:nth-child(4){animation-delay:.12s}
+/* a very faint sheen that sweeps cards on hover only — no idle looping */
+.card{background-image:none}
+.card:hover{transition:border-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+@media(hover:hover){
+ .card:hover{border-color:color-mix(in srgb,var(--a) 26%,var(--border));box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--a) 8%,transparent)}
+ .nb:hover,.planrow:hover,.pqopt:not(:disabled):hover{transition:transform .28s var(--ease2),border-color .28s var(--ease2),background .28s var(--ease2)}
+}
+/* skeleton shimmer used while modules hydrate */
+.shimmer{position:relative;overflow:hidden;background:var(--soft);border-radius:10px;min-height:14px}
+.shimmer::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--text) 7%,transparent) 50%,transparent 80%);
+ background-size:240% 100%;animation:sheen 1.9s var(--ease) infinite}
+html.gpu-lite .shimmer::after{animation:none;opacity:.4}
+/* stat numbers settle in rather than snapping */
+.st b,.cdc b,.ring .ctr b,.lbxp b{animation:fadeUp .45s var(--ease2) both}
+/* the live dot in the countdown breathes instead of blinking */
+.lb .lv{animation:softPulse 2.6s var(--ease) infinite}
+/* gentle lift for the primary action, never a bounce */
+.btn{transition:transform .22s var(--ease2),box-shadow .22s var(--ease2),background .22s var(--ease2)}
+.btn:active{transform:translateY(0) scale(.985)}
+@media(prefers-reduced-motion:reduce){
+ .view:not(.hidden),.card,.st b,.cdc b,.ring .ctr b,.lbxp b{animation:none!important}
+}
+
+/* ===== v21 · MASCOT DOCK (bottom-right, silent) ========================
+   The in-app Volt lives in a fixed corner. It never renders a speech bubble
+   (the dock variant suppresses .volt-bubble entirely) and it is small enough
+   to read as a companion, not a popup. It is hidden on very short viewports
+   so it can never cover the timer controls. */
+.voltdock{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:flex-end;
+ gap:10px;pointer-events:none}
+.voltdock .volt{pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(10,20,40,.16))}
+.voltdock .volt-bubble,.voltdock .volt-say,.voltdock .volt-label{display:none!important}
+.voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
+.voltdock .volt{opacity:.94;transition:opacity .3s var(--ease),transform .3s var(--ease2)}
+.voltdock .volt:hover{opacity:1;transform:translateY(-2px)}
+@media(max-width:620px){.voltdock{right:10px;bottom:74px}.voltdock .volt{transform:scale(.82);transform-origin:bottom right}}
+@media(max-height:520px) and (orientation:landscape){.voltdock{display:none}}
+html.gpu-lite .voltdock .volt-body{animation:none!important}
+@media(prefers-reduced-motion:reduce){.voltdock .volt-body{animation:none!important}}
+
+/* gate mascot: sits above the sign-in copy, no bubble */
+.gatevolt{display:flex;justify-content:center;margin:2px 0 14px}
+.gatevolt .volt-bubble,.gatevolt .volt-say,.gatevolt .volt-label{display:none!important}
+
+/* ===== v21 · RAIL SECTIONS (Menu / Account) ============================ */
+.railSec+.railitems+.railSec{margin-top:2px}
+.railAcct .nb{border:1px solid transparent}
+.railAcct .nb.on{background:linear-gradient(135deg,var(--a),var(--a2))}
+.railAvatar{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+ font-family:var(--fd);font-weight:800;font-size:11px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2))}
+.railUser{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:var(--soft);
+ border:1px solid var(--border);margin-bottom:7px;min-width:0}
+.railUser .ru-m{min-width:0;flex:1}
+.railUser .ru-m b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.railUser .ru-m span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.railcol .railUser .ru-m{display:none}
+body.railcol .railUser{justify-content:center;padding:9px 0}
+@media(max-width:1023px){body.railcol .railUser .ru-m{display:block}body.railcol .railUser{justify-content:flex-start;padding:9px 10px}}
+
+/* ===== v21 · PROFILE VIEW ============================================= */
+.pfhero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.pfav{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;flex:0 0 auto;
+ font-family:var(--fd);font-weight:800;font-size:26px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 10px 28px color-mix(in srgb,var(--a) 32%,transparent)}
+.pfmeta{flex:1;min-width:200px}
+.pfmeta h3{font-family:var(--fd);font-size:21px;font-weight:800}
+.pfmeta .pfs{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pftags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.pfstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:16px}
+.pfrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.pfrow:last-child{border-bottom:none}
+.pfrow .k{font-size:13px;color:var(--muted)}
+.pfrow .v{font-size:13.5px;font-weight:700;text-align:right;word-break:break-word}
+.pal2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.sw2c{display:flex;flex-direction:column;gap:7px;align-items:center;padding:11px 8px;border-radius:13px;
+ border:2px solid var(--border);background:var(--soft);transition:.2s var(--ease)}
+.sw2c:hover{border-color:var(--a);transform:translateY(-2px)}
+.sw2c.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 11%,transparent)}
+.sw2c .dot{width:34px;height:34px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.sw2c span{font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2}
+.sw2c.on span{color:var(--text)}
 
 </style>
 </head>
 </head>
 <body data-theme="light" data-p="indigo">
+
+<div class="sprinkle" aria-hidden="true"></div>
 
 <header><div class="hrow">
   <button class="ib railOpen" id="railOpen" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span></button>
@@ -914,7 +1087,10 @@ html.gpu-lite .gate{backdrop-filter:none!important}
   </div>
   <div class="railSec">Menu</div>
   <div class="railitems" id="nav"></div>
+  <div class="railSec">Account</div>
+  <div class="railitems railAcct" id="navAcct"></div>
   <div class="railFoot">
+    <div class="railUser" id="railUser"></div>
     <button class="railGear" id="setBtn" title="Settings" aria-label="Settings"><span id="gearIc"></span><span class="glbl">Settings</span></button>
   </div>
 </nav>
@@ -1229,6 +1405,44 @@ html.gpu-lite .gate{backdrop-filter:none!important}
     <p class="pqhint" id="lbStat">&mdash;</p>
   </div>
 </section>
+
+<section id="v-profile" class="view hidden">
+  <div class="card">
+    <h2 id="h-pf">Profile</h2>
+    <div class="pfhero">
+      <div class="pfav" id="pfAv">?</div>
+      <div class="pfmeta">
+        <h3 id="pfName">Student</h3>
+        <div class="pfs" id="pfSub">&mdash;</div>
+        <div class="pftags" id="pfTags"></div>
+      </div>
+    </div>
+    <div class="pfstat" id="pfStats"></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card">
+      <h2 id="h-pf2">Identity</h2>
+      <div class="pfrow"><span class="k">Candidate name</span><span class="v" id="pfRowName">&mdash;</span></div>
+      <div class="pfrow"><span class="k">Stream</span><span class="v" id="pfRowStream">&mdash;</span></div>
+      <div class="pfrow"><span class="k">Subjects</span><span class="v" id="pfRowSubs">&mdash;</span></div>
+      <div class="pfrow"><span class="k">First paper</span><span class="v" id="pfRowFirst">&mdash;</span></div>
+      <div class="pfrow"><span class="k">Member since</span><span class="v" id="pfRowSince">&mdash;</span></div>
+      <div class="ma" style="justify-content:flex-start"><button class="btn gh sm" id="pfEdit">Edit name &amp; subjects &rarr;</button></div>
+    </div>
+    <div class="card">
+      <h2 id="h-pf3">Cloud account</h2>
+      <div class="pfrow"><span class="k">Signed in as</span><span class="v" id="pfEmail">&mdash;</span></div>
+      <div class="pfrow"><span class="k">Sync status</span><span class="v" id="pfSync">&mdash;</span></div>
+      <div class="pfrow"><span class="k">Queued writes</span><span class="v" id="pfQueue">0</span></div>
+      <div class="pfrow"><span class="k">Batch window</span><span class="v">8 seconds</span></div>
+      <div class="pfrow"><span class="k">Leaderboard</span><span class="v" id="pfLb">&mdash;</span></div>
+      <div class="ma" style="justify-content:flex-start">
+        <button class="btn gh sm" id="pfSyncNow">Sync now</button>
+        <button class="btn gh sm" id="pfExport">Export backup</button>
+      </div>
+    </div>
+  </div>
+</section>
 </div>
 
 
@@ -1266,7 +1480,7 @@ html.gpu-lite .gate{backdrop-filter:none!important}
   <div class="setrow"><div><b>Candidate name</b><span>Shown in the dashboard greeting</span></div><input class="inp" id="setName"></div>
   <div class="setrow"><div><b>Academic stream</b><span>Changes the loaded core subjects</span></div><select id="setStream"></select></div>
   <div class="setrow"><div><b>Theme</b><span>Light or dark mode</span></div><select id="setTheme"><option value="light">☀ Light</option><option value="dark">🌙 Dark</option></select></div>
-  <div class="setrow"><div><b>Colour palette</b><span>Tap a swatch to recolour the app</span></div><div class="pal" id="setPal">
+  <div class="setrow" style="flex-direction:column;align-items:stretch;gap:12px"><div><b>Colour palette</b><span>14 palettes · tap one to recolour the whole app</span></div><div class="pal2" id="setPal"></div></div>
   <div class="setrow"><div><b>Flashcard order</b><span>How new decks are arranged</span></div><select id="setFcOrd"><option value="chapter">Chapter order</option><option value="shuffle">Shuffle on open</option><option value="remember">Remember where I stopped</option></select></div>
   <div class="setrow"><div><b>Chapter filter default</b><span>Applied on the Syllabus page</span></div><select id="setFilt"><option value="all">All chapters</option><option value="pending">Pending only</option><option value="progress">In progress</option><option value="mastered">Mastered</option></select></div>
   <div class="setrow"><div><b>Start-up view</b><span>Which page opens first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="an">Analytics</option><option value="rw">Rewards</option><option value="lb">Leaderboard</option></select></div>
@@ -1302,26 +1516,6 @@ html.gpu-lite .gate{backdrop-filter:none!important}
   <div class="ma"><button class="btn gh" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">Confirm</button></div>
 </div></div>
 
-
-<div class="gate hidden" id="gate">
-  <div class="gcard">
-    <div class="gbrand"><span class="logo">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
-    <h1>Your board-prep workspace</h1>
-    <p class="gsub">Sign in to sync your syllabus progress, XP, streak and rank across every device you study on.</p>
-    <ul class="glist">
-      <li><span>&#9729;</span>Progress saved to the cloud automatically</li>
-      <li><span>&#127942;</span>Global XP leaderboard with anonymous mode</li>
-      <li><span>&#128293;</span>Streaks, ranks and badges that follow you</li>
-    </ul>
-    <button class="gbtn" id="gateGo">
-      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.3z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.4 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-      <span>Continue with Google</span>
-    </button>
-    <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
-    <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
-    <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -1426,7 +1620,16 @@ const RANKS=[
  {n:"Immortal",ic:"trophy",d:"Syllabus finished, revision on loop."},
  {n:"Mythic",ic:"rocket",d:"Nothing left to fear on result day."}
 ];
-const PALS=[["indigo","Indigo violet","#4f6ef7","#8b5cf6"],["amber","Warm amber","#d08324","#e0a63a"],["mint","Sage mint","#14a06e","#4fc08d"],["rose","Rose pink","#e0556e","#f08aa0"]];
+const PALS=[
+ ["indigo","Indigo","#4f6ef7","#8b5cf6"],["violet","Violet","#7c4ddb","#b07cf0"],
+ ["lavender","Lavender","#6f63c9","#a79ee8"],["ocean","Ocean","#0e7fa8","#38b6c9"],
+ ["ice","Ice","#3d7fbf","#7fb8e6"],["mint","Mint","#14a06e","#4fc08d"],
+ ["forest","Forest","#2f7d4f","#5fae76"],["amber","Amber","#d08324","#e0a63a"],
+ ["sand","Sand","#a8894a","#cbb072"],["rose","Rose","#e0556e","#f08aa0"],
+ ["coral","Coral","#d2604a","#ef937f"],["clay","Clay","#b45f3f","#d98a5e"],
+ ["plum","Plum","#8d3f74","#c06ba4"],["slate","Slate","#4a5a72","#7d90ab"]
+];
+window.PALS=PALS;
 const BADGES=[
  {id:"first",ic:"bolt",n:"First Spark",d:"Check 1 stage"},
  {id:"chap",ic:"check",n:"Chapter Clean",d:"Master 1 chapter"},
@@ -1453,6 +1656,7 @@ const BADGES=[
  {id:"all",ic:"trophy",n:"Board Ready",d:"100% readiness"}
 ];
 const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
+const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 const QUOTES=[
  ["The secret of getting ahead is getting started.","Mark Twain"],
  ["It always seems impossible until it's done.","Nelson Mandela"],
@@ -1922,11 +2126,29 @@ function navBtn(n){
 }
 $("#nav").innerHTML=NAV.map(navBtn).join("");
 $$("#nav .nb").forEach(function(b){b.onclick=function(){setView(b.dataset.v);closeRail()}});
+(function(){
+ const box=$("#navAcct");
+ if(box)box.innerHTML=NAV_ACCT.map(navBtn).join("");
+ $$("#navAcct .nb").forEach(function(b){b.onclick=function(){
+  if(b.dataset.v==="settings"){openSettings();return}
+  setView("profile");closeRail();
+ }});
+})();
+function renderRailUser(){
+ const box=$("#railUser");if(!box)return;
+ const nm=(S&&S.name)?S.name:"Student";
+ const st=(S&&S.stream&&DB.streams[S.stream])?DB.streams[S.stream].label:"Not set up";
+ const ini=(function(n){const q=String(n||"").trim().split(/\s+/).filter(Boolean);
+  if(!q.length)return "?";return (q[0][0]+(q.length>1?q[q.length-1][0]:"")).toUpperCase()})(nm);
+ box.innerHTML='<span class="railAvatar">'+esc(ini)+'</span><span class="ru-m"><b>'+esc(nm)+'</b><span>'+esc(st)+'</span></span>';
+}
 function setView(v){
  S.view=v;save();
  $$(".view").forEach(function(s){s.classList.add("hidden")});
  const el=$("#v-"+v);if(el)el.classList.remove("hidden");
  $$("#nav .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
+ $$("#navAcct .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
+ if(v==="profile")safe(function(){renderProfile()},"profile view");
  if(v==="an")safe(function(){anRender()},"an view");
  if(v==="rw")renderRewards();
  
@@ -1981,8 +2203,18 @@ function skin(){document.body.setAttribute("data-theme",S.theme||"light");docume
 /* ===== SETTINGS ===== */
 $("#setBtn").onclick=function(){openSettings()};
 function renderPal(){
- $("#setPal").innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
- $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
+ const box=$("#setPal");if(!box)return;
+ box.classList.add("pal2");
+ box.innerHTML=PALS.map(function(p){
+  return '<button class="sw2c'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'">'+
+   '<span class="dot" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></span>'+
+   '<span>'+p[1]+'</span></button>';
+ }).join("");
+ $$("#setPal .sw2c").forEach(function(b){b.onclick=function(){
+  S.p=b.dataset.p;skin();save();renderPal();
+  const f=PALS.filter(function(x){return x[0]===S.p})[0];
+  toast((f?f[1]:"Palette")+" palette applied","gem");
+ }});
 }
 function openSettings(){
  if(!S||!S.stream)return;
@@ -2041,6 +2273,7 @@ $("#setSave").onclick=function(){closeSettings();toast("Settings saved","check")
 function render(){
  if(!S||!S.stream){openSetup();return}
  ensure();skin();hud();quote();timeline();progress();subjects();todoOpts();todos();mlOpts();mistakes(); renderQuests();renderPlan();
+ mountVolts();renderRailUser();
  safe(function(){anSnapshot()},"analytics");
  $("#selFilter").value=S.filter||"all";
  applyRail();renderChip();
@@ -2610,7 +2843,7 @@ if(S&&S.stream){
  render();
  restoreModules();
 }
-tr();syncGo();tick();
+tr();syncGo();tick();mountVolts();renderRailUser();
 }
 /* Every module entry point is optional and individually guarded: one broken
    module can no longer abort the rest of the boot (this is what made the
@@ -2769,7 +3002,7 @@ window.addEventListener("beforeunload",save);
                    one board row per user      ->  board/{uid}
      * Batching  : every local change lands in a localStorage write-queue
                    FIRST (durable), then a batcher drains it. The batcher
-                   coalesces all edits inside a 30 s window into ONE write.
+                   coalesces all edits inside a 8 s window into ONE write.
                    Nothing is written to the network before that window
                    closes, so 40 rapid saves cost exactly one document write.
      * Offline   : queue survives reload; drained on reconnect / next boot.
@@ -2782,7 +3015,7 @@ const CDN="https://www.gstatic.com/firebasejs/10.12.5/";
 const WQKEY="cc_write_queue_v20";
 const MIRROR="cc_mirror_v20";
 const REVKEY="cc_rev_v20";
-const BATCH_WINDOW_MS=30000;   /* the 30 s hold the user asked for */
+const BATCH_WINDOW_MS=8000;   /* v22: local-first for 8 s, then the whole bundle goes to the DB in one commit */
 const MAX_QUEUE=400;
 const MAX_STATE_BYTES=900*1024;
 
@@ -3404,6 +3637,99 @@ window.LB=LB;
 })();
 
 
+/* ==========================================================================
+   v21 · VOLT MOUNTING + PROFILE VIEW
+   --------------------------------------------------------------------------
+   The mascot markup is generated once by voltHTML() and injected into two
+   hosts: the auth gate (above the sign-in copy) and the bottom-right dock.
+   Both hosts suppress the speech bubble via CSS — the dock is deliberately
+   silent, exactly as requested.
+   ========================================================================== */
+function voltHTML(size){
+ const s=size||"md";
+ return '<div class="volt volt--'+s+'" data-mood="idle" role="img" aria-label="Volt, the study companion">'+
+  '<div class="volt-body">'+
+   '<div class="volt-antenna"><span class="volt-tip"></span><span class="volt-rod"></span></div>'+
+   '<div class="volt-head3d"><div class="volt-head">'+
+    '<div class="volt-ear volt-ear--l"></div><div class="volt-ear volt-ear--r"></div>'+
+    '<div class="volt-face volt-face--front">'+
+     '<div class="volt-visor">'+
+      '<div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>'+
+      '<span class="volt-mouth"></span>'+
+     '</div>'+
+     '<span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>'+
+    '</div>'+
+    '<div class="volt-face volt-face--back"><span class="volt-mouth" style="width:22px;height:4px;border-radius:3px;opacity:.5"></span></div>'+
+   '</div></div>'+
+  '</div></div>';
+}
+function mountVolts(){
+ const g=document.getElementById("gateVolt");
+ if(g&&!g.innerHTML)g.innerHTML=voltHTML("lg");
+ const d=document.getElementById("voltDock");
+ if(d&&!d.innerHTML)d.innerHTML=voltHTML("sm");
+}
+window.voltHTML=voltHTML;window.mountVolts=mountVolts;
+/* v22 mascot: mount immediately so the gate + dock robots exist even before
+   the workspace boots (bootApp never runs while the auth gate is showing). */
+(function(){
+ function go(){try{mountVolts()}catch(e){}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);
+ else go();
+ window.addEventListener("load",go);
+ setTimeout(go,400);
+})();
+
+/* ---- Profile view renderer ---- */
+function renderProfile(){
+ if(!S)return;
+ const nm=S.name||"Student";
+ const ini=(function(n){const q=String(n||"").trim().split(/\s+/).filter(Boolean);
+  if(!q.length)return "?";return (q[0][0]+(q.length>1?q[q.length-1][0]:"")).toUpperCase()})(nm);
+ const L=lvOf(S.xp||0),t=total();
+ const st=(S.stream&&DB.streams[S.stream])?DB.streams[S.stream]:null;
+ const av=document.getElementById("pfAv");if(av)av.textContent=ini;
+ const pn=document.getElementById("pfName");if(pn)pn.textContent=nm;
+ const ps=document.getElementById("pfSub");
+ if(ps)ps.textContent=(st?st.label:"No stream set")+" \u00b7 Level "+L+" \u00b7 "+rankOf(L).n;
+ const tg=document.getElementById("pfTags");
+ if(tg)tg.innerHTML='<span class="srsb due">'+(S.streak||0)+'d streak</span>'+
+  '<span class="srsb">'+t.p+'% ready</span>'+
+  '<span class="srsb">'+(S.xp||0).toLocaleString("en-IN")+' XP</span>'+
+  '<span class="srsb">'+((S.badges||[]).length)+' badges</span>';
+ const pst=document.getElementById("pfStats");
+ if(pst)pst.innerHTML=[
+  [t.d+"/"+t.t,"units mastered"],[(S.stats.tasks||0),"tasks done"],
+  [(S.stats.blocks||0),"focus blocks"],[(S.stats.pyq||0),"PYQ solved"],
+  [(S.stats.reviews||0),"SRS reviews"],[(S.days||[]).length,"active days"]
+ ].map(function(x){return '<div class="st"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+ set("pfRowName",nm);
+ set("pfRowStream",st?st.label:"\u2014");
+ set("pfRowSubs",(S.subjects||[]).length+" subject"+((S.subjects||[]).length===1?"":"s"));
+ const first=subs()[0];
+ set("pfRowFirst",first?(first.name+" \u00b7 "+fFull(first.date)):"\u2014");
+ set("pfRowSince",(S.days&&S.days.length)?S.days[0]:"\u2014");
+ const em=document.getElementById("pfEmail");
+ if(em)em.textContent=(window.Cloud&&Cloud.user&&Cloud.user.email)?Cloud.user.email:"Not signed in";
+ const sy=document.getElementById("pfSync");
+ if(sy)sy.textContent=(window.Cloud&&Cloud.statusText)?Cloud.statusText():"\u2014";
+ const qn=document.getElementById("pfQueue");
+ if(qn)qn.textContent=(window.WriteQueue&&WriteQueue.count)?String(WriteQueue.count().total):"0";
+ const lb=document.getElementById("pfLb");
+ if(lb){const c=S.cloud||{};lb.textContent=(c.lbOptIn===false)?"Hidden":(c.lbAnon?"Anonymous":"Visible")}
+}
+window.renderProfile=renderProfile;
+
+/* ---- Profile actions ---- */
+(function(){
+ const e=document.getElementById("pfEdit");if(e)e.onclick=function(){openSetup()};
+ const s=document.getElementById("pfSyncNow");
+ if(s)s.onclick=function(){try{Cloud.flush("manual")}catch(x){}toast("Uploading to the cloud\u2026","bolt")};
+ const x=document.getElementById("pfExport");
+ if(x)x.onclick=function(){const b=document.getElementById("expBtn");if(b)b.click()};
+})();
+
 /* ===== v14 · PERFORMANCE LAYER ==========================================
    1. Mobile GPU mode: on touch/small screens the decorative blur() orbs,
       backdrop-filter and the infinite shimmer animations are switched off.
@@ -3552,6 +3878,67 @@ function voltMeter(score){
  });
 }
 /* public API used by the rest of the app */
+
+/* v22 · HARD MOUNT
+   The dock markup has repeatedly ended up nested inside a modal instead of
+   being a direct child of <body>, which is why it measured 0x0 and sat
+   off-screen. Rather than trusting markup position, re-parent it in JS and
+   force it visible. Also mount the gate robot immediately (bootApp() does
+   not run while the auth gate is up). */
+function hardMountVolts(){
+ try{
+  var dock=document.getElementById("voltDock");
+  if(dock&&dock.parentNode!==document.body)document.body.appendChild(dock);
+  /* The gate has repeatedly ended up nested inside a modal in the markup.
+     Re-parent the container itself to <body> so it can never be trapped in a
+     display:none ancestor again. */
+  var g=document.getElementById("gate");
+  if(g&&g.parentNode!==document.body)document.body.appendChild(g);
+  var gate=document.getElementById("gateVolt");
+  if(gate&&g&&gate.parentNode!==g)g.appendChild(gate);
+  if(typeof mountVolts==="function")mountVolts();
+  if(dock){
+   dock.style.position="fixed";
+   dock.style.right="18px";
+   dock.style.bottom="18px";
+   dock.style.left="auto";
+   dock.style.top="auto";
+   dock.style.zIndex="60";
+  }
+ }catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hardMountVolts);
+else hardMountVolts();
+window.addEventListener("load",hardMountVolts);
+setTimeout(hardMountVolts,500);
+window.hardMountVolts=hardMountVolts;
+/* v22 · palette grid must exist even before a workspace is set up */
+try{if(typeof renderPal==="function")renderPal()}catch(e){}
+try{ if(typeof renderPal==="function" && !document.querySelector("#setPal .sw, #setPal .sw2c")) renderPal(); }catch(e){}
+/* renderPal() lives inside openSettings()'s flow but only needs PALS; build the
+   grid directly if it is still empty so the swatches exist on first paint. */
+/* ---- palette swatch grid: self-contained, runs after PALS exists ---- */
+function buildSwatches(){
+ var pal=document.getElementById("setPal");
+ if(!pal||!Array.isArray(window.PALS))return 0;
+ var cur=(S&&S.p)||"indigo";
+ pal.innerHTML=window.PALS.map(function(pp){
+  return '<button class="sw'+((cur===pp[0])?" on":"")+'" data-p="'+pp[0]+'" title="'+pp[1]+'" aria-label="'+pp[1]+' palette" style="background:linear-gradient(135deg,'+pp[2]+','+pp[3]+')"></button>';
+ }).join("");
+ Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(btn){
+  btn.onclick=function(){
+   try{S.p=btn.dataset.p;skin();save();}catch(e){}
+   Array.prototype.forEach.call(pal.querySelectorAll(".sw"),function(x){x.classList.toggle("on",x===btn)});
+   try{toast((window.PALS.find(function(x){return x[0]===S.p})||[])[1]||"Palette applied","gem")}catch(e){}
+  };
+ });
+ return pal.querySelectorAll(".sw").length;
+}
+window.buildSwatches=buildSwatches;
+function palTick(){try{buildSwatches()}catch(e){}}
+palTick();
+document.addEventListener("DOMContentLoaded",palTick);
+window.addEventListener("load",function(){palTick();setTimeout(palTick,60)});
 window.Volt={
  say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
@@ -3663,5 +4050,30 @@ window.addEventListener("load",function(){
 })();
 
 </script>
+<div class="gate hidden" id="gate">
+  <div class="gcard">
+    <div class="gbrand"><span class="logo">&#9670;</span><div><b>Command Center</b><small>CBSE Class 12 &middot; 2027</small></div></div>
+    <div class="gatevolt" id="gateVolt"></div>
+    <h1>Your board-prep workspace</h1>
+    <p class="gsub">Sign in to sync your syllabus progress, XP, streak and rank across every device you study on.</p>
+    <ul class="glist">
+      <li><span>&#9729;</span>Progress saved to the cloud automatically</li>
+      <li><span>&#127942;</span>Global XP leaderboard with anonymous mode</li>
+      <li><span>&#128293;</span>Streaks, ranks and badges that follow you</li>
+    </ul>
+    <button class="gbtn" id="gateGo">
+      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.3z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.4 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      <span>Continue with Google</span>
+    </button>
+    <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
+    <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
+    <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
+  </div>
+</div>
+
+
+
+<div class="voltdock" id="voltDock" aria-hidden="true"></div>
+
 </body>
 </html>
