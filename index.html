@@ -4023,10 +4023,29 @@ window.LB=LB;
 
 /* ---------- wiring ---------- */
 (function(){
- const go=document.getElementById("gateGo");if(go)go.onclick=()=>AuthUI.google();
- /* v27 FIX: keyboard activation + guard against double-binding */
- if(go)go.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();AuthUI.google()}});
- const ro=document.getElementById("gateRetry");if(ro)ro.onclick=()=>{AuthUI.stat("Retrying…");Cloud.init()};
+ /* v28 FIX — THE REAL BUG.
+   This wiring block lives in the main <script>, which executes BEFORE the
+   #gate markup at the end of <body>. So getElementById("gateGo") returned
+   null, the `if(go)` guard swallowed the failure, and the button was left
+   with NO click handler at all. That is why the sign-in button did nothing
+   and the message never changed.
+   Delegated listeners are attached to `document`, so they work regardless
+   of when the gate markup is parsed or re-parented. */
+ document.addEventListener("click",function(e){
+  const b=e.target.closest&&e.target.closest("#gateGo");
+  if(b){AuthUI.google()}
+ });
+ document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const a=document.activeElement;
+  if(a&&a.id==="gateGo"){e.preventDefault();AuthUI.google()}
+ });
+ /* also wire the retry link by delegation (same ordering trap) */
+ document.addEventListener("click",function(e){
+  const r=e.target.closest&&e.target.closest("#gateRetry");
+  if(r){AuthUI.stat("Retrying connection\u2026");Cloud.init()}
+ });
+ /* v28: retry is now delegated (see above) */
  const opt=document.getElementById("lbOpt");if(opt)opt.onchange=e=>LB.setOpt(e.target.value==="1");
  const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=()=>LB.toggleAnon();
  const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
@@ -4106,6 +4125,16 @@ window.LB=LB;
  function start(){try{Cloud.init()}catch(e){AuthUI.fail(Cloud.errText(e))}}
  document.addEventListener("DOMContentLoaded",start);
  window.addEventListener("load",start);
+ /* v28: if no session, make sure the gate is actually shown once it exists
+    in the DOM (the inline guard runs before the gate markup is parsed). */
+ window.addEventListener("load",function(){
+  setTimeout(function(){
+   try{
+    var has=false;try{has=!!localStorage.getItem("cc_session_v20")}catch(e){}
+    if(!(window.S&&window.S.stream)&&!has&&window.AuthUI)AuthUI.show();
+   }catch(e){}
+  },300);
+ });
 })();
 
 /* ---------- exit flush: queue is durable, so this is best-effort ---------- */
