@@ -943,32 +943,32 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
 /* ============================================================================
    SIGN-IN GATE — robot mascot (Volt) guards the Google sign-in
    ========================================================================== */
-#gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:clip;
+#gateRobot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:clip;
   background:radial-gradient(rgba(245,245,245,.06) 1.2px,transparent 1.3px) 0 0/24px 24px,#0e0e0e;
   transition:opacity .5s ease,visibility .5s ease}
-#gate.gone{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
-#gate .stage{display:flex;flex-direction:column;align-items:center;position:relative;width:min(430px,92vw)}
-#gate .gatecard{width:100%;margin-top:-14px;background:#141414;border:1px solid #1b1b1b;border-radius:2px;
+#gateRobot.gone{opacity:0!important;visibility:hidden!important;pointer-events:none!important;display:none!important}
+#gateRobot .stage{display:flex;flex-direction:column;align-items:center;position:relative;width:min(430px,92vw)}
+#gateRobot .gatecard{width:100%;margin-top:-14px;background:#141414;border:1px solid #1b1b1b;border-radius:2px;
   padding:30px 28px 26px;position:relative;color:#d0d0d0}
-#gate .gatecard h1{font-family:var(--fd);font-weight:400;font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;
+#gateRobot .gatecard h1{font-family:var(--fd);font-weight:400;font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;
   line-height:1.02;color:#f5f5f5;margin-bottom:6px}
-#gate .gatecard p.gsub{font-family:var(--fm);font-stretch:75%;font-size:12.5px;letter-spacing:.04em;
+#gateRobot .gatecard p.gsub{font-family:var(--fm);font-stretch:75%;font-size:12.5px;letter-spacing:.04em;
   text-transform:uppercase;color:#8e8e8e;margin-bottom:22px}
-#gate .gbtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;border-radius:2px;
+#gateRobot .gbtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;border-radius:2px;
   border:1px solid #d0d0d0;background:#d0d0d0;color:#0e0e0e;font-family:var(--fm);font-stretch:75%;font-weight:500;
   font-size:14px;letter-spacing:.05em;text-transform:uppercase;padding:15px 18px 14px;transition:.18s}
-#gate .gbtn:hover{background:#0000ff;border-color:#0000ff;color:#f5f5f5}
-#gate .gbtn svg{width:18px;height:18px;flex:0 0 auto}
-#gate .grule{border:0;border-top:1px solid #1b1b1b;margin:22px 0 16px}
-#gate .galt{display:flex;align-items:center;justify-content:space-between;gap:12px;
+#gateRobot .gbtn:hover{background:#0000ff;border-color:#0000ff;color:#f5f5f5}
+#gateRobot .gbtn svg{width:18px;height:18px;flex:0 0 auto}
+#gateRobot .grule{border:0;border-top:1px solid #1b1b1b;margin:22px 0 16px}
+#gateRobot .galt{display:flex;align-items:center;justify-content:space-between;gap:12px;
   font-family:var(--fm);font-stretch:75%;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#8e8e8e}
-#gate .galt a{color:#d0d0d0;text-decoration:none;border-bottom:1px solid #1b1b1b;padding-bottom:2px}
-#gate .galt a:hover{color:#0000ff;border-color:#0000ff}
-#gate .gfoot{font-family:var(--fm);font-stretch:75%;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+#gateRobot .galt a{color:#d0d0d0;text-decoration:none;border-bottom:1px solid #1b1b1b;padding-bottom:2px}
+#gateRobot .galt a:hover{color:#0000ff;border-color:#0000ff}
+#gateRobot .gfoot{font-family:var(--fm);font-stretch:75%;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
   color:#575757;margin-top:16px;text-align:center}
 
 /* ---- robot skin (recoloured to the repair-shop palette) ---- */
-#gate{
+#gateRobot{
   --paper: #0e0e0e;
   --ink: #f5f5f5;
   --accent: #0000ff;
@@ -983,16 +983,16 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   --line: 2px solid #1b1b1b;
   --turn: 0.65s cubic-bezier(0.5, -0.3, 0.25, 1.35);
 }
-#gate *{
+#gateRobot *{
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
-#gate .gbody{
+#gateRobot .gbody{
   font-family: "Sora", "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
 }
-#gate .scene{
+#gateRobot .scene{
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
@@ -1004,13 +1004,13 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     radial-gradient(rgba(35, 37, 45, 0.07) 1.2px, transparent 1.3px) 0 0 / 24px 24px,
     var(--paper);
 }
-#gate .stage{
+#gateRobot .stage{
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
 }
-#gate /* robot */
+#gateRobot /* robot */
 .robot{
   position: relative;
   z-index: 1;
@@ -1026,7 +1026,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: translateY(-5px);
   }
 }
-#gate /* antenna */
+#gateRobot /* antenna */
 .antenna{
   position: absolute;
   top: -32px;
@@ -1037,13 +1037,13 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   align-items: center;
   z-index: 2;
 }
-#gate .antenna-rod{
+#gateRobot .antenna-rod{
   width: 4px;
   height: 22px;
   background: var(--ink);
   border-radius: 2px;
 }
-#gate .antenna-tip{
+#gateRobot .antenna-tip{
   width: 15px;
   height: 15px;
   border-radius: 50%;
@@ -1054,7 +1054,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   position: relative;
   animation: bob 2.4s ease-in-out infinite;
 }
-#gate .antenna-tip::after{
+#gateRobot .antenna-tip::after{
   content: "";
   position: absolute;
   top: 2px;
@@ -1072,14 +1072,14 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: translateY(-2.5px);
   }
 }
-#gate .robot[data-mood="excited"] .antenna-tip{
+#gateRobot .robot[data-mood="excited"] .antenna-tip{
   animation-duration: 0.4s;
   background: var(--yellow);
 }
-#gate .robot[data-mood="success"] .antenna-tip{
+#gateRobot .robot[data-mood="success"] .antenna-tip{
   background: var(--teal);
 }
-#gate /* head */
+#gateRobot /* head */
 .head3d{
   width: 152px;
   height: 140px;
@@ -1093,25 +1093,25 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   transition: transform 0.25s ease-out;
   will-change: transform;
 }
-#gate .is-hyped .head3d{
+#gateRobot .is-hyped .head3d{
   --hy: 5px;
   --hsc: 1.04;
 }
-#gate .is-pressed .head3d{
+#gateRobot .is-pressed .head3d{
   --hy: 9px;
   --hsc: 0.94;
 }
-#gate .head{
+#gateRobot .head{
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
   transition: transform var(--turn);
 }
-#gate .is-turned .head{
+#gateRobot .is-turned .head{
   transform: rotateY(180deg);
 }
-#gate .is-spinning .head{
+#gateRobot .is-spinning .head{
   animation: victory 0.9s ease-in-out;
 }
 @keyframes victory {
@@ -1119,7 +1119,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: rotateY(360deg);
   }
 }
-#gate .ear{
+#gateRobot .ear{
   position: absolute;
   top: 48px;
   width: 16px;
@@ -1129,13 +1129,13 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   border-radius: 8px;
   transform: translateZ(0);
 }
-#gate .ear--l{
+#gateRobot .ear--l{
   left: -10px;
 }
-#gate .ear--r{
+#gateRobot .ear--r{
   right: -10px;
 }
-#gate .face{
+#gateRobot .face{
   position: absolute;
   inset: 0;
   border-radius: 34px;
@@ -1144,16 +1144,16 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   background: var(--shell);
   border: var(--line);
 }
-#gate .face--front{
+#gateRobot .face--front{
   box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.16);
 }
-#gate .face--back{
+#gateRobot .face--back{
   box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.16);
   transform: rotateY(180deg);
   display: grid;
   place-items: center;
 }
-#gate /* face */
+#gateRobot /* face */
 .visor{
   position: absolute;
   inset: 22px 16px 20px;
@@ -1166,23 +1166,23 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   gap: 13px;
   overflow: hidden;
 }
-#gate .eyes{
+#gateRobot .eyes{
   display: flex;
   gap: 28px;
   transform: translate(var(--lx, 0px), var(--ly, 0px));
   transition: transform 0.18s ease-out;
 }
-#gate .eyes.blink .eye{
+#gateRobot .eyes.blink .eye{
   transform: scaleY(0.08);
 }
-#gate .eye{
+#gateRobot .eye{
   width: 19px;
   height: 25px;
   border-radius: 9px;
   background: var(--eye);
   transition: all 0.22s ease;
 }
-#gate [data-mood="happy"] .eye, #gate [data-mood="success"] .eye{
+#gateRobot [data-mood="happy"] .eye, #gateRobot [data-mood="success"] .eye{
   width: 25px;
   height: 12px;
   background: transparent;
@@ -1190,12 +1190,12 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   border-bottom: none;
   border-radius: 25px 25px 0 0;
 }
-#gate [data-mood="excited"] .eye{
+#gateRobot [data-mood="excited"] .eye{
   transform: scale(1.2);
   border-radius: 50%;
   height: 21px;
 }
-#gate [data-mood="pressed"] .eye{
+#gateRobot [data-mood="pressed"] .eye{
   width: 24px;
   height: 12px;
   background: transparent;
@@ -1203,7 +1203,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   border-top: none;
   border-radius: 0 0 24px 24px;
 }
-#gate .cheek{
+#gateRobot .cheek{
   position: absolute;
   top: 59%;
   width: 15px;
@@ -1213,48 +1213,48 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-#gate .cheek--l{
+#gateRobot .cheek--l{
   left: 15px;
 }
-#gate .cheek--r{
+#gateRobot .cheek--r{
   right: 15px;
 }
-#gate [data-mood="happy"] .cheek, #gate [data-mood="excited"] .cheek, #gate [data-mood="pressed"] .cheek, #gate [data-mood="success"] .cheek{
+#gateRobot [data-mood="happy"] .cheek, #gateRobot [data-mood="excited"] .cheek, #gateRobot [data-mood="pressed"] .cheek, #gateRobot [data-mood="success"] .cheek{
   opacity: 0.9;
 }
-#gate .mouth{
+#gateRobot .mouth{
   width: 15px;
   height: 5px;
   border-radius: 4px;
   background: var(--eye);
   transition: all 0.25s ease;
 }
-#gate [data-mood="watching"] .mouth{
+#gateRobot [data-mood="watching"] .mouth{
   width: 9px;
   height: 9px;
   border-radius: 50%;
 }
-#gate [data-mood="happy"] .mouth{
+#gateRobot [data-mood="happy"] .mouth{
   width: 30px;
   height: 12px;
   border-radius: 0 0 16px 16px;
 }
-#gate [data-mood="excited"] .mouth{
+#gateRobot [data-mood="excited"] .mouth{
   width: 22px;
   height: 16px;
   border-radius: 0 0 13px 13px;
 }
-#gate [data-mood="pressed"] .mouth{
+#gateRobot [data-mood="pressed"] .mouth{
   width: 27px;
   height: 15px;
   border-radius: 0 0 14px 14px;
 }
-#gate [data-mood="success"] .mouth{
+#gateRobot [data-mood="success"] .mouth{
   width: 38px;
   height: 17px;
   border-radius: 0 0 20px 20px;
 }
-#gate /* back of the head + password meter */
+#gateRobot /* back of the head + password meter */
 .panel{
   width: 116px;
   padding: 12px 10px 10px;
@@ -1265,49 +1265,49 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   align-items: center;
   gap: 8px;
 }
-#gate .panel-lights{
+#gateRobot .panel-lights{
   display: flex;
   gap: 6px;
 }
-#gate .panel-lights i{
+#gateRobot .panel-lights i{
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
   animation: bob 1.8s ease-in-out infinite;
 }
-#gate .panel-lights i:nth-child(2){
+#gateRobot .panel-lights i:nth-child(2){
   animation-delay: 0.3s;
   background: var(--yellow);
 }
-#gate .panel-lights i:nth-child(3){
+#gateRobot .panel-lights i:nth-child(3){
   animation-delay: 0.6s;
   background: var(--teal);
 }
-#gate .meter{
+#gateRobot .meter{
   display: flex;
   gap: 5px;
 }
-#gate .meter i{
+#gateRobot .meter i{
   width: 15px;
   height: 20px;
   border-radius: 4px;
   background: #3b3e49;
   transition: background 0.25s ease;
 }
-#gate .meter[data-lvl="1"] i.on{
+#gateRobot .meter[data-lvl="1"] i.on{
   background: #ff5c4d;
 }
-#gate .meter[data-lvl="2"] i.on{
+#gateRobot .meter[data-lvl="2"] i.on{
   background: #ff9f43;
 }
-#gate .meter[data-lvl="3"] i.on{
+#gateRobot .meter[data-lvl="3"] i.on{
   background: var(--yellow);
 }
-#gate .meter[data-lvl="4"] i.on{
+#gateRobot .meter[data-lvl="4"] i.on{
   background: var(--teal);
 }
-#gate .panel-label{
+#gateRobot .panel-label{
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -1317,7 +1317,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   color: var(--paper);
   white-space: nowrap;
 }
-#gate /* speech bubble */
+#gateRobot /* speech bubble */
 .bubble{
   position: absolute;
   bottom: calc(100% + 16px);
@@ -1337,7 +1337,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   box-shadow: 3px 3px 0 rgba(35, 37, 45, 0.9);
   z-index: 3;
 }
-#gate .bubble::after{
+#gateRobot .bubble::after{
   content: "";
   position: absolute;
   top: calc(100% - 5px);
@@ -1349,7 +1349,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   border-bottom: var(--line);
   transform: translateX(-50%) rotate(45deg);
 }
-#gate .bubble.pop{
+#gateRobot .bubble.pop{
   animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes pop {
@@ -1360,7 +1360,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: translateX(-50%) scale(1);
   }
 }
-#gate /* form card */
+#gateRobot /* form card */
 .card{
   position: relative;
   z-index: 2;
@@ -1371,7 +1371,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   padding: 36px 28px 40px;
   box-shadow: 8px 9px 0 rgba(35, 37, 45, 0.9);
 }
-#gate .hand{
+#gateRobot .hand{
   position: absolute;
   top: -16px;
   width: 44px;
@@ -1395,16 +1395,16 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   z-index: 3;
   transition: transform 0.25s ease;
 }
-#gate .hand--l{
+#gateRobot .hand--l{
   left: 36px;
 }
-#gate .hand--r{
+#gateRobot .hand--r{
   right: 36px;
 }
-#gate .is-hyped ~ .card .hand{
+#gateRobot .is-hyped ~ .card .hand{
   transform: translateY(-3px) scaleY(1.08);
 }
-#gate .foot{
+#gateRobot .foot{
   position: absolute;
   bottom: -26px;
   width: 54px;
@@ -1415,20 +1415,20 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   box-shadow: inset 0 -9px 0 rgba(35, 37, 45, 0.12);
   z-index: -1;
 }
-#gate .foot--l{
+#gateRobot .foot--l{
   left: 62px;
 }
-#gate .foot--r{
+#gateRobot .foot--r{
   right: 62px;
 }
-#gate .title{
+#gateRobot .title{
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.2px;
   text-align: center;
   margin-bottom: 24px;
 }
-#gate .field{
+#gateRobot .field{
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1441,22 +1441,22 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   cursor: text;
 }
-#gate .field:focus-within{
+#gateRobot .field:focus-within{
   border-color: var(--ink);
   box-shadow: 3px 3px 0 var(--accent);
   transform: translate(-1px, -1px);
 }
-#gate .field-icon{
+#gateRobot .field-icon{
   width: 19px;
   height: 19px;
   fill: var(--muted);
   flex: none;
   transition: fill 0.18s ease;
 }
-#gate .field:focus-within .field-icon{
+#gateRobot .field:focus-within .field-icon{
   fill: var(--ink);
 }
-#gate .field input{
+#gateRobot .field input{
   flex: 1;
   min-width: 0;
   border: none;
@@ -1467,11 +1467,11 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   font-weight: 600;
   color: var(--ink);
 }
-#gate .field input::placeholder{
+#gateRobot .field input::placeholder{
   color: var(--muted);
   font-weight: 500;
 }
-#gate .peek{
+#gateRobot .peek{
   border: none;
   background: none;
   padding: 4px;
@@ -1480,19 +1480,19 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   display: grid;
   place-items: center;
 }
-#gate .peek svg{
+#gateRobot .peek svg{
   width: 20px;
   height: 20px;
   fill: var(--muted);
   transition: fill 0.18s ease;
 }
-#gate .peek:hover svg, #gate .peek[aria-pressed="true"] svg{
+#gateRobot .peek:hover svg, #gateRobot .peek[aria-pressed="true"] svg{
   fill: var(--ink);
 }
-#gate .peek:focus-visible{
+#gateRobot .peek:focus-visible{
   outline: 2px solid var(--ink);
 }
-#gate /* login button */
+#gateRobot /* login button */
 .btn{
   position: relative;
   width: 100%;
@@ -1514,26 +1514,26 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   box-shadow: 4px 5px 0 rgba(35, 37, 45, 0.9);
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background 0.25s ease;
 }
-#gate .btn:hover, #gate .btn:focus-visible{
+#gateRobot .btn:hover, #gateRobot .btn:focus-visible{
   transform: translate(-2px, -2px);
   background: var(--accent-deep);
   box-shadow: 7px 8px 0 rgba(35, 37, 45, 0.9);
 }
-#gate .btn:active{
+#gateRobot .btn:active{
   transform: translate(3px, 4px);
   box-shadow: 0 0 0 rgba(35, 37, 45, 0.9);
 }
-#gate .btn:focus-visible{
+#gateRobot .btn:focus-visible{
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-#gate .btn-bolt{
+#gateRobot .btn-bolt{
   display: inline-block;
   opacity: 0;
   transform: translateX(-10px) scale(0.4) rotate(-30deg);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-#gate .btn:hover .btn-bolt, #gate .btn:focus-visible .btn-bolt{
+#gateRobot .btn:hover .btn-bolt, #gateRobot .btn:focus-visible .btn-bolt{
   opacity: 1;
   transform: none;
   animation: bolt-jitter 0.4s ease-in-out infinite;
@@ -1546,10 +1546,10 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: rotate(7deg) scale(1.2);
   }
 }
-#gate .btn.is-success{
+#gateRobot .btn.is-success{
   background: var(--teal);
 }
-#gate /* error shake */
+#gateRobot /* error shake */
 .card.shake{
   animation: shake 0.4s ease;
 }
@@ -1567,7 +1567,7 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
     transform: translateX(-3px);
   }
 }
-#gate /* confetti */
+#gateRobot /* confetti */
 .confetti{
   position: absolute;
   width: 10px;
@@ -1578,30 +1578,30 @@ header{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-fil
   pointer-events: none;
   z-index: 10;
 }
-@media (max-width: 560px) {#gate .scene{
+@media (max-width: 560px) {#gateRobot .scene{
     padding-top: 96px;
   }
-#gate .bubble{
+#gateRobot .bubble{
     max-width: 210px;
     font-size: 12.5px;
   }}
-@media (prefers-reduced-motion: reduce) {#gate .robot, #gate .antenna-tip, #gate .panel-lights i, #gate .btn:hover .btn-bolt, #gate .is-spinning .head, #gate .bubble.pop{
+@media (prefers-reduced-motion: reduce) {#gateRobot .robot, #gateRobot .antenna-tip, #gateRobot .panel-lights i, #gateRobot .btn:hover .btn-bolt, #gateRobot .is-spinning .head, #gateRobot .bubble.pop{
     animation: none;
   }
-#gate .head{
+#gateRobot .head{
     transition-duration: 0.01s;
   }
-#gate .eyes{
+#gateRobot .eyes{
     transition: none;
   }}/* neutralise the standalone page background: the gate supplies its own */
 #gate .scene{min-height:0;padding:0;background:none;display:block}
 
 </style>
 </head>
-</head>
+
 <body data-theme="light" data-p="indigo">
 <!-- ===== SIGN-IN GATE: Volt the robot mascot guards the Google sign-in ===== -->
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+<div id="gateRobot" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="stage">
     <div class="robot" id="robot" data-mood="idle">
       <div class="bubble" id="bubble" role="status" aria-live="polite"><span id="bubbleText">Hi. I'm Volt. I guard this form.</span></div>
@@ -3841,6 +3841,9 @@ const Cloud={
      this.user=u;this.uid=u.uid;
      /* v13: remember the session so the NEXT reload shows the loader too. */
      try{if(window.BootLoader)BootLoader.setSessionHint()}catch(e){}
+     /* v16: let the robot gate play its success animation now that the
+        real Google user is confirmed. */
+     try{if(window.voltGrant)window.voltGrant((u.displayName||'').split(' ')[0]||'Scholar')}catch(e){}
      /* v13: if the loader did not start at parse time (state not yet in
         memory), start it now - this is the plain-reload path. */
      try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
@@ -4213,13 +4216,26 @@ window.Cloud=Cloud;
 const AuthUI={
  booted:false,
  show(){
-  if(this.booted)return;this.booted=true;
+  /* v16 FIX: the booted latch made show() a no-op after the first call,
+     so a sign-out could never bring the gate back. It is now idempotent. */
+  this.booted=true;
   document.body.classList.add("locked");
-  const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
+  const rg=document.getElementById("gateRobot");
+  const g=document.getElementById("gate");
+  /* v16: the robot gate is the visible one. Only fall back to the card gate
+     when the robot gate is absent or already dismissed. */
+  if(rg&&!rg.classList.contains("gone")){
+   rg.classList.remove("hidden");rg.classList.remove("gone");
+   /* v16 FIX: the card gate must stay hidden while the robot gate owns
+      the screen, or it paints over it and swallows the click. */
+   if(g)g.classList.add("hidden");
+  }else if(g)g.classList.remove("hidden");
   this.stat("Sign in with your school Google account to continue.");
  },
  hide(){
   const g=document.getElementById("gate");if(g)g.classList.add("hidden");
+  const rg=document.getElementById("gateRobot");if(rg)rg.classList.add("gone");
+  const cg=document.getElementById("gate");if(cg)cg.classList.add("hidden");
   document.body.classList.remove("locked");
  },
  stat(m,kind){
@@ -4901,7 +4917,7 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
 <script>
 /* ===== v13 · Volt gate: robot mascot + Google sign-in ===================== */
 (function(){
-  var gate=document.getElementById('gate'); if(!gate) return;
+  var gate=document.getElementById('gateRobot'); if(!gate) return;
   var robot=document.getElementById('robot'), eyes=document.getElementById('eyes'),
       bubble=document.getElementById('bubble'), bubbleText=document.getElementById('bubbleText'),
       meter=document.getElementById('meter'), panelLabel=document.getElementById('panelLabel'),
@@ -4997,7 +5013,9 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
         setTimeout(function(){robot.classList.remove('is-spinning')},950);confetti()}
     },420);
     setTimeout(function(){
-      try{localStorage.setItem(USER_KEY,JSON.stringify({name:name||'',provider:'google',at:Date.now()}))}catch(e){}
+      /* v16 FIX: no fake session flag. Firebase Auth already persists the
+         real session; a local flag here made the app *look* signed in
+         while Cloud.user stayed null. */
       gate.classList.add('gone');
       /* the app's own chrome is blurred + inert while body.locked is set;
          our custom gate must clear it or the dashboard stays unusable. */
@@ -5008,13 +5026,28 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
     },1750);
   }
 
+  /* v16 FIX: this button used to fake a 1.5s "sign-in" and write a local
+     cc_v13_user flag without ever calling Firebase. It now drives the real
+     Google popup; the success animation is triggered by Cloud's auth state. */
   gbtn.addEventListener('click',function(){
     if(done)return;
     setMeter(1);say('Connecting to Google\u2026');
-    setTimeout(function(){setMeter(2);say('Verifying that you are, in fact, you.')},520);
-    setTimeout(function(){setMeter(3);say('Credentials look excellent.')},1050);
-    setTimeout(function(){enter('Scholar')},1500);
+    var t1=setTimeout(function(){setMeter(2);say('Verifying that you are, in fact, you.')},520);
+    var t2=setTimeout(function(){setMeter(3);say('Credentials look excellent.')},1050);
+    window.__voltTimers=[t1,t2];
+    try{
+      if(window.AuthUI&&typeof AuthUI.google==='function')AuthUI.google();
+      else{clearTimeout(t1);clearTimeout(t2);setMeter(0);
+           say('Sign-in is still loading. Give it a second and try again.');}
+    }catch(e){clearTimeout(t1);clearTimeout(t2);setMeter(0);
+      say('Could not reach Google. Check your connection and retry.');}
   });
+  /* Called by the app once Firebase actually reports a signed-in user. */
+  window.voltGrant=function(name){
+    if(done)return;
+    if(window.__voltTimers){window.__voltTimers.forEach(clearTimeout);window.__voltTimers=null;}
+    enter(name||'Scholar');
+  };
   /* Google is the only way in — no guest, no anonymous, no email/password. */
   document.body.classList.add('gated');
   window.VoltGate={open:function(){gate.classList.remove('gone');document.body.classList.add('gated')},
