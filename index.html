@@ -1487,19 +1487,19 @@ html.gpu-lite .pqautobadge,html.gpu-lite .pqopt.pick,html.gpu-lite .pqitem.done 
 
 
 /* ═══ v33 · AMBIENT STARS (calmed: smaller, fewer, subtler) ═══ */
-#starfield{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important}
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important}
 #starfield,#starfield *{background:none!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important;filter:none!important;mix-blend-mode:normal!important}
-#starfield .st{position:absolute;color:#fff;opacity:0;background:none!important;
+#starfield .st{position:absolute;color:#fff;opacity:0;background:none!important;text-shadow:0 0 6px currentColor;
  will-change:transform,opacity;
  animation:stw 16s ease-in-out infinite}
-#starfield .st.g{color:#c9cfda}
+#starfield .st.g{color:#8fa0bd}
 #starfield .st.b{color:#ffffff}
 @keyframes stw{
  0%,100%{opacity:0;transform:translateY(0) scale(.9)}
- 50%{opacity:.13;transform:translateY(-2px) scale(1)}
+ 50%{opacity:.5;transform:translateY(-2px) scale(1)}
 }
 #starfield .tw{animation:twk 14s ease-in-out infinite}
-@keyframes twk{0%,100%{opacity:.04}50%{opacity:.16}}
+@keyframes twk{0%,100%{opacity:.18}50%{opacity:.55}}
 /* mascot drag */
 .volt{cursor:grab;touch-action:none}
 .volt.is-dragging{cursor:grabbing;transition:none!important}
@@ -1972,7 +1972,7 @@ html.gpu-lite .pqautobadge,html.gpu-lite .pqopt.pick,html.gpu-lite .pqitem.done 
         </div>
       </div>
       <div class="setgrp">
-        <div class="setgl">Colour palette <span class="setglh">14 options</span></div>
+        <div class="setgl">Colour palette <span class="setglh">8 options</span></div>
         <div class="pal2" id="setPal"></div>
       </div>
     </section>
@@ -5973,7 +5973,7 @@ document.addEventListener("input",function(e){
   if(!dragging)return;
   var pt=e.touches?e.touches[0]:e;
   var dx=pt.clientX-sx, dy=pt.clientY-sy;
-  if(Math.abs(dx)>3||Math.abs(dy)>3){ if(longPress&&!lpFired){clearTimeout(longPress);longPress=null;} }
+  if(Math.abs(dx)>6||Math.abs(dy)>6){ if(longPress&&!lpFired){clearTimeout(longPress);longPress=null;} }
   var d=dock(); if(!d)return;
   var w=d.offsetWidth||74, hh=d.offsetHeight||88;
   var nx=Math.min(window.innerWidth-w-6,Math.max(6,ox+dx));
@@ -6102,12 +6102,12 @@ window.addEventListener("load",function(){
 (function(){
  function build(){
   var f=document.getElementById("starfield");if(!f)return;
-  var n=Math.max(4,Math.round(window.innerWidth*window.innerHeight/260000));
-  n=Math.min(n,9);
+  var n=Math.max(8,Math.round(window.innerWidth*window.innerHeight/90000));
+  n=Math.min(n,26);
   var frag="";
   for(var i=0;i<n;i++){
    var cls=Math.random()<.4?"g":"";
-   var sz=(Math.random()<.5?3:4);
+   var sz=(Math.random()<.5?4:5);
    var top=(Math.random()*100).toFixed(2), left=(Math.random()*100).toFixed(2);
    var d=(Math.random()*11).toFixed(2);
    frag+='<span class="st '+cls+'" style="top:'+top+'%;left:'+left+'%;font-size:'+sz+'px;animation-delay:-'+d+'s">'+(Math.random()<.5?"\u2605":"\u2726")+'</span>';
