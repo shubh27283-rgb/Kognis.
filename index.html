@@ -5429,6 +5429,7 @@ window.fmRender=fmRender;
 })();
 
 </script>
+<script src="bank.js"></script>
 <script>
 
 /* ==========================================================================
@@ -5456,7 +5457,7 @@ function fcBuild(){
  if(!FC.sub&&subs.length)FC.sub=subs[0].code;
  var list=subs.filter(function(s){return s.code===FC.sub});
  if(!list.length)list=subs;
-
+ var BANK=window.FC_BANK||{};
  list.forEach(function(s){
   var chs=Object.keys((S.chapters&&S.chapters[s.code])||{});
   chs.forEach(function(ch){
@@ -5468,6 +5469,15 @@ function fcBuild(){
     a:"Revision progress: "+stages+"/4 stages done.\n\n"+
       (stages===4?"Mastered — keep it warm with a weekly review.":
        "Next stage: "+(window.STAGES?window.STAGES[stages]:"continue the plan")+".")
+   });
+   /* bank cards for this chapter */
+   var cards=(BANK[s.code]&&BANK[s.code][ch])||[];
+   cards.forEach(function(cd,i){
+    out.push({
+     id:(window.srsId?window.srsId("b",s.code,ch,i):"b:"+s.code+"|"+ch+"|"+i),
+     sub:s.code,subName:s.name,ch:ch,kind:"Q&A",
+     q:cd[0],a:cd[1]
+    });
    });
   });
  });
@@ -5489,7 +5499,6 @@ function fcBuild(){
    q:(c&&c[0])||"",a:(c&&c[1])||""
   });
  });
-
  /* chapter filter */
  if(FC.ch&&FC.ch!=="__all"){
   out=out.filter(function(x){return x.ch===FC.ch});
