@@ -951,20 +951,6 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
  transform:translateX(-50%) rotate(45deg)}
 .volt-bubble.pop{animation:voltPop .3s cubic-bezier(.34,1.56,.64,1)}
 @keyframes voltPop{from{transform:translateX(-50%) scale(.8)}to{transform:translateX(-50%) scale(1)}}
-/* docked companion on the Overview page */
-.volt-dock{position:fixed;right:16px;bottom:16px;z-index:38;display:flex;flex-direction:column;
- align-items:center;gap:4px;pointer-events:none}
-.volt-dock>*{pointer-events:auto}
-.volt-dock .volt{cursor:pointer}
-.volt-dock .volt-hint{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
- color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;
- padding:3px 9px;opacity:0;transition:opacity .2s}
-.volt-dock:hover .volt-hint{opacity:1}
-@media(max-width:620px){
- .volt-dock{right:10px;bottom:10px}
- .volt-dock .volt--sm{--vw:60px;--vh:56px}
- .volt-bubble{font-size:11.5px;padding:7px 11px}
-}
 /* gate + loader variants */
 .gate .volt,.blcard .volt{margin:0 auto 6px}
 .gate .volt-bubble{bottom:calc(100% + 12px)}
@@ -1202,7 +1188,7 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="two">
     <div class="card" id="tcard">
       <h2 id="h-tm">Focus &amp; mock timer</h2>
-      <div id="voltFocus" style="display:flex;justify-content:center;margin:4px 0 6px"></div>
+      
       <button class="ib fsb" id="fsBtn" title="Full screen">⛶</button>
       <div class="tbody">
         <div class="mode">
@@ -1280,35 +1266,6 @@ html.gpu-lite .volt.is-spinning .volt-head{animation:none!important}
   <div class="card"><h2 id="h-cal">Study streak · last 21 days</h2><div class="cal" id="cal"></div><p class="hint" style="margin:12px 0 0">One stage, task, flashcard or focus block lights up the day.</p></div>
   <div class="card"><h2 id="h-bd">Badges <span class="n" id="bdCount">0</span></h2><div class="bgrid" id="badges"></div></div>
 </section>
-</div>
-
-<div class="volt-dock" id="voltDock" aria-hidden="false">
-  <div class="volt volt--sm" data-volt="1" data-mood="idle" data-sfx="" role="img" aria-label="Volt, your study companion robot">
-  <div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Tap me. I react to everything you do.</span></div>
-  <div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>
-  <div class="volt-body">
-    <div class="volt-head3d">
-      <div class="volt-head">
-        <span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>
-        <div class="volt-face volt-face--front">
-          <div class="volt-visor">
-            <div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>
-            <span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>
-            <span class="volt-mouth"></span>
-          </div>
-        </div>
-        <div class="volt-face volt-face--back">
-          <div class="volt-panel">
-            <span class="volt-lights"><i></i><i></i><i></i></span>
-            <div class="volt-meter"><i></i><i></i><i></i><i></i></div>
-            <p class="volt-label">NOT LOOKING</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-  <span class="volt-hint">Volt</span>
 </div>
 
 <section id="v-lb" class="view hidden">
@@ -3315,18 +3272,58 @@ const Cloud={
   const api=this.api;
   const ref=api.doc(this.db,"users",u.uid);
   let snap=null;
-  try{snap=await api.getDoc(ref)}catch(e){}
+  this._cloudReadFailed=false;
+  try{snap=await api.getDoc(ref)}catch(e){this._cloudReadFailed=true}
   let cloud=null;
   if(snap&&snap.exists()){
    const dd=snap.data();
-   if(dd&&dd.c&&!dd.state)cloud=await decodeState(dd.c);
+   /* v19 CRITICAL FIX ----------------------------------------------------
+      A doc written by _doPush() carries {c:{enc,data}, rev, ...} and NO
+      `state` field. decodeState() can legitimately return null (gzip
+      unavailable, truncated base64, corrupt record). The old code assigned
+      that null straight to `cloud`, which then looked identical to "this
+      account has no cloud data" - so a brand-new browser fell through to its
+      own empty localStorage and the user saw zero progress on a device that
+      had never studied. That is the reported bug.
+      Now: a decode failure is retried once, and if it still fails we set
+      _cloudReadFailed so the caller treats it as an unreadable cloud copy
+      (retry later) instead of an empty one. */
+   if(dd&&dd.c){
+    cloud=await decodeState(dd.c);
+    if(!cloud){try{cloud=await decodeState(dd.c)}catch(e){}}
+    if(!cloud){
+     /* last resort: some writers stored a raw JSON string in c.data */
+     try{
+      const raw=dd.c&&dd.c.data;
+      if(raw&&typeof raw==="string"&&raw.charAt(0)==="{"){
+       cloud=unpackState(JSON.parse(raw));
+      }
+     }catch(e){}
+    }
+    if(!cloud)this._cloudReadFailed=true;
+   }
    else if(dd&&dd.state)cloud=dd.state;
   }
   const mirror=this.mirrorRead();
   const localHas=S&&S.stream;
+  /* v18 CLOUD-FIRST FIX ----------------------------------------------------
+     Precedence is now strictly:  cloud doc  >  local  >  mirror.
+     The old order was already cloud-first, but it only ever considered the
+     cloud doc to be "the cloud" when it decoded to a truthy object. If the
+     read failed (offline, rules, transient error) the code silently fell
+     through to localStorage and the user's browser copy became the source of
+     truth for the whole session - the reported "relies on browser storage".
+     We now distinguish "no cloud doc exists" from "could not read the cloud
+     doc", and we only fall back to local storage in the second case, while
+     flagging it so the next successful read repairs the state. */
   let chosen=null,src="";
+  /* v19: a cloud doc that EXISTS but failed to decode must not be treated as
+     "no cloud data". We only fall back to local/mirror when the read genuinely
+     failed or the account truly has no document yet. */
   if(cloud){chosen=cloud;src="cloud"}
-  else if(localHas){chosen=S;src="local"}
+  else if(this._cloudReadFailed&&localHas){chosen=S;src="local-offline"}
+  else if(this._cloudReadFailed&&mirror&&mirror.stream){chosen=mirror;src="mirror-offline"}
+  else if(localHas&&!this._cloudReadFailed){chosen=S;src="local"}
   else if(mirror&&mirror.stream){chosen=mirror;src="mirror"}
   if(chosen){
    S=Object.assign(blank(),chosen);window.S=S;
@@ -3351,7 +3348,14 @@ const Cloud={
    const rs=await api.getDoc(api.doc(this.db,"users",u.uid));
    if(rs&&rs.exists()){const rd=rs.data()||{};if(typeof rd.rev==="number"&&rd.rev>0){this.rev=rd.rev;this._lastWrittenRev=rd.rev;this._appliedRev=rd.rev}}
   }catch(e){}
-  try{const lr=parseInt(STORE.get("acc_board_2027_rev")||"0",10);if(!isNaN(lr)&&lr>this.rev)this.rev=lr}catch(e){}
+  /* v18 CLOUD-FIRST FIX: the revision counter must NEVER be seeded from
+     localStorage. A device that had been used offline kept a high local rev,
+     which then outranked the server copy in the R-DB-7 guard below - so the
+     app rejected the cloud state as "stale" and pushed its browser copy up
+     instead. The cloud revision is now the only authority; a local counter is
+     a fallback used ONLY when the server doc does not exist yet. */
+  try{const lr=parseInt(STORE.get("acc_board_2027_rev")||"0",10);
+      if(this.rev==null&&!isNaN(lr)&&lr>0)this.rev=lr}catch(e){}
   this._revKnown=true;
   this.watch(u.uid);
   this.publish();
@@ -3494,6 +3498,14 @@ async push(force){this.schedPush(force)},
     ------------------------------------------------------------------------------ */
  async _doPush(force){
   if(!this.user||!this.db)return;
+  /* v19 CRITICAL FIX ------------------------------------------------------
+     On a brand-new browser the app boots from an empty localStorage copy and
+     render()->save()->touch() can schedule a push BEFORE begin() has finished
+     reading the cloud document. That push would overwrite the user's real
+     cloud progress with an empty workspace - the "no progress on a different
+     browser" symptom, made permanent.
+     No write may happen until the first cloud read has completed. */
+  if(!this._revKnown&&!force){this._queued=true;return}
   if(this.syncing){this._queued=true;return}
   if(!this.dirty&&!force)return;
   const api=this.api,uid=this.uid;
@@ -3523,6 +3535,9 @@ async push(force){this.schedPush(force)},
     srv=snap&&snap.exists()?snap.data():null;
     if(srv&&typeof srv.rev==="number")this._revKnown=true;
    }
+   /* v18 CLOUD-FIRST: compare against the server revision only. myRev is a
+      local counter; if it is ahead of the server we are the stale device and
+      must adopt the cloud copy rather than overwrite it. */
    if(srv&&typeof srv.rev==="number"&&srv.rev>myRev&&!force){
     /* v16: only a STRICTLY newer server copy wins. The old `>myRev-1` test
        also matched our own echoed write and bounced every push once. */
@@ -5279,26 +5294,7 @@ document.addEventListener("input",function(e){
 
 /* ---- boot greeting + Focus-page mount ---- */
 window.addEventListener("load",function(){
- setTimeout(function(){
-  const v=document.querySelector(".volt-dock .volt");
-  if(v&&!v.classList.contains("is-turned"))voltSay(voltPick(VOLT_LINES.hello));
- },1400);
- const slot=document.getElementById("voltFocus");
- if(slot&&!slot.dataset.done){
-  slot.dataset.done="1";
-  slot.innerHTML='<div class="volt volt--md" data-volt="1" data-mood="idle" role="img" aria-label="Volt, your study companion robot">'+
-   '<div class="volt-bubble" role="status" aria-live="polite"><span class="volt-bubble-txt">Pick a mode. I\'ll watch the clock.</span></div>'+
-   '<div class="volt-antenna" aria-hidden="true"><span class="volt-rod"></span><span class="volt-tip"></span></div>'+
-   '<div class="volt-body"><div class="volt-head3d"><div class="volt-head">'+
-   '<span class="volt-ear volt-ear--l"></span><span class="volt-ear volt-ear--r"></span>'+
-   '<div class="volt-face volt-face--front"><div class="volt-visor">'+
-   '<div class="volt-eyes"><span class="volt-eye"></span><span class="volt-eye"></span></div>'+
-   '<span class="volt-cheek volt-cheek--l"></span><span class="volt-cheek volt-cheek--r"></span>'+
-   '<span class="volt-mouth"></span></div></div>'+
-   '<div class="volt-face volt-face--back"><div class="volt-panel"><span class="volt-lights"><i></i><i></i><i></i></span>'+
-   '<div class="volt-meter"><i></i><i></i><i></i><i></i></div><p class="volt-label">NOT LOOKING</p></div></div>'+
-   '</div></div></div></div>';
- }
+ /* v17: dock mascot removed - no greeting target. */
 });
 })();
 
