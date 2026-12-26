@@ -5853,8 +5853,17 @@ function voltSay(text){
  /* speech removed by request: the mascot never speaks */
 }
 function voltMood(m){
+ var target=m||"idle";
  document.querySelectorAll(".volt").forEach(function(v){
-  v.dataset.mood=m||"idle";
+  v.dataset.mood=target;
+  clearTimeout(v._moodT);
+  /* v38 · every mood is temporary: after 2s the mascot returns to idle,
+     unless the click handler has already reset it. */
+  if(target!=="idle"){
+   v._moodT=setTimeout(function(){
+    if(v.dataset.mood===target)v.dataset.mood="idle";
+   },2000);
+  }
  });
 }
 function voltSpin(){
@@ -5960,10 +5969,18 @@ window.VoltAnim=function(name,ms){
  v.dataset.mood=m;
  clearTimeout(v._animT);
  if(m!=="idle"){
-  v._animT=setTimeout(function(){ if(v.dataset.mood===m)v.dataset.mood="idle"; },ms||2200);
+  /* HARD CAP: an animation may never run longer than 2 seconds. */
+  var dur=Math.min(ms||2000,2000);
+  v._animT=setTimeout(function(){
+   document.querySelectorAll(".volt").forEach(function(x){
+    if(x.dataset.mood===m)x.dataset.mood="idle";
+   });
+  },dur);
  }
  return m;
 };
+/* v38 · stop every mascot animation immediately and return to normal */
+window.VoltStop=function(){voltReset()};
 window.Volt={
  say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
@@ -6038,12 +6055,24 @@ window.Volt={
  },{passive:true});
 })();
 
-/* ---- tap the mascot for a quip ---- */
+/* ---- v38 · CLICK BEHAVIOUR ----
+   Click the mascot  -> play ONE short animation, auto-restore after 2s.
+   Click anywhere else on the dashboard -> stop it instantly.
+   The animation is capped at 2 seconds and always ends at "idle". */
+var VOLT_CLICK_ANIMS=["bounce","wave","nod","celebrate","peek","sway","tilt","giggle"];
 document.addEventListener("click",function(e){
- const v=e.target.closest&&e.target.closest(".volt");
- if(!v)return;
- voltPress();
-});
+ var onMascot=e.target.closest&&e.target.closest(".volt");
+ if(onMascot){
+  /* clicking the mascot starts a fresh animation */
+  var v=document.querySelector(".volt");
+  if(!v)return;
+  var name=VOLT_CLICK_ANIMS[Math.floor(Math.random()*VOLT_CLICK_ANIMS.length)];
+  window.VoltAnim(name,2000);
+  return;
+ }
+ /* any other click on the dashboard stops the animation at once */
+ window.VoltStop();
+},true);
 
 /* ---- v36 · WRONG ANSWER -> tongue out ----
    A wrong PYQ answer shows the "Not quite" toast. Watching the toast text is
@@ -6101,18 +6130,18 @@ document.addEventListener("input",function(e){
  voltMeter(score);
 });
 
-/* ---- silent expression rotator: emotes, never speaks ---- */
-(function(){
- /* v36 · the rotator walks all 30 animations, silently */
- var i=0;
- setInterval(function(){
-  var v=document.querySelector(".volt");
-  if(!v||v.classList.contains("is-turned")||v.classList.contains("is-pressed"))return;
-  if(document.hidden)return;
-  var L=window.VOLT_ANIMS||["idle"];
-  i=(i+1)%L.length;v.dataset.mood=L[i];
- },4200);
-})();
+/* ---- v38 · NO IDLE ROTATOR ----
+   The mascot used to cycle through all 30 animations on a 4.2s interval,
+   which meant it was always moving and never settled. It now stays perfectly
+   still (idle) until the student clicks it. Clicking plays one animation for
+   at most 2 seconds, or until the next click anywhere on the dashboard. */
+function voltReset(){
+ document.querySelectorAll(".volt").forEach(function(v){
+  clearTimeout(v._animT);
+  v.dataset.mood="idle";
+  v.classList.remove("is-pressed","is-spinning","is-hyped");
+ });
+}
 
 /* ---- idle nudge ---- */
 (function(){
@@ -6125,7 +6154,9 @@ document.addEventListener("input",function(e){
   last=Date.now();
   const v=document.querySelector(".volt");
   if(!v||v.classList.contains("is-turned"))return;
-  voltMood("watching");
+  /* v38 · a short nudge, then straight back to idle (never stuck) */
+  if(window.VoltAnim)window.VoltAnim("peek",2000);
+  else voltMood("idle");
  },15000);
 })();
 
@@ -6164,12 +6195,9 @@ document.addEventListener("input",function(e){
      floating class, no inline left/top. The 2s long-press quip is kept as a
      harmless easter egg that does NOT move the mascot. */
   var v=volt(); if(!v)return;
+  /* v38 · the mascot is fixed to the corner and never animates on press;
+     all animation is driven by the click handler, which caps at 2s. */
   dragging=false; lpFired=false;
-  if(window.Volt&&Volt.mood)Volt.mood("dizzy");
-  longPress=setTimeout(function(){
-   lpFired=true;
-   if(window.VoltAnim)VoltAnim("wobble");
-  },2000);
   e.preventDefault&&e.preventDefault();
  }
  function onMove(e){
@@ -6191,11 +6219,7 @@ document.addEventListener("input",function(e){
   dragging=false;
   if(longPress){clearTimeout(longPress);longPress=null}
   var v=volt(); if(v)v.classList.remove("is-dragging");
-  if(!lpFired){
-   if(window.VoltAnim)VoltAnim("bounce");
-  }else{
-   if(window.Volt)Volt.mood("idle");
-  }
+  if(window.VoltStop)window.VoltStop();
  }
  document.addEventListener("pointerdown",function(e){
   var v=e.target.closest&&e.target.closest(".volt"); if(!v)return; onDown(e);
@@ -6214,13 +6238,10 @@ document.addEventListener("input",function(e){
  document.addEventListener("click",function(e){
   if(!e.target.closest||!e.target.closest(".volt"))return;
   pokes++;
+  /* milestone pokes just celebrate within the same 2s cap */
   if(pokes===5||pokes===15||pokes===30||pokes===50){
-   if(window.VoltAnim)VoltAnim("giggle");
+   if(window.VoltAnim)VoltAnim("celebrate",2000);
   }
- });
- document.addEventListener("dblclick",function(e){
-  if(!e.target.closest||!e.target.closest(".volt"))return;
-  if(window.VoltAnim)VoltAnim("celebrate");
  });
  /* konami code */
  var KON=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"], kp=0;
@@ -6229,7 +6250,7 @@ document.addEventListener("input",function(e){
   if(k===KON[kp]){kp++; if(kp===KON.length){kp=0;
    if(window.toast)toast("\uD83E\uDD16 KONAMI! Volt is now MAXIMUM hype.","bolt");
    if(window.Volt){Volt.mood("love");Volt.spin&&Volt.spin();Volt.hype&&Volt.hype(true);
-    setTimeout(function(){Volt.hype&&Volt.hype(false)},3000)}
+    setTimeout(function(){Volt.hype&&Volt.hype(false);if(window.VoltStop)window.VoltStop()},2000)}
   }} else kp=(k===KON[0])?1:0;
  });
  /* typing "volt" anywhere */
@@ -6237,7 +6258,7 @@ document.addEventListener("input",function(e){
  document.addEventListener("keydown",function(e){
   if(e.key.length!==1)return;
   buf=(buf+e.key.toLowerCase()).slice(-4);
-  if(buf==="volt"){ if(window.VoltAnim)VoltAnim("peek"); }
+  if(buf==="volt"){ if(window.VoltAnim)VoltAnim("peek",2000); }
  });
 })();
 
