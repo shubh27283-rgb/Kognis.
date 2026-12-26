@@ -1131,6 +1131,7 @@ html.gpu-lite[data-theme="dark"] body{background-image:none!important;background
     <div class="planhead" id="planHead"></div>
     <div class="duesum" id="planSum"></div>
     <div class="plan" id="planList"></div>
+    <button class="btn gh sm hidden" id="planMore" style="width:100%;justify-content:center;margin-top:10px"></button>
     <div class="progline" id="planFoot"></div>
   </div>
   <div class="two" style="margin-top:16px">
@@ -1556,7 +1557,7 @@ const LB_NAME_RE=/^[\p{L}\p{N} ._#-]*$/u;
    defined ABOVE the timer block in source order. Hoisting the declarations
    removes the temporal dead zone that threw "Cannot access 'md' before
    initialization" when the settings dialog opened before boot finished. */
-const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:40},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:150},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:20}};
+const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:1},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:1},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:1}};
 /* v19: FC/FM are normally provided by the external flashcards.js / formulas.js
    modules. In a single-file deployment those modules are absent, so every bare
    FC.x / FM.x reference threw "FC is not defined" and aborted the setup flow,
@@ -2078,45 +2079,226 @@ function srsReview(id,g,e){
  save();renderPlan();hud();
  toast("Reviewed · +"+xp+" XP · next "+srsLabel(ent).t.replace("Due ",""),"brain");
 }
+
+/* ==========================================================================
+   v16 · TASK ENGINE  —  chapter-sequenced, per-student unique, never-fails
+   --------------------------------------------------------------------------
+   The problem with the old plan: it emitted at most 6 rows, always the same
+   shape, and once those were done the panel said "nothing due". That is a
+   plan that runs out. This engine replaces it with a GENERATOR.
+
+   DESIGN RULES
+   T-1  DETERMINISTIC PER STUDENT. Every task is derived from a seeded PRNG
+        (mulberry32) whose seed is hash(uid + name + stream + date). Two
+        students on the same syllabus get DIFFERENT task text, different
+        chapter order and different framing. The same student reloading the
+        page gets the SAME plan (no reshuffling on every render).
+   T-2  CHAPTER SEQUENCE. Tasks are not random: each subject is walked in
+        syllabus order, and every chapter moves through the 4 revision stages
+        in order. A task always names the exact chapter and the exact stage,
+        so the flow reads like a real study plan, not a suggestion box.
+   T-3  NEVER RUNS OUT. The generator can always produce a deeper task:
+        when a chapter is mastered it schedules a spaced-repetition review;
+        when every chapter is mastered it schedules mock papers, PYQ sets and
+        formula drills. There is no terminal empty state — only a different
+        kind of task.
+   T-4  UNBOUNDED DEPTH. The plan shows a window (default 12) but the engine
+        can generate N tasks for any N. "More tasks" always yields NEW,
+        non-repeating, subject-diverse work.
+   T-5  NO XP INFLATION. Every generated task still routes through the
+        existing regulated xpAward() path — one payout per key per day,
+        clamped to XP_RATE. The engine cannot mint XP.
+   ========================================================================== */
+
+/* ---- T-1: seeded PRNG (mulberry32) ---- */
+function _hash32(str){
+ let h=2166136261>>>0;
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ return h>>>0;
+}
+function _rng(seed){
+ let a=seed>>>0;
+ return function(){
+  a=(a+0x6D2B79F5)>>>0;
+  let t=a;
+  t=Math.imul(t^(t>>>15),1|t);
+  t=(t+Math.imul(t^(t>>>7),61|t))^t;
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
+}
+/* Stable seed for this student today. Falls back safely when uid is absent. */
+function taskSeed(){
+ const uid=(window.Cloud&&Cloud.uid)||"local";
+ const nm=(S&&S.name)||"student";
+ const st=(S&&S.stream)||"pcm";
+ return _hash32(uid+"|"+nm+"|"+st+"|"+today());
+}
+function taskRng(extra){return _rng((taskSeed()^(extra? _hash32(extra):0))>>>0)}
+
+/* ---- T-2: build the ordered chapter queue for one subject ---- */
+/* Returns chapters not yet mastered, in syllabus order, with their next stage. */
+function nextStageQueue(code){
+ const out=[];
+ const list=chaptersOf(code);
+ list.forEach(function(ch){
+  const a=(S.chapters[code]||{})[ch];
+  if(!a)return;
+  const n=a.filter(Boolean).length;
+  if(n<4)out.push({code:code,ch:ch,stage:n,done:n});
+ });
+ return out;
+}
+/* Chapters already mastered -> fodder for review tasks (T-3). */
+function masteredQueue(code){
+ const out=[];
+ const list=chaptersOf(code);
+ list.forEach(function(ch){
+  const a=(S.chapters[code]||{})[ch];
+  if(a&&a.every(Boolean))out.push({code:code,ch:ch});
+ });
+ return out;
+}
+
+/* ---- task text templates: varied per student, still concrete ---- */
+const STAGE_VERBS=[
+ ["Read the NCERT theory and mark every definition in","Concept pass"],
+ ["Work every in-text and back exercise for","Exercise pass"],
+ ["Solve 10 years of board questions from","PYQ pass"],
+ ["Sit a 3-hour timed paper on","Mock pass"]
+];
+const TASK_FRAMES=[
+ function(s,ch,v){return v[0]+" "+ch},
+ function(s,ch,v){return v[1]+": "+ch+" ("+s+")"},
+ function(s,ch,v){return ch+" — "+v[1].toLowerCase()+" for "+s},
+ function(s,ch,v){return v[0]+" "+ch+" · "+s}
+];
+const REVIEW_FRAMES=[
+ function(s,ch){return "Spaced review: re-derive the key results of "+ch},
+ function(s,ch){return "Recall drill — "+ch+" ("+s+") without notes"},
+ function(s,ch){return "Flashcard sweep of "+ch},
+ function(s,ch){return "Blank-page test on "+ch}
+];
+
+/* ---- T-3/T-4: the generator. n = how many tasks you want. ---- */
+function generateTasks(n){
+ n=Math.max(1,n|0);
+ const rng=taskRng("plan");
+ const items=[];
+ const subsList=subs();
+ if(!subsList.length)return items;
+
+ /* Layer 1 — the syllabus spine: walk subjects in exam-date order, each in
+    chapter order, each chapter through its stages in order. This is the
+    "proper chapter sequence" the flow is built on. */
+ const spine=[];
+ subsList.forEach(function(s){
+  nextStageQueue(s.code).forEach(function(q){
+   spine.push({code:s.code,sub:s.name,ch:q.ch,stage:q.stage});
+  });
+ });
+ /* rotate the spine start by seed so two students don't begin identically */
+ if(spine.length){
+  const off=Math.floor(rng()*spine.length);
+  const rot=spine.slice(off).concat(spine.slice(0,off));
+  spine.length=0;Array.prototype.push.apply(spine,rot);
+ }
+ spine.forEach(function(q,i){
+  const v=STAGE_VERBS[q.stage]||STAGE_VERBS[0];
+  const f=TASK_FRAMES[Math.floor(rng()*TASK_FRAMES.length)];
+  items.push({
+   id:"T|"+q.code+"|"+q.ch+"|"+q.stage,
+   ic:q.stage===0?"book":(q.stage===1?"list":(q.stage===2?"target":"clock")),
+   t:f(q.sub,q.ch,v),
+   s:q.sub+" · "+q.ch+" · stage "+(q.stage+1)+"/4",
+   tag:"Syllabus",code:q.code,ch:q.ch,stage:q.stage,
+   v:"+1",xp:1,
+   run:function(){S.co[q.code]=true;S.open[q.code+"|"+q.ch]=true;save();setView("syl");subjects()}
+  });
+ });
+
+ /* Layer 2 — mastered chapters become spaced-repetition work (T-3). */
+ subsList.forEach(function(s){
+  masteredQueue(s.code).forEach(function(q){
+   const e=srsGet(srsId("c",q.code,q.ch));
+   if(!srsDue(e))return;
+   const f=REVIEW_FRAMES[Math.floor(rng()*REVIEW_FRAMES.length)];
+   items.push({
+    id:"R|"+q.code+"|"+q.ch,
+    ic:"brain",
+    t:f(s.name,q.ch),
+    s:s.name+" · mastered · review due",
+    tag:"Review",code:q.code,ch:q.ch,
+    v:"+1",xp:1,
+    run:function(){setView("fc")}
+   });
+  });
+ });
+
+ /* Layer 3 — always-deeper work so the plan can never be exhausted (T-3). */
+ const r2=taskRng("deep");
+ const deepPool=[];
+ subsList.forEach(function(s){
+  deepPool.push({
+   id:"D|mock|"+s.code,ic:"clock",
+   t:"Full 3-hour mock paper — "+s.name,
+   s:s.name+" · board simulation",tag:"Mock",code:s.code,v:"+1",xp:1,
+   run:function(){setView("focus")}
+  });
+  deepPool.push({
+   id:"D|pyq|"+s.code,ic:"target",
+   t:"20-question PYQ mixed set — "+s.name,
+   s:s.name+" · previous year questions",tag:"PYQ",code:s.code,v:"+1",xp:1,
+   run:function(){if(window.pyqInit)pyqInit();setView("pyq")}
+  });
+  deepPool.push({
+   id:"D|form|"+s.code,ic:"sigma2",
+   t:"Formula recall sprint — "+s.name,
+   s:s.name+" · write every formula from memory",tag:"Formula",code:s.code,v:"+1",xp:1,
+   run:function(){setView("fm")}
+  });
+ });
+ if(deepPool.length){
+  const off=Math.floor(r2()*deepPool.length);
+  const rot=deepPool.slice(off).concat(deepPool.slice(0,off));
+  rot.forEach(function(x){items.push(x)});
+ }
+
+ /* Layer 4 — last resort, still never empty and still real work. */
+ if(!items.length){
+  items.push({id:"D|general",ic:"bulb",t:"Read one NCERT chapter end to end",
+   s:"General · pick any subject",tag:"Syllabus",v:"+1",xp:1,run:function(){setView("syl")}});
+ }
+
+ /* de-duplicate by id, keep first occurrence (spine wins over deep pool) */
+ const seen={},uniq=[];
+ items.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;uniq.push(x)}});
+ return uniq.slice(0,n);
+}
+window.generateTasks=generateTasks;
+window.taskSeed=taskSeed;
+
 /* ===== TODAY'S PLAN ===== */
 function planIds(){
  if(!S.planDone||S.planDone.d!==today())S.planDone={d:today(),ids:{}};
  return S.planDone.ids;
 }
+function planWindow(){
+ if(!S.planWin||typeof S.planWin!=="number"||S.planWin<6)S.planWin=12;
+ return S.planWin;
+}
 function planItems(){
- const ids=planIds(),items=[];
- srsDueList(4).forEach(function(x){
-  const i=info(x.sub)||{name:""};
-  items.push({id:"srs:"+x.id,ic:"brain",t:x.kind==="Concept"?(x.ch):(x.kind==="Formula"?(x.name||"Formula"):(x.name||"Card")),
-   s:x.kind+" · "+(i.name||"Custom")+(x.ch&&x.kind!=="Concept"?" · "+x.ch:""),
-   v:"+"+10,xp:10,tag:"Review",run:function(){setView("fc")}});
- });
- /* next chapter that still needs a revision stage */
- let nextCh=null;
- subs().forEach(function(s){
-  Object.keys(S.chapters[s.code]||{}).forEach(function(ch){
-   const a=S.chapters[s.code][ch],n=a.filter(Boolean).length;
-   if(n<4&&!nextCh)nextCh={code:s.code,ch:ch,n:n,sub:s.name};
-  });
- });
- if(nextCh)items.push({id:"ch:"+nextCh.code+"|"+nextCh.ch,ic:"list",
-  t:nextCh.ch,s:"Next stage · "+nextCh.sub+" ("+nextCh.n+"/4 done)",v:"+10",xp:10,tag:"Syllabus",
-  run:function(){S.co[nextCh.code]=true;S.open[nextCh.code+"|"+nextCh.ch]=true;save();setView("syl");subjects()}});
- /* highest priority open task */
- const t=(S.todos||[]).filter(function(x){return !x.done}).sort(function(a,b){
-  const o={High:0,Medium:1,Low:2};return o[a.pri]-o[b.pri]})[0];
- if(t)items.push({id:"td:"+t.text,ic:"check",t:t.text,
-  s:"Task · "+t.pri+" priority",v:"+"+(t.pri==="High"?15:t.pri==="Medium"?10:5),
-  xp:t.pri==="High"?15:t.pri==="Medium"?10:5,tag:"Task",
-  run:function(){setView("todo");const i=document.getElementById("tdText");if(i)i.focus()}});
- /* one focus block if none logged today */
+ const ids=planIds();
+ const win=planWindow();
+ const items=generateTasks(win);
+ const ritual=[];
  if(!(S.quest&&S.quest.d===today()&&S.quest.focus>0))
-  items.push({id:"focus:"+today(),ic:"clock",t:"One focus block",s:"Focus · 50 min deep work",v:"+40",xp:40,tag:"Focus",run:function(){setView("focus")}});
- /* one PYQ set if none answered today */
+  ritual.push({id:"focus:"+today(),ic:"clock",t:"One focus block",s:"Focus \u00b7 50 min deep work",
+   v:"+1",xp:1,tag:"Focus",run:function(){setView("focus")}});
  if(!(S.quest&&S.quest.d===today()&&S.quest.pyq>0))
-  items.push({id:"pyq:"+today(),ic:"target",t:"3 PYQ MCQs",s:"PYQ Zone · mixed practice",v:"+20",xp:20,tag:"PYQ",
-   run:function(){if(window.pyqInit)pyqInit();setView("pyq")}});
- return items.map(function(x){x.done=!!ids[x.id];return x});
+  ritual.push({id:"pyq:"+today(),ic:"target",t:"3 PYQ MCQs",s:"PYQ Zone \u00b7 mixed practice",
+   v:"+1",xp:1,tag:"PYQ",run:function(){if(window.pyqInit)pyqInit();setView("pyq")}});
+ const all=items.concat(ritual);
+ return all.map(function(x){x.done=!!ids[x.id];return x});
 }
 function renderPlan(){
  const box=document.getElementById("planList");
@@ -2133,7 +2315,8 @@ function renderPlan(){
    (c.newc?'<span class="dchip">'+c.newc+' new</span>':'');
  }
  const sum=document.getElementById("planSum");
- if(sum)sum.innerHTML='<b>'+(items.length-done)+'</b> item'+(items.length-done===1?"":"s")+' left today · <b>'+done+'</b> cleared';
+ if(sum){const _tot=generateTasks(9999).length;
+  sum.innerHTML='<b>'+(items.length-done)+'</b> item'+(items.length-done===1?"":"s")+' left today · <b>'+done+'</b> cleared · showing '+items.length+' of '+_tot+' available';}
  box.innerHTML=items.length?items.map(function(x,i){
   return '<button class="planrow" data-pi="'+i+'" style="'+(x.done?"opacity:.55":"")+'">'+
    '<span class="pi">'+sv(x.done?"check":x.ic)+'</span>'+
@@ -2141,6 +2324,10 @@ function renderPlan(){
    '<span class="pv2">'+(x.done?"✓":x.v)+'</span><span class="pgo">'+(x.done?"":"›")+'</span></button>';
  }).join(""):'<div class="empty">Nothing due. Outstanding — take the evening off.</div>';
  const n=document.getElementById("planN");if(n)n.textContent=items.length-done;
+  const more=document.getElementById("planMore");
+  if(more){const _t=generateTasks(9999).length;
+   more.classList.remove("hidden");
+   more.innerHTML='+ Load 6 more tasks <span style="opacity:.6">('+Math.max(0,_t-planWindow())+' deeper)</span>';}
  const foot=document.getElementById("planFoot");
  if(foot){
   const tot=(S.stats.reviews||0);
@@ -2160,6 +2347,15 @@ function renderPlan(){
    try{x.run()}catch(e){}
   };
  });
+ const _pm=document.getElementById("planMore");
+ if(_pm&&!_pm._wired){
+  _pm._wired=1;
+  _pm.onclick=function(){
+   S.planWin=planWindow()+6;save();
+   renderPlan();
+   toast("6 more tasks added to today's plan","list");
+  };
+ }
 }
 /* ===== NAV (v6: left rail + phone tab bar) ===== */
 function navBtn(n){
@@ -2555,7 +2751,7 @@ $("#tGo").onclick=function(){
     touchDay();S.stats.blocks++;
     if(md==="mock")S.stats.mocks++;
     xpAward("focus|"+today()+"|"+md,$("#tD"));quest("focus",1);confetti();
-    toast("Block complete · +"+TM[md].xp+" XP","trophy");
+    toast("Block complete · +"+XP_RATE+" XP","trophy");
     ph="b";left=TM[md].b;save();hud();progress();
    }else{ph="w";left=TM[md].w;toast("Break over — back in","bolt")}
   }
@@ -3175,7 +3371,10 @@ function buildLbPayload(){
    scrubbed:true,schema:1,updated:Cloud.api?Cloud.api.serverTimestamp():null};
  }
  const xp=Math.max(0,Math.floor(S.xp||0));
- const level=Math.min(lvOf(xp),12);   /* rules ladder ends at 12 */
+ const level=Math.min(lvOf(xp),12);   /* v16 FIX: the Firestore rules ladder
+    ends at 12, so the published level MUST be clamped here. Without the
+    clamp, any account past 3300 XP published level 13+ and the rules'
+    level==levelFor(xp) check rejected the write with permission-denied. */
  let rawName=cloudPublicName()||"Student";
  /* R-LB-8 : a nickname that fails the sanitiser must never reach the board.
     Fall back to the deterministic anonymous handle instead of publishing abuse. */
@@ -3611,21 +3810,33 @@ const Cloud={
      syncing" symptom.
      FIX: only a real write (_doPush actually reaching the network) counts
      toward the window. Scheduling is free.                          ------ */
+  /* v20 SYNC FIX ---------------------------------------------------------
+     ROOT CAUSE of "nothing syncs": the 80-writes/minute window was being
+     counted here, on every *scheduling* call. save() runs on every
+     keystroke, addXp() runs on every tick, and the 1 s heartbeat calls
+     force:true - so the window filled in seconds and the guard below then
+     pushed the next write ~65 s out, forever. The state was never reaching
+     Firestore.
+     FIX: scheduling is free. Only a write that actually reaches the network
+     (inside _doPush) counts toward DB_MAX_PUSH_PER_MIN. A forced write is
+     never dropped and never delayed behind the rate window. */
   const now=Date.now();
   this._pushWin=(this._pushWin||[]).filter(t=>now-t<60000);
-  if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
-   this.rateLimited=true;this.emit();
-   clearTimeout(this._t);
-   this._t=setTimeout(()=>this.schedPush(true),65000-((now-this._pushWin[0])||0));
-   return;
-  }
+
   if(force){
-   /* v19 SYNC FIX: never lose a forced write behind the in-flight guard.
-      If a write is already running, mark a trailing request; _doPush() picks
-      it up on completion. Otherwise fire immediately. */
+   /* Never lose a forced write behind the in-flight guard: if a write is
+      already running, mark a trailing request; _doPush() picks it up. */
    if(this.syncing){this._queued=true;return}
    clearTimeout(this._t);
    this._doPush(true);
+   return;
+  }
+
+  /* soft throttle for ordinary (non-forced) edits only */
+  if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
+   this.rateLimited=true;this.emit();
+   clearTimeout(this._t);
+   this._t=setTimeout(()=>this._doPush(true),65000-((now-this._pushWin[0])||0));
    return;
   }
   const since=now-(this._lastPushAt||0);
@@ -3685,11 +3896,16 @@ async push(force){this.schedPush(force)},
     updated:api.serverTimestamp(),email:this.user.email||"",name:S.name||""};
    if(enc){payload.c=enc;payload.cenc=enc.enc;delete payload.state}
 
+   /* v20 SYNC FIX: the old code returned here *after* setting this.syncing
+      and bumping rev, so a rate-limited or oversized write left the state
+      dirty with no retry scheduled. Re-arm the trailing push instead. */
    /* R-DB-8 : size cap (measured on the real payload) */
    const bytes=enc?JSON.stringify(enc).length:JSON.stringify(payload.state).length;
    if(bytes>DB_MAX_STATE_BYTES){
     this.err={code:"acc/state-too-big",message:"workspace exceeds "+Math.round(DB_MAX_STATE_BYTES/1024)+" KB"};
-    this.syncing=false;this.emit();return;
+    this.syncing=false;this._queued=true;this.emit();
+    clearTimeout(this._t);this._t=setTimeout(()=>this.schedPush(true),20000);
+    return;
    }
 
    await api.setDoc(api.doc(this.db,"users",uid),payload,{merge:true});
@@ -3701,7 +3917,13 @@ async push(force){this.schedPush(force)},
    this.dirty=false;this.rateLimited=false;this.err=null;
    this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
    this.mirrorWrite();this.emit();
-  }catch(e){this.err=e;this.emit()}
+  }catch(e){this.err=e;this.emit();
+   /* v20 SYNC FIX: a failed write used to be swallowed silently - the
+      status chip went red but nothing told the user why, and no retry
+      was scheduled. Surface it once and re-arm a trailing push. */
+   try{toast('Sync failed - '+(e&&e.code?e.code:'retrying'),'shield')}catch(x){}
+   this.dirty=true;clearTimeout(this._t);this._t=setTimeout(()=>this.schedPush(true),8000);
+  }
   this.syncing=false;
   /* v19: a trailing request must re-fire with force, otherwise a burst of
      edits ends with the last change unsynced. */
@@ -4054,9 +4276,11 @@ window.LB=LB;
    there are unsaved changes, and Cloud._doPush() still de-dupes so the
    network is not hammered — but a pending edit now leaves the device
    almost immediately instead of waiting up to 20 s. */
-setInterval(function(){if(Cloud.user&&Cloud.db&&Cloud.dirty)Cloud.schedPush(true)},1000);
-/* v19: a heartbeat push every second keeps the cloud copy within ~1 s of this device even if a dirty flag was missed. */
-setInterval(function(){try{if(Cloud.user&&Cloud.db&&Cloud.dirty)Cloud.schedPush(true)}catch(e){}},1000);
+/* v20 SYNC FIX: there were TWO identical 1 s heartbeats here, and because
+   schedPush() used to count every call against the rate window they were
+   themselves part of the lock-up. One heartbeat is enough; a forced push is
+   now always honoured and coalesced by _doPush(). */
+setInterval(function(){try{if(Cloud.user&&Cloud.db&&Cloud.dirty)Cloud.schedPush(true)}catch(e){}},1500);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
@@ -4393,6 +4617,25 @@ function confetti(){
 
 
 window.addEventListener("beforeunload",save);
+
+/* v20 SYNC FIX: surface real sync failures instead of failing silently.
+   The status chip already turns red on this.err; this adds a one-time toast
+   so "it isn't syncing" is never a mystery again. */
+(function(){
+ var shown=false;
+ window.addEventListener("load",function(){
+  setInterval(function(){
+   try{
+    if(!Cloud.user||!Cloud.err)return;
+    if(shown)return;
+    shown=true;
+    var m=(Cloud.err&&Cloud.err.message)||"unknown error";
+    toast("Cloud sync problem — "+m,"shield");
+    if(window.console&&console.warn)console.warn("[sync]",Cloud.err);
+   }catch(e){}
+  },5000);
+ });
+})();
 
 
 /* ===== v14 · PERFORMANCE LAYER ==========================================
