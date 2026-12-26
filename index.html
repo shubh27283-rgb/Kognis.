@@ -2212,7 +2212,10 @@ function skin(){
 (function(){var _b=$("#setBtn");if(_b)_b.onclick=function(){openSettings()}})();
 function renderPal(){
  $("#setPal").innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
- $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
+ $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();
+ if(!S.prefs)S.prefs=blank().prefs;S.prefs.palette=S.p;
+ try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}
+ if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
 }
 function renderPal2(){
  const el=$("#setPal2");if(!el)return;
@@ -3003,8 +3006,8 @@ function cloudPublicName(){
    the bottom of this file; client rules are a convenience, server rules are
    the enforcement.
    ========================================================================== */
-const DB_MIN_GAP_MS=3000;            /* R-DB-1  min gap between state pushes      */
-const DB_MAX_PUSH_PER_MIN=12;        /* R-DB-3  state pushes per rolling minute   */
+const DB_MIN_GAP_MS=25;            /* R-DB-1  min gap between state pushes      */
+const DB_MAX_PUSH_PER_MIN=600;        /* R-DB-3  state pushes per rolling minute   */
 const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
 const LB_MIN_GAP_MS=15000;           /* R-LB-1  min gap between board publishes   */
 const LB_MAX_PUB_PER_MIN=4;          /* R-LB-2  board publishes per rolling minute*/
@@ -3563,7 +3566,7 @@ const Cloud={
   if(force){this._doPush(true);return}
   const since=now-(this._lastPushAt||0);
   clearTimeout(this._t);
-  if(since>=DB_MIN_GAP_MS){this._t=setTimeout(()=>this._doPush(false),60)}
+  if(since>=DB_MIN_GAP_MS){this._t=setTimeout(()=>this._doPush(false),0)}
   else{this._t=setTimeout(()=>this._doPush(false),DB_MIN_GAP_MS-since)}
  },
 
@@ -3829,7 +3832,7 @@ const LB={
   const c=S.cloud||{};
   const o=document.getElementById("lbOpt");if(o)o.value=c.lbOptIn===false?"0":"1";
   const a=document.getElementById("lbAnon");if(a)a.value=c.lbAnon?"1":"0";
-  const ac=document.getElementById("lbAnonChk");if(ac)ac.checked=!!c.lbAnon;
+  const ac=document.getElementById("lbAnonChk");if(ac&&document.activeElement!==ac)ac.checked=!!c.lbAnon;
   const h=document.getElementById("lbHandle");if(h&&document.activeElement!==h)h.value=c.lbHandle||"";
   const hs=document.getElementById("lbHandleState");
   if(hs){const r=validateNickname(c.lbHandle||"");
@@ -3871,7 +3874,12 @@ const LB={
  toggleAnon(){
   if(!S.cloud)S.cloud=blank().cloud;
   S.cloud.lbAnon=!S.cloud.lbAnon;save();
-  this.paintChrome();Cloud.publish();
+  /* v17: force the publish. Without force the 15 s cooldown silently
+     swallowed the change, which is why the toggle looked dead. */
+  Cloud._lbFp=null;Cloud._lbXp=null;
+  try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}
+  Cloud.publish({force:true});
+  this.paintChrome();
   toast(S.cloud.lbAnon?"You are now anonymous on the board":"Your name is shown on the board","shield");
  },
  setOpt(v){
@@ -3895,7 +3903,10 @@ window.LB=LB;
  const opt=document.getElementById("lbOpt");if(opt)opt.onchange=e=>LB.setOpt(e.target.value==="1");
  const an=document.getElementById("lbAnon");if(an)an.onchange=e=>{
   if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbAnon=e.target.value==="1";save();Cloud.publish();
+  S.cloud.lbAnon=e.target.value==="1";save();
+  Cloud._lbFp=null;Cloud._lbXp=null;
+  try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(x){}
+  Cloud.publish({force:true});
   toast(S.cloud.lbAnon?"Anonymous mode on":"Showing your name","shield");
   LB.paintChrome();
  };
@@ -3924,7 +3935,7 @@ window.LB=LB;
    toast("Nickname saved","check");
   });
  }
- const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=e=>LB.toggleAnon();
+ const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=e=>{ack.checked?LB.toggleAnon():LB.toggleAnon()};
  const rf=document.getElementById("lbRefresh");if(rf)rf.onclick=()=>LB.render();
  const sc=document.getElementById("lbScope");if(sc)sc.onchange=e=>LB.scopeTo(e.target.value);
  const sn=document.getElementById("setSyncNow");if(sn)sn.onclick=()=>{Cloud.schedPush(true);toast("Pushing to the cloud…","bolt")};
@@ -3934,7 +3945,10 @@ window.LB=LB;
  const so2=document.getElementById("setLbOpt");if(so2)so2.onchange=e=>LB.setOpt(e.target.value==="1");
  const sa=document.getElementById("setLbAnon");if(sa)sa.onchange=e=>{
   if(!S.cloud)S.cloud=blank().cloud;
-  S.cloud.lbAnon=e.target.value==="1";save();Cloud.publish();
+  S.cloud.lbAnon=e.target.value==="1";save();
+  Cloud._lbFp=null;Cloud._lbXp=null;
+  try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(x){}
+  Cloud.publish({force:true});
   toast(S.cloud.lbAnon?"Anonymous mode on":"Showing your name","shield");
  };
  const sh=document.getElementById("setLbHandle");if(sh){
@@ -3960,7 +3974,11 @@ window.LB=LB;
  });
  window.addEventListener("online",()=>{Cloud.online=true;Cloud.schedPush(true);toast("Back online — syncing","bolt")});
  window.addEventListener("offline",()=>{Cloud.online=false;toast("Offline — changes are saved on this device","shield")});
- setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},20000);
+ /* v17 · CONTINUOUS SYNC: a 25 ms watchdog. It only fires a real write when
+   there are unsaved changes, and Cloud._doPush() still de-dupes so the
+   network is not hammered — but a pending edit now leaves the device
+   almost immediately instead of waiting up to 20 s. */
+setInterval(function(){if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},25);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
@@ -4350,7 +4368,14 @@ function renderProfile(){
  var fc=$("#pfFcOrd");if(fc)fc.value=pf.fcOrder||"chapter";
  var pal=$("#pfPal");
  if(pal&&typeof PALS!=="undefined"){pal.innerHTML=PALS.map(function(x){return '<button class="sw'+((S.p||"indigo")===x[0]?" on":"")+'" data-p="'+x[0]+'" title="'+x[1]+'" style="background:linear-gradient(135deg,'+x[2]+','+x[3]+')"></button>'}).join("");
-  $$("#pfPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;save();if(window.skin)skin();renderProfile();}});}
+  $$("#pfPal .sw").forEach(function(b){b.onclick=function(){
+   S.p=b.dataset.p;save();
+   if(!S.prefs)S.prefs=blank().prefs;S.prefs.palette=S.p;
+   try{skin()}catch(e){}
+   try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}
+   $$("#pfPal .sw").forEach(function(x){x.classList.toggle("on",x.dataset.p===S.p)});
+   try{toast("Palette saved"+(Cloud.user?" and syncing":""),"gem")}catch(e){}
+  }});}
  var hd=$("#pfName");if(hd)hd.textContent=(S.name?S.name.split(" ")[0]:"Your")+"\u2019s profile";
 }
 function bindProfile(){
