@@ -957,7 +957,11 @@ html.gpu-lite .gate{backdrop-filter:none!important}
 @keyframes sprDrift2{from{background-position:0 0,0 0,0 0,0 0}
  to{background-position:-900px 900px,820px -820px,-960px -960px,880px 880px}}
 /* page content must sit above the dust */
-.wrap,header,footer,.rail,.gate{position:relative;z-index:1}
+.wrap,header,footer,.rail{position:relative;z-index:1}
+/* v27 FIX: .gate must stay FIXED. Including it in the rule above forced
+   position:relative, which dropped the sign-in overlay into normal flow
+   below the dashboard -> the "ghost page" and the misplaced mascot. */
+.gate{position:fixed;inset:0;z-index:120}
 header,.rail{z-index:45}
 .gate{z-index:120}
 html.gpu-lite .sprinkle{animation:none!important}
@@ -1007,7 +1011,7 @@ html.gpu-lite .shimmer::after{animation:none;opacity:.4}
    (the dock variant suppresses .volt-bubble entirely) and it is small enough
    to read as a companion, not a popup. It is hidden on very short viewports
    so it can never cover the timer controls. */
-.voltdock{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:flex-end;
+.voltdock{position:fixed;right:18px;bottom:26px;z-index:60;display:flex;align-items:flex-end;
  gap:10px;pointer-events:none}
 .voltdock .volt{pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(10,20,40,.16))}
 .voltdock .volt-bubble,.voltdock .volt-say,.voltdock .volt-label{display:none!important}
@@ -1150,8 +1154,15 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 
 /* v23 · volt-body must not collapse: it only holds absolutely-positioned children */
 .volt-body{width:var(--vw);height:var(--vh)}
-.voltdock{width:62px;height:74px}
-.voltdock .volt-body{width:44px;height:41px}
+.voltdock{width:74px;height:88px}
+.voltdock .volt-body{width:52px;height:48px}
+/* v27: slightly larger dock mascot, lifted clear of the bottom edge */
+.voltdock .volt--sm{--vw:52px;--vh:48px}
+.voltdock .volt--sm .volt-eye{width:11px;height:14px;border-radius:6px}
+.voltdock .volt--sm .volt-mouth{width:8px;height:3px}
+.voltdock .volt--sm .volt-antenna{top:-21px}
+.voltdock .volt--sm .volt-rod{height:14px}
+.voltdock .volt--sm .volt-tip{width:11px;height:11px}
 
 
 /* ===== v24 · GHOST-SPACE FIX ===========================================
@@ -4013,6 +4024,8 @@ window.LB=LB;
 /* ---------- wiring ---------- */
 (function(){
  const go=document.getElementById("gateGo");if(go)go.onclick=()=>AuthUI.google();
+ /* v27 FIX: keyboard activation + guard against double-binding */
+ if(go)go.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();AuthUI.google()}});
  const ro=document.getElementById("gateRetry");if(ro)ro.onclick=()=>{AuthUI.stat("Retrying…");Cloud.init()};
  const opt=document.getElementById("lbOpt");if(opt)opt.onchange=e=>LB.setOpt(e.target.value==="1");
  const ack=document.getElementById("lbAnonChk");if(ack)ack.onchange=()=>LB.toggleAnon();
@@ -4550,7 +4563,7 @@ window.addEventListener("load",function(){
     if(el&&el.parentNode!==document.body)document.body.appendChild(el);
    });
    var d=document.getElementById("voltDock");
-   if(d){d.style.position="fixed";d.style.right="18px";d.style.bottom="18px";d.style.left="auto";d.style.top="auto";d.style.zIndex="60";d.style.width="62px";d.style.height="74px";}
+   if(d){d.style.position="fixed";d.style.right="18px";d.style.bottom="26px";d.style.left="auto";d.style.top="auto";d.style.zIndex="60";d.style.width="74px";d.style.height="88px";}
    if(window.mountVolts)window.mountVolts();
   }catch(e){}
  }
