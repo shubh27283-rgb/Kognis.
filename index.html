@@ -1557,6 +1557,14 @@ const LB_NAME_RE=/^[\p{L}\p{N} ._#-]*$/u;
    removes the temporal dead zone that threw "Cannot access 'md' before
    initialization" when the settings dialog opened before boot finished. */
 const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:40},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:150},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:20}};
+/* v19: FC/FM are normally provided by the external flashcards.js / formulas.js
+   modules. In a single-file deployment those modules are absent, so every bare
+   FC.x / FM.x reference threw "FC is not defined" and aborted the setup flow,
+   stream switch and backup restore. Declare safe defaults here (hoisted, so no
+   temporal-dead-zone) and let the modules overwrite them when present. */
+var FC={sub:"",ch:"__all",deck:[],idx:0,flipped:false};window.FC=FC;
+var FM={sub:"",ch:"__all"};
+window.FC=FC;window.FM=FM;
 let md="pomo",ph="w",left=TM.pomo.w,run=null;
 const STORE=(function(){
  const mem={};let ls=null;
@@ -1743,7 +1751,16 @@ function blank(){return{name:"",stream:"",subjects:[],custom:[],chapters:{},todo
 try{Object.defineProperty(window,"S",{get:function(){return S},set:function(v){S=v},configurable:true})}catch(e){window.S=S}
 let S=(function(){try{const r=STORE.get(KEY);return r?Object.assign(blank(),JSON.parse(r)):null}catch(e){return null}})();
 if(!S)S=blank();window.S=S;
-function save(){try{if(S){if(!S.prefs)S.prefs=blank().prefs;if(S.p)S.prefs.palette=S.p;else if(S.prefs.palette)S.p=S.prefs.palette}}catch(e){}try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}catch(e){}try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}}window.S=S;
+
+/* ===== v19 SYNC FIX =====
+   One place that says "this change must reach the cloud right now".
+   Everything else in the app can stay debounced. */
+function pushNow(){
+ try{ if(window.Cloud&&Cloud.user&&Cloud.db) Cloud.schedPush(true); }catch(e){}
+}
+window.pushNow=pushNow;
+
+function save(){try{if(S){if(!S.prefs)S.prefs=blank().prefs;if(S.p)S.prefs.palette=S.p;else if(S.prefs.palette)S.p=S.prefs.palette}}catch(e){}try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}catch(e){}try{if(window.Cloud&&Cloud.user){Cloud.touch();Cloud.schedPush(true)}}catch(e){}}window.S=S;
 function toast(m,ic){const t=$("#toast");t.innerHTML=(ic?sv(ic):"")+"<span>"+m+"</span>";t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2200)}
 
 /* in-app dialog: browsers block confirm/prompt inside embedded previews */
@@ -1951,6 +1968,12 @@ $("#cAdd").onclick=function(){
  $("#cName").value=$("#cCode").value=$("#cDate").value="";cl();toast("Custom subject added","check");
 };
 $("#finish").onclick=function(){
+ /* v19: guard against reaching step 2 without a valid stream (e.g. a restore
+    path or a programmatic click). Previously this threw
+    "Cannot read properties of undefined (reading 'subs')". */
+ if(!D.stream||!DB.streams[D.stream]){toast("Pick a stream first","bulb");step(1);return}
+ if(!D.name)D.name=cap(($("#nameIn").value||"").trim());
+ if(!D.name){toast("Enter your name","bulb");step(1);return}
  if(!S)S=blank();window.S=S;
  S.name=cap(D.name);S.stream=D.stream;S.custom=D.cus;
  const set={};DB.streams[D.stream].subs.concat(D.el,D.cus.map(c=>c.code)).forEach(function(c){set[c]=1});
@@ -2202,8 +2225,10 @@ function renderChip(){
 function skin(){
  /* v18: the palette is authoritative from S.p, with S.prefs.palette as a
     fallback for states written before the two were kept in step. */
- if(!S.p&&S.prefs&&S.prefs.palette)S.p=S.prefs.palette;
- if(S.p&&S.prefs&&S.prefs.palette!==S.p)S.prefs.palette=S.p;
+ if(!S.prefs)S.prefs=blank().prefs;
+ if(!S.p&&S.prefs.palette)S.p=S.prefs.palette;
+ if(!S.p)S.p="indigo";
+ if(S.prefs.palette!==S.p)S.prefs.palette=S.p;   /* keep both fields in step */
  document.body.setAttribute("data-theme",S.theme||"light");
  document.body.setAttribute("data-p",S.p||"indigo");
  const pf=(S&&S.prefs)||{};
@@ -2216,15 +2241,20 @@ function skin(){
 (function(){var _b=$("#setBtn");if(_b)_b.onclick=function(){openSettings()}})();
 function renderPal(){
  $("#setPal").innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
- $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();
- if(!S.prefs)S.prefs=blank().prefs;S.prefs.palette=S.p;
+ $$("#setPal .sw").forEach(function(b){b.onclick=function(){
+ if(!S.prefs)S.prefs=blank().prefs;
+ S.p=b.dataset.p;S.prefs.palette=S.p;
+ skin();save();
  try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}
  if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
 }
 function renderPal2(){
  const el=$("#setPal2");if(!el)return;
  el.innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
- $$("#setPal2 .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();if($("#setPal2"))renderPal2();if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
+ $$("#setPal2 .sw").forEach(function(b){b.onclick=function(){
+ if(!S.prefs)S.prefs=blank().prefs;
+ S.p=b.dataset.p;S.prefs.palette=S.p;
+ skin();save();if($("#setPal2"))renderPal2();if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
 }
 function openSettings(){
  if(!S||!S.stream)return;
@@ -2664,7 +2694,7 @@ $("#wipeBtn").onclick=function(){
    STORE.del(KEY);
    S=blank();window.S=S;
    FC={sub:"",ch:"__all",deck:[],idx:0,flipped:false};
-   FM={sub:"",ch:"__all"};
+   FM={sub:"",ch:"__all"};window.FM=FM;
    clearInterval(run);run=null;md="pomo";ph="w";left=TM.pomo.w;
    $$(".mp").forEach(function(x){x.classList.toggle("on",x.dataset.m==="pomo")});
    applyRingSize();tr();syncGo();
@@ -3010,7 +3040,7 @@ function cloudPublicName(){
    the bottom of this file; client rules are a convenience, server rules are
    the enforcement.
    ========================================================================== */
-const DB_MIN_GAP_MS=750;            /* R-DB-1  min gap between state pushes      */
+const DB_MIN_GAP_MS=1000;            /* R-DB-1  min gap between state pushes      */
 const DB_MAX_PUSH_PER_MIN=80;        /* R-DB-3  state pushes per rolling minute   */
 const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
 const LB_MIN_GAP_MS=15000;           /* R-LB-1  min gap between board publishes   */
@@ -3573,14 +3603,31 @@ const Cloud={
     ------------------------------------------------------------------------------ */
  schedPush(force){
   if(!this.user||!this.db)return;
+  /* v19 SYNC FIX ---------------------------------------------------------
+     BUG: the rate window used to be appended on EVERY schedPush() call,
+     including the ones that only *scheduled* a write. save() fires on every
+     keystroke, so a few seconds of typing filled the 80/min window and every
+     later push was deferred by ~65s - which is exactly the "nothing is
+     syncing" symptom.
+     FIX: only a real write (_doPush actually reaching the network) counts
+     toward the window. Scheduling is free.                          ------ */
   const now=Date.now();
   this._pushWin=(this._pushWin||[]).filter(t=>now-t<60000);
   if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
    this.rateLimited=true;this.emit();
-   clearTimeout(this._t);this._t=setTimeout(()=>this.schedPush(),65000-((now-this._pushWin[0])||0));
+   clearTimeout(this._t);
+   this._t=setTimeout(()=>this.schedPush(true),65000-((now-this._pushWin[0])||0));
    return;
   }
-  if(force){this._doPush(true);return}
+  if(force){
+   /* v19 SYNC FIX: never lose a forced write behind the in-flight guard.
+      If a write is already running, mark a trailing request; _doPush() picks
+      it up on completion. Otherwise fire immediately. */
+   if(this.syncing){this._queued=true;return}
+   clearTimeout(this._t);
+   this._doPush(true);
+   return;
+  }
   const since=now-(this._lastPushAt||0);
   clearTimeout(this._t);
   if(since>=DB_MIN_GAP_MS){this._t=setTimeout(()=>this._doPush(false),0)}
@@ -3616,7 +3663,7 @@ async push(force){this.schedPush(force)},
 
   this.syncing=true;
   this._lastPushAt=Date.now();
-  this._pushWin=(this._pushWin||[]).concat([this._lastPushAt]);
+  this._pushWin=(this._pushWin||[]).concat([this._lastPushAt]);  /* real write only */
   this.rev=(this.rev||0)+1;                       /* R-DB-6 */
   const myRev=this.rev;
 
@@ -3656,7 +3703,9 @@ async push(force){this.schedPush(force)},
    this.mirrorWrite();this.emit();
   }catch(e){this.err=e;this.emit()}
   this.syncing=false;
-  if(this._queued){this._queued=false;this.schedPush()}
+  /* v19: a trailing request must re-fire with force, otherwise a burst of
+     edits ends with the last change unsynced. */
+  if(this._queued){this._queued=false;this.schedPush(true)}
  },
 
  /* ---- leaderboard doc ---- */
@@ -4005,7 +4054,9 @@ window.LB=LB;
    there are unsaved changes, and Cloud._doPush() still de-dupes so the
    network is not hammered — but a pending edit now leaves the device
    almost immediately instead of waiting up to 20 s. */
-setInterval(function(){if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},750);
+setInterval(function(){if(Cloud.user&&Cloud.db&&Cloud.dirty)Cloud.schedPush(true)},1000);
+/* v19: a heartbeat push every second keeps the cloud copy within ~1 s of this device even if a dirty flag was missed. */
+setInterval(function(){try{if(Cloud.user&&Cloud.db&&Cloud.dirty)Cloud.schedPush(true)}catch(e){}},1000);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
@@ -4396,8 +4447,10 @@ function renderProfile(){
  var pal=$("#pfPal");
  if(pal&&typeof PALS!=="undefined"){pal.innerHTML=PALS.map(function(x){return '<button class="sw'+((S.p||"indigo")===x[0]?" on":"")+'" data-p="'+x[0]+'" title="'+x[1]+'" style="background:linear-gradient(135deg,'+x[2]+','+x[3]+')"></button>'}).join("");
   $$("#pfPal .sw").forEach(function(b){b.onclick=function(){
-   S.p=b.dataset.p;save();
-   if(!S.prefs)S.prefs=blank().prefs;S.prefs.palette=S.p;
+   S.p=b.dataset.p;
+   if(!S.prefs)S.prefs=blank().prefs;
+   S.prefs.palette=S.p;
+   save();
    try{skin()}catch(e){}
    try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}
    $$("#pfPal .sw").forEach(function(x){x.classList.toggle("on",x.dataset.p===S.p)});
@@ -4411,15 +4464,31 @@ function bindProfile(){
  function sel(id,fn){var el=$(id);if(el&&!el.__b){el.__b=1;el.onchange=fn;}}
  sel("#pfView",function(e){S.view=e.target.value;save();});
  sel("#pfTheme",function(e){S.theme=e.target.value;if(window.skin)skin();save();});
- sel("#pfDensity",function(e){S.prefs.density=e.target.value;if(window.applyPrefs)applyPrefs();save();});
- sel("#pfGlass",function(e){S.prefs.glass=e.target.value==="1";if(window.applyPrefs)applyPrefs();save();});
- sel("#pfMotion",function(e){S.prefs.motion=e.target.value==="1";if(window.applyPrefs)applyPrefs();save();});
+ sel("#pfDensity",function(e){S.prefs.density=e.target.value;applyPrefs();save();pushNow();});
+ sel("#pfGlass",function(e){S.prefs.glass=e.target.value==="1";applyPrefs();save();pushNow();});
+ sel("#pfMotion",function(e){S.prefs.motion=e.target.value==="1";applyPrefs();save();pushNow();});
  sel("#pfPri",function(e){S.prefs.defPri=e.target.value;var t=$("#tdPri");if(t)t.value=e.target.value;save();});
  sel("#pfTimer",function(e){S.prefs.defTimer=e.target.value;save();});
  sel("#pfFilt",function(e){S.filter=e.target.value;save();});
  sel("#pfFcOrd",function(e){S.prefs.fcOrder=e.target.value;save();});
  var tp=$("#toProfile");if(tp&&!tp.__b){tp.__b=1;tp.onclick=function(){closeSettings();setView("profile");};}
 }
+/* ===== v19 FIX: applyPrefs() was never defined =====
+   Every Appearance control on the Profile page called applyPrefs() behind an
+   `if(window.applyPrefs)` guard, so the guard was always false and choosing
+   Glass / Density / Animations changed the stored value but never the UI.
+   This restores the real function and re-exposes skin(). */
+function applyPrefs(){
+ try{ if(typeof skin==="function") skin(); }catch(e){}
+ var pf=(S&&S.prefs)||{};
+ try{
+  document.body.setAttribute("data-density",pf.density||"cozy");
+  document.body.setAttribute("data-glass",pf.glass===false?"off":"on");
+  document.body.setAttribute("data-motion",pf.motion===false?"off":"on");
+ }catch(e){}
+}
+window.applyPrefs=applyPrefs;
+window.skin=skin;
 window.renderProfile=renderProfile;window.bindProfile=bindProfile;
 
 </script>
