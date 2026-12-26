@@ -843,7 +843,7 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 
 
 
-/* ================= v16 · ZOGNIS MASCOT (Volt) =================
+/* ================= v16 · KOGNIS MASCOT (Volt) =================
    Ported from the standalone robot widget and re-skinned onto the app's
    --a / --a2 / --surface / --border tokens so it recolours with the palette
    and works in both light and dark mode. Only the Google button drives it. */
@@ -1548,6 +1548,16 @@ html.gpu-lite[data-theme="dark"] body{background-image:none!important;background
 <script>
 
 "use strict";
+/* R-LB-4 : hoisted so validateNickname() can never hit a temporal dead zone,
+   even if it is called before the leaderboard block is evaluated. */
+const LB_NAME_MAX=18;
+const LB_NAME_RE=/^[\p{L}\p{N} ._#-]*$/u;
+/* v17 : timer state is referenced by openSettings()/bindPref() which are
+   defined ABOVE the timer block in source order. Hoisting the declarations
+   removes the temporal dead zone that threw "Cannot access 'md' before
+   initialization" when the settings dialog opened before boot finished. */
+const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:40},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:150},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:20}};
+let md="pomo",ph="w",left=TM.pomo.w,run=null;
 const STORE=(function(){
  const mem={};let ls=null;
  try{ls=window.localStorage;ls.setItem("__p","1");ls.removeItem("__p")}catch(e){ls=null}
@@ -2199,7 +2209,7 @@ function skin(){
 }
 
 /* ===== SETTINGS ===== */
-$("#setBtn").onclick=function(){openSettings()};
+(function(){var _b=$("#setBtn");if(_b)_b.onclick=function(){openSettings()}})();
 function renderPal(){
  $("#setPal").innerHTML=PALS.map(function(p){return '<button class="sw'+((S.p||"indigo")===p[0]?" on":"")+'" data-p="'+p[0]+'" title="'+p[1]+'" style="background:linear-gradient(135deg,'+p[2]+','+p[3]+')"></button>'}).join("");
  $$("#setPal .sw").forEach(function(b){b.onclick=function(){S.p=b.dataset.p;skin();save();if($("#setPal"))renderPal();toast(PALS.find(x=>x[0]===S.p)[1],"gem")}});
@@ -2227,9 +2237,9 @@ function openSettings(){
  var _setDensity=$("#setDensity");if(_setDensity)_setDensity.value=pf.density||"cozy";
  var _setGlass=$("#setGlass");if(_setGlass)_setGlass.value=pf.glass===false?"0":"1";
  var _setMotion=$("#setMotion");if(_setMotion)_setMotion.value=pf.motion===false?"0":"1";
- $("#setPri2").value=pf.defPri||"Medium";
- $("#setTimer2").value=pf.defTimer||"pomo";
- $("#setFilt2").value=S.filter||"all";
+ var _p2=$("#setPri2");if(_p2)_p2.value=pf.defPri||"Medium";
+ var _t2=$("#setTimer2");if(_t2)_t2.value=pf.defTimer||"pomo";
+ var _f2=$("#setFilt2");if(_f2)_f2.value=S.filter||"all";
  var _setFcOrd2=$("#setFcOrd2");if(_setFcOrd2)_setFcOrd2.value=pf.fcOrder||"chapter";
  var _setView2=$("#setView2");if(_setView2)_setView2.value=S.view||"home";
  $("#setTabs").onclick=function(e){var b=e.target.closest(".settab");if(b)setTab(b.dataset.tab)};
@@ -2242,8 +2252,8 @@ function setTab(k){
 }
 function closeSettings(){$("#setOv").classList.add("hidden")}
 $("#setOv").addEventListener("click",function(e){if(e.target.id==="setOv")closeSettings()});
-$("#setTheme").onchange=function(e){S.theme=e.target.value;skin();save()};
-$("#setName").oninput=function(e){const el=e.target,p=el.selectionStart,v=cap(el.value);if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(x){}}S.name=v.trim();save()};
+(function(){var _e=$("#setTheme");if(_e)_e.onchange=function(e){S.theme=e.target.value;skin();save()}})();
+(function(){var _e=$("#setName");if(_e)_e.oninput=function(e){const el=e.target,p=el.selectionStart,v=cap(el.value);if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(x){}}S.name=v.trim();save()};})();
 function applyStream(k){
  const el=(S.subjects||[]).filter(c=>DB.electives.indexOf(c)>=0),cu=(S.custom||[]).map(c=>c.code);
  S.stream=k;
@@ -2266,14 +2276,14 @@ $("#setStream").onchange=function(e){
   onCancel:function(){$("#setStream").value=oldK}
  });
 };
-$("#setPri").onchange=function(e){S.prefs.defPri=e.target.value;$("#tdPri").value=e.target.value;save()};
-$("#setTimer").onchange=function(e){
+(function(){var _e=$("#setPri");if(_e)_e.onchange=function(ev){S.prefs.defPri=ev.target.value;var t=$("#tdPri");if(t)t.value=ev.target.value;save()}})();
+(function(){var _e=$("#setTimer");if(_e)_e.onchange=function(e){
  S.prefs.defTimer=e.target.value;save();
  if(!run){md=e.target.value;ph="w";left=TM[md].w;$$(".mp").forEach(function(x){x.classList.toggle("on",x.dataset.m===md)});applyRingSize();tr();syncGo()}
-};
-$("#setFilt").onchange=function(e){S.filter=e.target.value;$("#selFilter").value=e.target.value;save();subjects()};
-$("#setFcOrd").onchange=function(e){S.prefs.fcOrder=e.target.value;save()};
-$("#setView").onchange=function(e){S.view=e.target.value;save()};
+};})();
+(function(){var _e=$("#setFilt");if(_e)_e.onchange=function(ev){S.filter=ev.target.value;var s=$("#selFilter");if(s)s.value=ev.target.value;save();subjects()}})();
+(function(){var _e=$("#setFcOrd");if(_e)_e.onchange=function(ev){S.prefs.fcOrder=ev.target.value;save()}})();
+(function(){var _e=$("#setView");if(_e)_e.onchange=function(ev){S.view=ev.target.value;save()}})();
 $("#setEdit").onclick=function(){closeSettings();openSetup()};
 function bindPref(id,key,cast){
  const el=$("#"+id);if(!el)return;
@@ -2294,10 +2304,10 @@ bindPref("setMotion","motion","bool");
 bindPref("setPri2","defPri");
 bindPref("setTimer2","defTimer");
 bindPref("setFcOrd2","fcOrder");
-$("#setTheme2").onchange=function(e){S.theme=e.target.value;skin();save();var _setTheme=$("#setTheme");if(_setTheme)_setTheme.value=e.target.value};
-$("#setFilt2").onchange=function(e){S.filter=e.target.value;$("#selFilter").value=e.target.value;save();subjects()};
-$("#setView2").onchange=function(e){S.view=e.target.value;save()};
-$("#setSave").onclick=function(){closeSettings();toast("Settings saved","check")};
+(function(){var _e=$("#setTheme2");if(_e)_e.onchange=function(ev){S.theme=ev.target.value;skin();save();var _t=$("#setTheme");if(_t)_t.value=ev.target.value}})();
+(function(){var _e=$("#setFilt2");if(_e)_e.onchange=function(ev){S.filter=ev.target.value;var s=$("#selFilter");if(s)s.value=ev.target.value;save();subjects()}})();
+(function(){var _e=$("#setView2");if(_e)_e.onchange=function(ev){S.view=ev.target.value;save()}})();
+(function(){var _e=$("#setSave");if(_e)_e.onclick=function(){closeSettings();toast("Settings saved","check")}})();
 
 [["h-plan","target"],["h-ready","target"],["h-quests","bolt"],["h-tl","cal"],["h-syl","list"],["h-fc","cards"],["h-fm","sigma2"],["h-td","check"],["h-tm","clock"],["h-ml","bulb"],["h-lv","gem"],["h-rk","medal"],["h-st","chart"],["h-cal","flame"],["h-bd","trophy"],["h-an","chart"],["h-an2","bolt"],["h-an3","grid"],["h-an4","list"]].forEach(function(p){const e=$("#"+p[0]);if(e)e.insertAdjacentHTML("afterbegin",sv(p[1]))});
 
@@ -2454,11 +2464,11 @@ function mistakes(){
  $("#mlList").innerHTML=l.map(function(m,i){return '<div class="ml"><div class="s">'+esc(m.subj?((info(m.subj)||{name:"General"}).name):"General")+'</div><div class="t">'+esc(m.text)+'</div><button data-i="'+i+'">✕</button></div>'}).join("");
  $$("#mlList button").forEach(function(b){b.onclick=function(){S.mistakes.splice(+b.dataset.i,1);save();mistakes()}});
 }
-$("#mlAdd").onclick=function(){
+(function(){var _b=$("#mlAdd");if(_b)_b.onclick=function(){
  const t=$("#mlText").value.trim();if(!t)return;
  S.mistakes.unshift({subj:$("#mlSubj").value,text:t});
  $("#mlText").value="";save();mistakes();xpAward("note|"+t.slice(0,40),$("#mlAdd"));toast("Note saved · +"+XP_RATE+" XP","bulb");
-};
+};})();
 
 /* ===== COUNTDOWN ===== */
 function tick(){
@@ -2478,8 +2488,8 @@ function tick(){
 setInterval(tick,1000);
 
 /* ===== TIMER: one button ===== */
-const TM={pomo:{w:3000,b:600,wl:"Deep work",bl:"Recovery break",xp:40},mock:{w:10800,b:900,wl:"Board simulation",bl:"Paper reading time",xp:150},sprint:{w:1500,b:300,wl:"Sprint",bl:"Short break",xp:20}};
-let md="pomo",ph="w",left=TM.pomo.w,run=null;
+/* v17: TM hoisted to the top of the script. */
+/* v17: timer state hoisted to the top of the script (see early block). */
 function applyRingSize(){$("#tRingWrap").classList.toggle("big",md==="mock")}
 function tr(){
  const tot=ph==="w"?TM[md].w:TM[md].b;
@@ -2578,7 +2588,7 @@ function backupText(){return JSON.stringify(S,null,2)}
 function pasteWindow(txt,msg){
  dialog({title:"Backup text",msg:msg,textarea:true,value:txt,select:true,ok:"Done",hideCancel:true});
 }
-$("#expBtn").onclick=function(){
+(function(){var _b=$("#expBtn");if(_b)_b.onclick=function(){
  const txt=backupText(),name="board-prep-"+today()+".json";
  let ok=false;
  try{
@@ -2600,7 +2610,7 @@ $("#expBtn").onclick=function(){
  }
  if(ok)toast("Backup file created","shield");
  else pasteWindow(txt,"Downloads are blocked here. Copy this text and save it as a .json file.");
-};
+};})();
 $("#copyBtn").onclick=function(){
  const txt=backupText();
  if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -3078,8 +3088,6 @@ function validateNickname(raw){
  if(NICK_RESERVED.test(squeezed))return {ok:false,reason:"That nickname is reserved."};
  return {ok:true,value:s};
 }
-const LB_NAME_MAX=18;                /* R-LB-4  display-name length cap           */
-const LB_NAME_RE=/^[\p{L}\p{N} ._#-]*$/u;   /* letters, digits, space . _ # -     */
 
 /* ---- shared field guards ---- */
 function isInt(v,lo,hi){return typeof v==="number"&&isFinite(v)&&Math.floor(v)===v&&v>=lo&&v<=hi}
@@ -4139,7 +4147,7 @@ window.LB=LB;
 
 
 /* ==========================================================================
-   v16 · ZOGNIS MASCOT (Volt) on the sign-in gate
+   v16 · KOGNIS MASCOT (Volt) on the sign-in gate
    --------------------------------------------------------------------------
    Ported from the standalone robot widget and re-wired to Google-only auth.
    There are no name/email/password fields any more, so the robot now reacts
