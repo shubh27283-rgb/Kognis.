@@ -73,6 +73,28 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surfa
 .ib{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--soft);display:grid;place-items:center;font-size:16px;flex-shrink:0;transition:.18s}
 .ib:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
 
+/* ===== v39 · HAMBURGER FIX ==============================================
+   The markup shipped <span class="burger"><i></i><i></i><i></i></span> but
+   the .burger rule block was never included in the stylesheet, so the three
+   <i> bars had no width, no height and no background: the button rendered as
+   an empty 34x34 rounded square. This restores the icon and keeps the
+   open/close morph that .ib.railOpen[aria-expanded="true"] expects. */
+.burger{display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+ gap:4px;width:17px;height:14px;flex:0 0 auto}
+.burger i{display:block;width:100%;height:2px;border-radius:2px;background:currentColor;
+ transition:transform .22s var(--ease2,cubic-bezier(.22,.61,.36,1)),opacity .16s ease-out}
+/* the button must not inherit the generic .ib grid centring oddly */
+.ib.railOpen{padding:0;color:var(--text)}
+.ib.railOpen:hover{color:var(--a)}
+/* open state -> X */
+.ib.railOpen[aria-expanded="true"] .burger i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ib.railOpen[aria-expanded="true"] .burger i:nth-child(2){opacity:0;transform:scaleX(.4)}
+.ib.railOpen[aria-expanded="true"] .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+/* the generic .ib:active rule kills transforms; keep the morph intact */
+@media(prefers-reduced-motion:reduce){
+ .burger i{transition:none!important}
+}
+
 /* ===== v8: LEFT RAIL NAVIGATION (fixed) ==================================
    v39 · RAIL POLISH
    ------------------------------------------------------------------------
