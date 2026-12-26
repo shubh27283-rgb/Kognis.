@@ -1181,6 +1181,94 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 .rail{flex:0 0 auto}
 
 
+
+/* ===== v30 · BOARD READINESS EDIT MODE ================================== */
+.rbhead{display:flex;align-items:center;gap:8px}
+.rbhead h2{flex:1;min-width:0}
+.rbedit{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+ background:var(--soft);border:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--muted);
+ letter-spacing:.02em;transition:transform .2s var(--ease2),background .24s var(--ease),border-color .24s var(--ease),color .2s var(--ease)}
+.rbedit:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
+.rbedit.on{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff;
+ box-shadow:0 6px 18px color-mix(in srgb,var(--a) 32%,transparent)}
+.rbedit svg{font-size:13px}
+.rbedit .rbl2{display:inline}
+@media(max-width:620px){.rbedit{padding:6px 10px}.rbedit .rbl2{display:none}}
+.spr{position:relative}
+.spr .rm{position:absolute;left:-9px;top:50%;transform:translateY(-50%) scale(.4);width:22px;height:22px;
+ border-radius:50%;background:linear-gradient(135deg,#dc2626,#ef5350);color:#fff;display:grid;place-items:center;
+ font-size:14px;font-weight:800;line-height:1;opacity:0;pointer-events:none;
+ box-shadow:0 4px 12px rgba(220,38,38,.35);transition:transform .26s cubic-bezier(.34,1.4,.36,1),opacity .2s var(--ease);z-index:3}
+.spr .rm svg{width:12px;height:12px;stroke-width:3}
+.rbeditmode .spr{padding-left:26px;border-radius:10px;transition:background .24s var(--ease),transform .24s var(--ease2)}
+.rbeditmode .spr .rm{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.rbeditmode .spr:hover{background:color-mix(in srgb,var(--a) 7%,transparent);transform:translateX(2px)}
+.spr .rm:hover{transform:translateY(-50%) scale(1.14)}
+.spr .rm:active{transform:translateY(-50%) scale(.94)}
+.spr .rm.dis{opacity:.4!important;cursor:not-allowed;background:var(--muted);box-shadow:none}
+.spr .rm.dis:hover{transform:translateY(-50%) scale(1)}
+.spr.rmout{animation:rmOut .34s var(--ease2) both;overflow:hidden}
+@keyframes rmOut{to{opacity:0;transform:translateX(-14px);max-height:0;margin:0;padding-top:0;padding-bottom:0}}
+.rbadd{margin-top:10px;display:flex;flex-wrap:wrap;gap:7px;animation:fadeUp .34s var(--ease2) both}
+.rbadd .rbaddl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+ width:100%;margin-bottom:1px}
+.rback{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--soft);
+ border:1px dashed var(--border);font-size:12px;font-weight:600;color:var(--muted);transition:.18s var(--ease2)}
+.rback:hover{border-color:var(--a);color:var(--a);border-style:solid;transform:translateY(-1px)}
+.rback svg{font-size:12px}
+.rbhint{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;align-items:center;gap:6px}
+.rbhint svg{font-size:12px;color:var(--a);flex-shrink:0}
+/* ===== v30 · CUSTOM ANIMATED FILTER SELECT ============================== */
+.fsel{position:relative;flex:1;min-width:170px}
+.fselbtn{width:100%;display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:11px;
+ border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:600;color:var(--text);
+ transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease2)}
+.fselbtn:hover{border-color:var(--a)}
+.fselbtn:focus-visible{outline:none;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 15%,transparent)}
+.fselbtn[aria-expanded="true"]{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 15%,transparent)}
+.fseldot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:var(--muted);
+ transition:background .22s var(--ease),transform .22s var(--ease2)}
+.fselbtn[aria-expanded="true"] .fseldot{transform:scale(1.15)}
+.fsellbl{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsellbl.pulse{animation:fselPulse .34s var(--ease2)}
+@keyframes fselPulse{0%{opacity:1;transform:translateY(0)}45%{opacity:.25;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
+.fselchev{flex:0 0 auto;font-size:12px;color:var(--muted);transition:transform .24s var(--ease2),color .2s var(--ease)}
+.fselbtn[aria-expanded="true"] .fselchev{transform:rotate(180deg);color:var(--a)}
+.fselmenu{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:70;
+ background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(14px);
+ border:1px solid var(--border);border-radius:14px;padding:6px;
+ box-shadow:0 18px 46px rgba(10,20,40,.20),0 2px 6px rgba(10,20,40,.06);
+ transform-origin:top center;opacity:0;transform:scale(.94) translateY(-6px);pointer-events:none;
+ transition:opacity .16s ease-in,transform .16s ease-in}
+.fselmenu.open{opacity:1;transform:scale(1) translateY(0);pointer-events:auto;
+ transition:opacity .2s ease-out,transform .22s cubic-bezier(.22,.61,.36,1)}
+.fselmenu.up{top:auto;bottom:calc(100% + 7px);transform-origin:bottom center;transform:scale(.94) translateY(6px)}
+.fselmenu.up.open{transform:scale(1) translateY(0)}
+.fselitem{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text);
+ opacity:0;transform:translateY(-4px);transition:background .18s var(--ease),color .18s var(--ease)}
+.fselmenu.open .fselitem{animation:fselIn .26s var(--ease2) both}
+@keyframes fselIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.fselitem:hover,.fselitem.kb{background:var(--soft)}
+.fselitem.sel{color:var(--a)}
+.fselitem.sel::before{content:"";position:absolute;inset:0;border-radius:10px;
+ background:color-mix(in srgb,var(--a) 11%,transparent);z-index:-1}
+.fselitem .fseldot{width:8px;height:8px}
+.fselitem .fselnm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fselitem .fselct{font-size:11px;font-weight:700;color:var(--muted);background:var(--soft);
+ border:1px solid var(--border);border-radius:999px;padding:2px 8px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.fselitem.sel .fselct{background:color-mix(in srgb,var(--a) 14%,transparent);border-color:transparent;color:var(--a)}
+.fselitem .fselck{font-size:13px;color:var(--a);flex:0 0 auto;opacity:0;transform:scale(.6);transition:.2s var(--ease2)}
+.fselitem.sel .fselck{opacity:1;transform:scale(1)}
+html.gpu-lite .fselmenu{backdrop-filter:none!important;background:var(--surface)}
+@media(prefers-reduced-motion:reduce){
+ .fselmenu,.fselmenu.open,.fselitem,.fselmenu.open .fselitem,.fselchev,.fseldot,.rbadd,.spr.rmout{animation:none!important;transition:none!important}
+ .fselmenu{opacity:1;transform:none}
+}
+/* ===== v30 · PYQ auto-solved pulse ====================================== */
+.pqitem.done .pn,.pqitem .pn.autopop{animation:vTick .36s var(--ease2)}
+.pqautobadge{animation:vPop .34s var(--ease2) both}
+
 /* ===== v24 · MOTION PACK =================================================
    Additive only: every rule below is new, and each one is disabled under
    prefers-reduced-motion / gpu-lite so phones keep their frame budget. */
@@ -1327,8 +1415,11 @@ html.gpu-lite .btn::after{display:none!important}
         <div class="cdc"><b id="cdSe">00</b><span>Secs</span></div>
       </div>
     </div></div>
-    <div class="card">
-      <h2 id="h-ready">Board readiness</h2>
+    <div class="card" id="readyCard">
+      <div class="rbhead">
+        <h2 id="h-ready">Board readiness</h2>
+        <button class="rbedit" id="rbEdit" aria-pressed="false" aria-controls="sList" title="Edit subjects in Board Readiness"><span class="rbi">&#9998;</span><span class="rbl2">Edit</span></button>
+      </div>
       <div class="ringwrap">
         <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="mRing" cx="60" cy="60" r="52" fill="none" stroke="url(#gM)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s"/><defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><div class="ctr"><b id="mPct">0%</b><span>ready</span></div></div>
         <div class="mini-s" id="statStrip"></div>
@@ -1354,7 +1445,15 @@ html.gpu-lite .btn::after{display:none!important}
     <h2 id="h-syl">Syllabus &amp; multi-stage revision</h2>
     <div class="ctl">
       <input class="inp" id="srch" placeholder="Search a chapter…">
-      <select id="selFilter">
+      <div class="fsel" id="fsel">
+        <button class="fselbtn" id="fselBtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="fselMenu" aria-label="Filter chapters by status">
+          <span class="fseldot" id="fselDot"></span>
+          <span class="fsellbl" id="fselLbl">All chapters</span>
+          <span class="fselchev" id="fselChev">&#9660;</span>
+        </button>
+        <div class="fselmenu" id="fselMenu" role="listbox" aria-label="Chapter status filter" tabindex="-1"></div>
+      </div>
+      <select id="selFilter" class="hidden" aria-hidden="true" tabindex="-1">
         <option value="all">All chapters</option>
         <option value="pending">Pending only</option>
         <option value="progress">In progress</option>
@@ -1370,7 +1469,7 @@ html.gpu-lite .btn::after{display:none!important}
   <div class="card">
     <div class="pqhead">
       <div>
-        <h2 id="h-fc">Flashcards <span class="n" id="fcN">0</span></h2>
+        <h2 id="h-fc">Flashcards</h2>
         <p class="hint">Active-recall deck built from your chapters, formulas and custom cards. Star the ones you must revise and study the starred set alone.</p>
       </div>
       <div class="pqpills" id="fcPills">
@@ -1833,6 +1932,7 @@ rocket:'<path d="M5 15c-1.5 1.5-2 6-2 6s4.5-.5 6-2M12 2c4 2 7 6 7 11l-4 4H9l-4-4
 cards:'<rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 3h11a1 1 0 011 1v11"/>',
 sigma2:'<path d="M18 4H6l6 8-6 8h12"/><path d="M8 12h6"/>',
 lock:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
 medal:'<circle cx="12" cy="15" r="6"/><path d="M8.5 9.5L6 2h12l-2.5 7.5"/>'
 };
 const sv=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(I[n]||I.star)+'</svg>';
@@ -2008,7 +2108,7 @@ const esc=s=>(s+"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"'
 const today=()=>new Date().toISOString().slice(0,10);
 const cap=s=>(s||"").replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
 function blank(){return{name:"",stream:"",subjects:[],custom:[],chapters:{},todos:[],mistakes:[],theme:"light",p:"indigo",filter:"all",view:"home",open:{},co:{},xp:0,badges:[],streak:0,last:"",days:[],xpLog:{d:"",n:0,keys:{}},hist:{},stats:{units:0,tasks:0,blocks:0,mocks:0,mins:0,flips:0,known:0,fadd:0,pyq:0,reviews:0},quest:{d:"",stages:0,tasks:0,focus:0,cards:0,got:{},reviews:0},fc:{known:{},custom:{},xp:{}},formulas:{},pyq:{solved:{},saved:{},marked:{}},
- srs:{},srslog:{},planDone:{d:"",ids:{}},prefs:{defPri:"Medium",defTimer:"pomo",fcOrder:"chapter",railCollapsed:false},}}
+ srs:{},srslog:{},planDone:{d:"",ids:{}},rbActive:[],rbSeen:[],prefs:{defPri:"Medium",defTimer:"pomo",fcOrder:"chapter",railCollapsed:false,rbEdit:false},}}
 try{Object.defineProperty(window,"S",{get:function(){return S},set:function(v){S=v},configurable:true})}catch(e){window.S=S}
 let S=(function(){try{const r=STORE.get(KEY);return r?Object.assign(blank(),JSON.parse(r)):null}catch(e){return null}})();
 if(!S)S=blank();window.S=S;
@@ -2687,11 +2787,122 @@ $("#setSave").onclick=function(){closeSettings();toast("Settings saved","check")
  window.setResetTab=function(){show("you")};
 })();
 
+
+/* ===== v30 · CUSTOM ANIMATED FILTER SELECT ===== */
+const FSEL_OPTS=[
+ {v:"all",     n:"All chapters", d:"var(--a)"},
+ {v:"pending", n:"Pending",      d:"#d08324"},
+ {v:"progress",n:"In progress",  d:"var(--a2)"},
+ {v:"mastered",n:"Completed",    d:"#16a34a"}
+];
+const FSEL={open:false,idx:0,closeT:null,_busy:false};
+function fselCounts(){
+ const out={all:0,pending:0,progress:0,mastered:0};
+ subs().forEach(function(s){
+  Object.keys(S.chapters[s.code]||{}).forEach(function(k){
+   const st=state(S.chapters[s.code][k]);
+   out.all++;out[st]=(out[st]||0)+1;
+  });
+ });
+ return out;
+}
+function fselBuild(){
+ const menu=$("#fselMenu");if(!menu)return;
+ const counts=fselCounts(),cur=S.filter||"all";
+ menu.innerHTML=FSEL_OPTS.map(function(o,i){
+  const sel=cur===o.v;
+  return '<button class="fselitem'+(sel?" sel":"")+'" role="option" data-v="'+o.v+'" aria-selected="'+(sel?"true":"false")+'" tabindex="-1" style="animation-delay:'+(i*24)+'ms">'+
+   '<span class="fseldot" style="background:'+o.d+'"></span>'+
+   '<span class="fselnm">'+o.n+'</span>'+
+   '<span class="fselct">'+(counts[o.v]||0)+'</span>'+
+   '<span class="fselck">&#10003;</span></button>';
+ }).join("");
+ Array.prototype.forEach.call(menu.querySelectorAll(".fselitem"),function(b){
+  b.onclick=function(){fselPick(b.dataset.v)};
+  b.onmouseenter=function(){FSEL.idx=FSEL_OPTS.map(function(x){return x.v}).indexOf(b.dataset.v);fselHighlight()};
+ });
+}
+function fselHighlight(){
+ const menu=$("#fselMenu");if(!menu)return;
+ Array.prototype.forEach.call(menu.querySelectorAll(".fselitem"),function(b,i){b.classList.toggle("kb",i===FSEL.idx)});
+}
+function fselSync(){
+ const v=S.filter||"all",o=FSEL_OPTS.filter(function(x){return x.v===v})[0]||FSEL_OPTS[0];
+ const dot=$("#fselDot"),lbl=$("#fselLbl");
+ if(dot)dot.style.background=o.d;
+ if(lbl){lbl.textContent=o.n;lbl.classList.remove("pulse");void lbl.offsetWidth;lbl.classList.add("pulse")}
+ const menu=$("#fselMenu");
+ if(menu)Array.prototype.forEach.call(menu.querySelectorAll(".fselitem"),function(b){
+  const s=b.dataset.v===v;b.classList.toggle("sel",s);b.setAttribute("aria-selected",s?"true":"false");
+ });
+ const sel=$("#selFilter");if(sel&&sel.value!==v)sel.value=v;
+}
+function fselOpen(){
+ const menu=$("#fselMenu"),btn=$("#fselBtn");if(!menu||!btn)return;
+ clearTimeout(FSEL.closeT);
+ fselBuild();fselSync();
+ FSEL.open=true;
+ FSEL.idx=Math.max(0,FSEL_OPTS.map(function(x){return x.v}).indexOf(S.filter||"all"));
+ fselHighlight();
+ btn.setAttribute("aria-expanded","true");
+ menu.classList.remove("up");
+ const r=btn.getBoundingClientRect();
+ const need=menu.offsetHeight||(FSEL_OPTS.length*44+12);
+ if(window.innerHeight-r.bottom<need+16&&r.top>need+16)menu.classList.add("up");
+ requestAnimationFrame(function(){menu.classList.add("open")});
+}
+function fselClose(){
+ const menu=$("#fselMenu"),btn=$("#fselBtn");if(!menu||!btn)return;
+ if(!FSEL.open)return;
+ FSEL.open=false;
+ btn.setAttribute("aria-expanded","false");
+ menu.classList.remove("open");
+ clearTimeout(FSEL.closeT);
+ FSEL.closeT=setTimeout(function(){menu.classList.remove("up")},200);
+}
+function fselPick(v){
+ if(FSEL._busy)return;FSEL._busy=true;setTimeout(function(){FSEL._busy=false},120);
+ S.filter=v||"all";save();
+ const sel=$("#selFilter");if(sel)sel.value=S.filter;
+ fselSync();fselClose();subjects();
+ const o=FSEL_OPTS.filter(function(x){return x.v===S.filter})[0];
+ toast("Filter: "+(o?o.n:"All chapters"),"grid");
+}
+function fselKey(e){
+ if(!FSEL.open){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Enter"||e.key===" "){e.preventDefault();fselOpen()}
+  return;
+ }
+ if(e.key==="Escape"){e.preventDefault();fselClose();var b=$("#fselBtn");if(b)b.focus();return}
+ if(e.key==="ArrowDown"){e.preventDefault();FSEL.idx=(FSEL.idx+1)%FSEL_OPTS.length;fselHighlight();return}
+ if(e.key==="ArrowUp"){e.preventDefault();FSEL.idx=(FSEL.idx-1+FSEL_OPTS.length)%FSEL_OPTS.length;fselHighlight();return}
+ if(e.key==="Home"){e.preventDefault();FSEL.idx=0;fselHighlight();return}
+ if(e.key==="End"){e.preventDefault();FSEL.idx=FSEL_OPTS.length-1;fselHighlight();return}
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();fselPick(FSEL_OPTS[FSEL.idx].v);return}
+ if(e.key==="Tab")fselClose();
+}
+(function(){
+ const btn=$("#fselBtn");
+ if(btn){btn.onclick=function(e){e.stopPropagation();FSEL.open?fselClose():fselOpen()};btn.onkeydown=fselKey}
+ const menu=$("#fselMenu");if(menu)menu.onkeydown=fselKey;
+ document.addEventListener("click",function(e){
+  if(!FSEL.open)return;
+  const w=document.getElementById("fsel");
+  if(w&&!w.contains(e.target))fselClose();
+ });
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&FSEL.open)fselClose()});
+ window.addEventListener("resize",function(){if(FSEL.open)fselClose()});
+ window.addEventListener("scroll",function(){if(FSEL.open)fselClose()},{passive:true});
+ fselSync();
+})();
+window.fselSync=fselSync;window.fselOpen=fselOpen;window.fselClose=fselClose;
+
 /* ===== RENDER ===== */
 function render(){
  if(!S||!S.stream){openSetup();return}
- ensure();skin();hud();quote();timeline();progress();subjects();todoOpts();todos();mlOpts();mistakes(); renderQuests();renderPlan();
+ ensure();skin();hud();quote();timeline();safe(function(){rbActive()},'rb-init');progress();subjects();todoOpts();todos();mlOpts();mistakes(); renderQuests();renderPlan();
  mountVolts();renderRailUser();
+ safe(function(){fselSync()},'filter');
  safe(function(){anSnapshot()},"analytics");
  safe(function(){renderPal()},"palette");
  $("#selFilter").value=S.filter||"all";
@@ -2717,18 +2928,195 @@ function timeline(){
   return h;
  }).join("")||'<div class="empty">No subjects yet.</div>';
 }
+/* ==========================================================================
+   v30 · BOARD READINESS — active-subject set + edit mode
+   --------------------------------------------------------------------------
+   S.rbActive holds the subject codes the student wants counted. It is
+   persisted with the rest of the state, so the selection survives reloads and
+   syncs. Rules:
+     * a minimum of RB_MIN (3) subjects is always enforced — removals that
+       would breach it are refused, and the guard runs on the data, not just
+       on the button, so rapid double-clicks cannot slip past it;
+     * readiness is a re-normalised weighted average over the ACTIVE subjects
+       only, so removing a weak subject genuinely moves the number;
+     * the headline percentage animates between the old and new value.
+   ========================================================================== */
+const RB_MIN=3;
+const RB_ALL=function(){
+ const seen={},out=[];
+ subs().forEach(function(s){if(!seen[s.code]){seen[s.code]=1;out.push(s.code)}});
+ return out;
+};
+function rbActive(){
+ const all=RB_ALL();
+ /* S.rbSeen records every code that has ever been offered to the student.
+    A code that is in `all` but NOT in rbSeen is genuinely new (stream switch,
+    newly added elective/custom subject) and is auto-included. A code that is
+    in rbSeen but absent from S.rbActive was deliberately REMOVED by the
+    student and must stay removed. Without this ledger, the old "append any
+    missing code" rule resurrected every removed subject on the next call. */
+ if(!Array.isArray(S.rbSeen))S.rbSeen=[];
+ if(!Array.isArray(S.rbActive)||!S.rbActive.length)S.rbActive=all.slice();
+ /* drop codes that no longer exist (stream switch / deleted custom subject) */
+ const kept=S.rbActive.filter(function(c){return all.indexOf(c)>=0});
+ /* auto-include only codes never seen before */
+ all.forEach(function(c){
+  if(kept.indexOf(c)<0&&S.rbSeen.indexOf(c)<0)kept.push(c);
+ });
+ /* refresh the seen ledger */
+ S.rbSeen=all.slice();
+ /* never let a stale short list survive a smaller subject set */
+ if(kept.length<Math.min(RB_MIN,all.length))S.rbActive=all.slice();
+ else S.rbActive=kept;
+ return S.rbActive.slice();
+}
+function rbRemoved(){
+ const act=rbActive();
+ return RB_ALL().filter(function(c){return act.indexOf(c)<0});
+}
+function rbData(){
+ const act=rbActive(),rows=[],seen={};
+ /* act is always freshly resolved above, so a mid-session removal is reflected
+    on the very next read rather than one render later. */
+ act.forEach(function(c){
+  const s=info(c);if(!s||seen[c])return;seen[c]=1;
+  const x=cnt(c);
+  rows.push({code:c,name:s.name,ic:s.ic||"star",p:pct(c),d:x.d,t:x.t});
+ });
+ let d=0,t=0;
+ rows.forEach(function(r){d+=r.d;t+=r.t});
+ /* re-normalised average: each active subject carries equal weight, so the
+    total is the mean of the active subject percentages, capped at 99% until
+    every single unit is done. */
+ let p=0;
+ if(rows.length){
+  const mean=rows.reduce(function(a,r){return a+r.p},0)/rows.length;
+  p=(t>0&&d>=t)?100:Math.min(99,Math.floor(mean));
+ }
+ return {rows:rows,d:d,t:t,p:p,active:act.length,removed:rbRemoved()};
+}
+let _rbShown=null,_rbAnim=null;
+function rbAnimatePct(to){
+ const el=$("#mPct");if(!el)return;
+ const from=_rbShown==null?to:_rbShown;
+ _rbShown=to;
+ if(_rbAnim)cancelAnimationFrame(_rbAnim);
+ if(from===to){el.textContent=to+"%";return}
+ const t0=performance.now(),dur=620;
+ function step(now){
+  const k=Math.min(1,(now-t0)/dur);
+  const e=1-Math.pow(1-k,3);
+  el.textContent=Math.round(from+(to-from)*e)+"%";
+  if(k<1)_rbAnim=requestAnimationFrame(step);else _rbAnim=null;
+ }
+ _rbAnim=requestAnimationFrame(step);
+}
+function rbEditMode(){return !!(S&&S.prefs&&S.prefs.rbEdit)}
+function rbSetEdit(on){
+ if(!S.prefs)S.prefs={};
+ S.prefs.rbEdit=!!on;save();
+ const b=$("#rbEdit");
+ if(b){b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",on?"true":"false");
+  b.innerHTML=(on?'<span class="rbi">&#10003;</span><span class="rbl2">Done</span>':'<span class="rbi">&#9998;</span><span class="rbl2">Edit</span>')}
+ const card=$("#readyCard");if(card)card.classList.toggle("rbeditmode",!!on);
+ progress();
+}
+function rbRemove(code,btn){
+ const act=rbActive();
+ if(act.length<=RB_MIN){
+  toast("At least "+RB_MIN+" subjects are required to calculate Board Readiness.","shield");
+  return false;
+ }
+ const idx=act.indexOf(code);
+ if(idx<0)return false;
+ act.splice(idx,1);
+ S.rbActive=act;save();
+ const s=info(code);
+ /* animate the row out, then repaint */
+ const row=btn&&btn.closest(".spr");
+ if(row){row.classList.add("rmout");setTimeout(function(){progress()},300)}
+ else progress();
+ /* repaint immediately too: the row animation is cosmetic, the data change is
+    not. Without this the list kept showing the removed subject until the next
+    unrelated render. */
+ progress();
+ rbUndoToast(s?s.name:code,code);
+ return true;
+}
+let _rbUndoT=null;
+function rbUndoToast(name,code){
+ const t=$("#toast");
+ t.innerHTML=sv("check")+"<span>Removed "+esc(name)+"</span>"+
+  '<button id="rbUndoBtn" style="margin-left:6px;font-weight:800;color:var(--a2);text-decoration:underline;font-size:12.5px">Undo</button>';
+ t.classList.add("on");
+ clearTimeout(t._t);clearTimeout(_rbUndoT);
+ _rbUndoT=setTimeout(function(){t.classList.remove("on")},4000);
+ /* bind on the next tick so a toast() fired by the repaint cannot wipe it */
+ setTimeout(function(){
+  const u2=$("#rbUndoBtn");
+  if(u2&&!u2._bound){u2._bound=1;u2.onclick=function(e){
+   e.stopPropagation();
+   const act=rbActive();
+   if(act.indexOf(code)<0)act.push(code);
+   S.rbActive=act;save();
+   clearTimeout(_rbUndoT);t.classList.remove("on");
+   progress();
+   toast(name+" restored","check");
+  }}
+ },0);
+ const u=$("#rbUndoBtn");
+ if(u)u.onclick=function(e){
+  e.stopPropagation();
+  const act=rbActive();
+  if(act.indexOf(code)<0)act.push(code);
+  S.rbActive=act;save();
+  clearTimeout(_rbUndoT);t.classList.remove("on");
+  progress();
+  toast(name+" restored","check");
+ };
+}
+function rbRestore(code){
+ const act=rbActive();
+ if(act.indexOf(code)<0)act.push(code);
+ S.rbActive=act;save();progress();
+ const s=info(code);toast((s?s.name:code)+" added back","check");
+}
 function progress(){
- const t=total();
- $("#mPct").textContent=t.p+"%";
- $("#mRing").setAttribute("stroke-dashoffset",326.7*(1-t.p/100));
+ const t=total(),rb=rbData();
+ rbAnimatePct(rb.p);
+ $("#mRing").setAttribute("stroke-dashoffset",326.7*(1-rb.p/100));
  const mins=S.stats.mins||0;
  $("#statStrip").innerHTML=[
-  ["grid",t.d+" / "+t.t,"units mastered"],
+  ["grid",rb.d+" / "+rb.t,"units in readiness"],
   ["flame",(S.streak||0)+" day"+(S.streak===1?"":"s"),"current streak"],
   ["clock",(mins>=60?(mins/60).toFixed(1)+" h":mins+" min"),"focused time"]
  ].map(function(x){return '<div class="ms">'+sv(x[0])+'<div><b>'+x[1]+'</b><span>'+x[2]+'</span></div></div>'}).join("");
- $("#sList").innerHTML=subs().map(function(s){const v=pct(s.code);
-  return '<div class="spr"><span class="nm">'+esc(s.name)+'</span><span class="mb"><i style="width:'+v+'%"></i></span><span class="pv">'+v+'%</span></div>'}).join("");
+ const edit=rbEditMode(),canRemove=rb.active>RB_MIN;
+ let html=rb.rows.map(function(s){
+  return '<div class="spr" data-rb="'+esc(s.code)+'">'+
+   '<button class="rm'+(canRemove?"":" dis")+'" data-rm="'+esc(s.code)+'" title="'+(canRemove?"Remove ":"Minimum of "+RB_MIN+" subjects")+'" aria-label="Remove '+esc(s.name)+' from Board Readiness">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 12h12"/></svg></button>'+
+   '<span class="nm">'+esc(s.name)+'</span><span class="mb"><i style="width:'+s.p+'%"></i></span><span class="pv">'+s.p+'%</span></div>';
+ }).join("");
+ if(!rb.rows.length)html='<div class="empty">No subjects selected. Add at least '+RB_MIN+' to calculate readiness.</div>';
+ if(edit&&rb.removed.length){
+  html+='<div class="rbadd"><span class="rbaddl">Add back removed subjects</span>'+
+   rb.removed.map(function(c){const s=info(c);return '<button class="rback" data-add="'+esc(c)+'">'+sv("plus")+' '+esc(s?s.name:c)+'</button>'}).join("")+'</div>';
+ }
+ if(edit)html+='<div class="rbhint">'+sv("bulb")+'<span>Minimum '+RB_MIN+' subjects. Readiness recalculates instantly from the subjects you keep.</span></div>';
+ $("#sList").innerHTML=html;
+ $$("#sList .rm").forEach(function(b){
+  b.onclick=function(e){
+   e.stopPropagation();
+   const code=b.dataset.rm;
+   if(b.classList.contains("dis")||rbActive().length<=RB_MIN){
+    toast("At least "+RB_MIN+" subjects are required to calculate Board Readiness.","shield");
+    return;
+   }
+   rbRemove(code,b);
+  };
+ });
+ $$("#sList .rback").forEach(function(b){b.onclick=function(e){e.stopPropagation();rbRestore(b.dataset.add)}});
 }
 function renderQuests(){
  if(S.quest.d!==today())S.quest={d:today(),stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
@@ -3263,6 +3651,7 @@ if(S&&S.stream){
  S.stats=Object.assign(blank().stats,S.stats);
  S.prefs=Object.assign(blank().prefs,S.prefs);
  S.tagline=typeof S.tagline==="string"?S.tagline.slice(0,40):"";
+ if(!Array.isArray(S.rbActive))S.rbActive=[];
  S.fc=Object.assign({known:{},custom:{}},S.fc);
  if(!S.quest||!S.quest.got)S.quest=Object.assign(blank().quest,S.quest||{});
  S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
@@ -3367,6 +3756,85 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
  }
 })();
 
+
+/* ===== v30 · PYQ AUTO-MARK AS SOLVED ===== */
+(function(){
+ function pqCurrentId(){
+  const side=document.getElementById("pqSide");
+  if(side){
+   const on=side.querySelector(".pqitem.on");
+   if(on&&on.dataset){
+    if(on.dataset.id)return on.dataset.id;
+    if(on.dataset.i!=null)return on.dataset.i;
+    if(on.dataset.n!=null)return on.dataset.n;
+   }
+  }
+  const body=document.getElementById("pqBody");
+  if(body){const q=body.querySelector("[data-qid]");if(q&&q.dataset.qid)return q.dataset.qid}
+  return null;
+ }
+ function pqIsAnswerTarget(el){
+  if(!el||!el.closest)return false;
+  if(el.closest(".pqopt"))return true;
+  const a=el.closest("[data-opt],[data-answer],[data-choice]");
+  return !!(a&&a.closest("#pqBody"));
+ }
+ function pqMarkSolved(id,silent){
+  if(id==null)return false;
+  if(!S.pyq)S.pyq={solved:{},saved:{},marked:{}};
+  if(!S.pyq.solved)S.pyq.solved={};
+  if(S.pyq.solved[id])return false;
+  S.pyq.solved[id]=1;
+  S.stats.pyq=(S.stats.pyq||0)+1;
+  save();
+  const side=document.getElementById("pqSide");
+  if(side)Array.prototype.forEach.call(side.querySelectorAll(".pqitem"),function(it){
+   const iid=it.dataset&&(it.dataset.id||it.dataset.i||it.dataset.n);
+   if(iid!=null&&String(iid)===String(id)){
+    it.classList.add("done");
+    const pn=it.querySelector(".pn");
+    if(pn){pn.classList.add("autopop");setTimeout(function(){pn.classList.remove("autopop")},400)}
+   }
+  });
+  if(!silent){
+   const gained=xpAward("pyqsolved|"+id+"|"+today(),null,XP.pyq_solved);
+   quest("pyq",1);hud();
+   toast("Marked solved"+(gained?" · +"+gained+" XP":""),"check");
+  }
+  return true;
+ }
+ document.addEventListener("click",function(e){
+  if(!pqIsAnswerTarget(e.target))return;
+  setTimeout(function(){const id=pqCurrentId();if(id!=null)pqMarkSolved(id)},90);
+ },true);
+ function attachObs(){
+  const body=document.getElementById("pqBody");
+  if(!body||!window.MutationObserver)return false;
+  let last=0;
+  new MutationObserver(function(muts){
+   for(let i=0;i<muts.length;i++){
+    const t=muts[i].target;
+    if(t&&t.classList&&(t.classList.contains("correct")||t.classList.contains("wrong"))){
+     const now=Date.now();if(now-last<120)return;last=now;
+     const id=pqCurrentId();if(id!=null)pqMarkSolved(id);
+     return;
+    }
+   }
+  }).observe(body,{subtree:true,attributes:true,attributeFilter:["class"]});
+  return true;
+ }
+ if(!attachObs()){let n=0;const iv=setInterval(function(){if(attachObs()||++n>80)clearInterval(iv)},250)}
+ window.pqMarkSolved=pqMarkSolved;
+})();
+
+/* v30 · Board Readiness edit-mode toggle */
+(function(){
+ var b=document.getElementById("rbEdit");
+ if(b)b.onclick=function(){
+  rbSetEdit(!rbEditMode());
+  toast(rbEditMode()?"Edit mode — tap − to remove a subject":"Board Readiness locked in","check");
+ };
+})();
 window.renderPlan=renderPlan;
 window.srsGrade=srsGrade;window.srsDue=srsDue;
 
