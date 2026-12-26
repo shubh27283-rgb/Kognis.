@@ -828,10 +828,18 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 }
 
 
-.gstage{display:flex;justify-content:center;padding:4px 0 14px}
+.gstage{margin:26px 0 10px;display:flex;justify-content:center;padding:30px 0 16px}
 .gstage .volt{width:100%}
-@media(max-width:620px){.gstage{padding:0 0 10px}}
-.gstage .volt-bubble{max-width:290px}
+@media(max-width:620px){.gstage{padding:26px 0 12px}}
+.gstage .volt-bubble{transform:none;max-width:100%;width:max-content;margin-bottom:6px;
+ overflow-wrap:anywhere;word-break:break-word;hyphens:auto;text-align:center}
+.gstage .volt-bubble{max-width:min(290px,100%)}
+/* v16: on phones the gate card is narrow - keep the bubble inside it. */
+@media(max-width:620px){
+ .gstage{padding:20px 0 10px;margin:18px 0 8px}
+ .gstage .volt-bubble{max-width:100%;font-size:12.5px;padding:9px 12px}
+ .volt--lg{--vw:88px;--vh:82px}
+}
 /* ===== v15 · VOLT — 3D ROBOT MASCOT (ported from the robot-mascot kit) =====
    The original kit shipped its own paper/ink palette and a full-screen
    "scene". Here it is rebuilt on the app's own tokens (--surface, --border,
@@ -842,21 +850,21 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
    backface-hidden so the password field can turn him around. */
 .volt{position:relative;display:flex;flex-direction:column;align-items:center;
  perspective:800px;--volt-ink:var(--text);--volt-shell:var(--surface);--volt-screen:var(--text)}
-.volt--sm{--vw:78px;--vh:72px}
-.volt--md{--vw:112px;--vh:104px}
-.volt--lg{--vw:152px;--vh:140px}
+.volt--sm{--vw:58px;--vh:54px}
+.volt--md{--vw:82px;--vh:76px}
+.volt--lg{--vw:104px;--vh:96px}
 .volt-body{position:relative;z-index:1;animation:voltFloat 4s ease-in-out infinite alternate;transform-style:preserve-3d}
 @keyframes voltFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 /* antenna */
 .volt-antenna{position:absolute;top:-27px;left:50%;transform:translateX(-50%);
  display:flex;flex-direction:column;align-items:center;z-index:2}
-.volt--lg .volt-antenna{top:-32px}
+.volt--lg .volt-antenna{top:-24px}
 .volt-rod{width:4px;height:18px;background:var(--volt-ink);border-radius:2px}
-.volt--lg .volt-rod{height:22px}
+.volt--lg .volt-rod{height:16px}
 .volt-tip{width:13px;height:13px;border-radius:50%;background:var(--a);
  border:2px solid var(--volt-ink);order:-1;margin-bottom:-2px;position:relative;
  animation:voltBob 2.4s ease-in-out infinite}
-.volt--lg .volt-tip{width:15px;height:15px}
+.volt--lg .volt-tip{width:12px;height:12px}
 .volt-tip::after{content:"";position:absolute;top:2px;left:3px;width:4px;height:4px;
  border-radius:50%;background:rgba(255,255,255,.85)}
 @keyframes voltBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
@@ -875,7 +883,7 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 @keyframes voltVictory{to{transform:rotateY(360deg)}}
 .volt-ear{position:absolute;top:34%;width:12px;height:29%;background:var(--volt-shell);
  border:2px solid var(--volt-ink);border-radius:8px;transform:translateZ(0)}
-.volt--lg .volt-ear{width:16px}
+.volt--lg .volt-ear{width:13px}
 .volt-ear--l{left:-9px}
 .volt-ear--r{right:-9px}
 .volt-face{position:absolute;inset:0;border-radius:26%;backface-visibility:hidden;
@@ -2904,10 +2912,10 @@ function cloudPublicName(){
    the bottom of this file; client rules are a convenience, server rules are
    the enforcement.
    ========================================================================== */
-const DB_MIN_GAP_MS=3000;            /* R-DB-1  min gap between state pushes      */
+const DB_MIN_GAP_MS=800;             /* v16 R-DB-1  was 3000 - felt like nothing synced */
 const DB_MAX_PUSH_PER_MIN=12;        /* R-DB-3  state pushes per rolling minute   */
 const DB_MAX_STATE_BYTES=900*1024;   /* R-DB-8  hard cap on serialised state      */
-const LB_MIN_GAP_MS=15000;           /* R-LB-1  min gap between board publishes   */
+const LB_MIN_GAP_MS=4000;            /* v16 R-LB-1  was 15000 - board lagged badly */
 const LB_MAX_PUB_PER_MIN=4;          /* R-LB-2  board publishes per rolling minute*/
 
 /* ==========================================================================
@@ -3290,7 +3298,9 @@ const Cloud={
    this.ready=true;
   }catch(e){
    AuthUI.fail(authErr(e));
-   /* v12: SDK/network failure must never leave the loader on screen. */
+   /* v16: allow a genuine retry after an SDK/network failure. Previously
+      _initStarted stayed true forever, so "Retry connection" did nothing. */
+   this._initStarted=false;this._initPromise=null;
    try{if(window.BootLoader)BootLoader.abort()}catch(x){}
   }
   })();
@@ -3334,6 +3344,15 @@ const Cloud={
   }else{
    S=blank();window.S=S;save();openSetup();
   }
+  /* v16 SYNC FIX: seed the local revision counter from the cloud copy.
+     Without this, rev restarted at 0 on every reload and R-DB-7 rejected
+     every single push as "stale" - the app looked like it never synced. */
+  try{
+   const rs=await api.getDoc(api.doc(this.db,"users",u.uid));
+   if(rs&&rs.exists()){const rd=rs.data()||{};if(typeof rd.rev==="number"&&rd.rev>0){this.rev=rd.rev;this._lastWrittenRev=rd.rev;this._appliedRev=rd.rev}}
+  }catch(e){}
+  try{const lr=parseInt(STORE.get("acc_board_2027_rev")||"0",10);if(!isNaN(lr)&&lr>this.rev)this.rev=lr}catch(e){}
+  this._revKnown=true;
   this.watch(u.uid);
   this.publish();
   /* v12: if the loader is up and no snapshot is coming (fresh account on an
@@ -3445,6 +3464,8 @@ const Cloud={
     ------------------------------------------------------------------------------ */
  schedPush(force){
   if(!this.user||!this.db)return;
+  /* v16: a force push bypasses the coalescing window entirely. */
+  if(force){this._doPush(true);return}
   const now=Date.now();
   this._pushWin=(this._pushWin||[]).filter(t=>now-t<60000);
   if(this._pushWin.length>=DB_MAX_PUSH_PER_MIN){
@@ -3493,11 +3514,20 @@ async push(force){this.schedPush(force)},
   const myRev=this.rev;
 
   try{
-   /* R-DB-7 : conflict check against the server revision */
-   const snap=await api.getDoc(api.doc(this.db,"users",uid));
-   const srv=snap&&snap.exists()?snap.data():null;
-   if(srv&&typeof srv.rev==="number"&&srv.rev>myRev-1&&!force){
-    this.rev=srv.rev;                             /* adopt server, keep ours queued */
+   /* v16 SPEED: the R-DB-7 conflict check costs a full getDoc() round-trip
+      before every single write. Once we have seeded the server revision, that
+      read is redundant - skip it unless this is a forced push. */
+   let srv=null;
+   if(force||!this._revKnown){
+    const snap=await api.getDoc(api.doc(this.db,"users",uid));
+    srv=snap&&snap.exists()?snap.data():null;
+    if(srv&&typeof srv.rev==="number")this._revKnown=true;
+   }
+   if(srv&&typeof srv.rev==="number"&&srv.rev>myRev&&!force){
+    /* v16: only a STRICTLY newer server copy wins. The old `>myRev-1` test
+       also matched our own echoed write and bounced every push once. */
+    this.rev=srv.rev;
+    try{STORE.set("acc_board_2027_rev",String(srv.rev))}catch(e){}
     this.syncing=false;this._queued=true;this.emit();
     return;
    }
@@ -3523,6 +3553,8 @@ async push(force){this.schedPush(force)},
       the snapshot is our own write, not a remote edit. */
    this._lastWrittenRev=myRev;
    this._appliedRev=myRev;
+   /* v16: persist the counter so the next reload continues from it. */
+   try{STORE.set("acc_board_2027_rev",String(myRev))}catch(e){}
    this.dirty=false;this.rateLimited=false;this.err=null;
    this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
    this.mirrorWrite();this.emit();
@@ -3645,9 +3677,13 @@ window.Cloud=Cloud;
 const AuthUI={
  booted:false,
  show(){
-  if(this.booted)return;this.booted=true;
+  /* v16: always re-show the gate. The old `if(this.booted)return` latch meant
+     the gate could never come back after a sign-out, leaving the user locked
+     out of a blurred dashboard with no sign-in button. */
+  this.booted=true;
   document.body.classList.add("locked");
   const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
+  try{if(window.BootLoader&&BootLoader.isVisible&&BootLoader.isVisible())BootLoader.abort()}catch(e){}
   this.stat("Sign in with your school Google account to continue.");
  },
  hide(){
@@ -3845,16 +3881,24 @@ window.LB=LB;
  });
  window.addEventListener("online",()=>{Cloud.online=true;Cloud.schedPush(true);toast("Back online — syncing","bolt")});
  window.addEventListener("offline",()=>{Cloud.online=false;toast("Offline — changes are saved on this device","shield")});
- setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},20000);
+ setInterval(()=>{if(Cloud.user&&Cloud.dirty)Cloud.schedPush()},5000);
 })();
 
 /* Cloud.init() waits for the deferred data modules (formulas/flashcards/pyq):
    bootApp() calls fcRestore()/fmInit()/pyqInit() the moment a snapshot arrives,
    so firing on "load" raced those modules and left those panels blank. */
 (function(){
- window.addEventListener("modulesready",function(){
+ function start(){
   try{Cloud.init()}catch(e){AuthUI.fail(authErr(e));try{if(window.BootLoader)BootLoader.finish()}catch(x){}}
- });
+ }
+ window.addEventListener("modulesready",start);
+ /* v16 SYNC FIX: modulesready depends on fcInit/fmInit/pyqInit, which live in
+    formulas.js / flashcards.js / pyq.js. If those modules are absent or slow,
+    that event never fires and Cloud.init() was never called - so nothing ever
+    synced. These two independent triggers guarantee sync always starts.
+    Cloud.init() is single-flight, so duplicate calls are harmless. */
+ document.addEventListener("DOMContentLoaded",start);
+ window.addEventListener("load",start);
 })();
 
 /* ==========================================================================
