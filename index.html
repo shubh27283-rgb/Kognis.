@@ -694,6 +694,15 @@ body{overscroll-behavior-y:contain}
 
 /* ================= v8 · auth gate, cloud status, leaderboard ================= */
 body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter:blur(3px);pointer-events:none;user-select:none}
+/* v17 FIX: once the gate is gone the app MUST be interactive. These rules
+   win over any stale body.locked class that survived a failed auth path. */
+body:not(.locked):not(.gated) .rail,body:not(.locked):not(.gated) .wrap,
+body:not(.locked):not(.gated) header,body:not(.locked):not(.gated) footer{
+ filter:none!important;pointer-events:auto!important;user-select:auto}
+body:not(.locked):not(.gated) .wrap *{pointer-events:auto}
+body:not(.locked):not(.gated) input,body:not(.locked):not(.gated) textarea,
+body:not(.locked):not(.gated) select,body:not(.locked):not(.gated) button{
+ pointer-events:auto!important}
 .gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
  background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 26%,transparent),transparent 60%),
             radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 26%,transparent),transparent 60%),
@@ -805,7 +814,11 @@ body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter
 
 /* perf: off-screen views are skipped during layout and paint */
 .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 900px}
-.hidden{content-visibility:hidden}
+#v-fc.view:not(.hidden),#v-pyq.view:not(.hidden),#v-fm.view:not(.hidden){content-visibility:visible;contain:none}
+.view.hidden,.card.hidden{content-visibility:hidden}
+/* v17 FIX: content-visibility on the study panes caused the layout to
+   collapse / shatter while the deck rebuilt. Keep it off them. */
+#v-fc,#v-fc .card,#v-pyq,#v-pyq .card,#v-fm,#v-fm .card{content-visibility:visible!important;contain:none!important}
 @media(prefers-reduced-motion:reduce){.view{content-visibility:visible!important}}
 
 /* ===== v14 · AGGRESSIVE GPU/REDUNDANCY TRIM =============================
@@ -3356,7 +3369,16 @@ tr();syncGo();tick();
    flashcard and formula panels look "stuck loading"). */
 function safe(fn,label){try{fn()}catch(e){(window.console&&console.warn)&&console.warn("[boot] "+label,e)}}
 function restoreModules(){
- safe(function(){window.fcRestore?window.fcRestore():(window.fcInit&&window.fcInit())},"flashcards");
+ /* v17 FIX: fcRestore() returns early when there is no saved deck position
+    (its first line is `const st=fcState(); if(!st||!st.sub) return;`), and the
+    old `||` fallback could never fire because fcRestore always EXISTS. The
+    deck therefore stayed on "Pick a chapter to start." until the user
+    navigated away and back. We now always follow fcRestore with a guarded
+    fcInit so the deck is built on boot, once. */
+ safe(function(){
+  try{if(window.fcRestore)window.fcRestore()}catch(e){}
+  try{if(window.fcInit)window.fcInit()}catch(e){}
+ },"flashcards");
  safe(function(){window.fmInit&&window.fmInit()},"formulas");
  safe(function(){window.pyqInit&&window.pyqInit()},"pyq");
 }
@@ -3847,7 +3869,15 @@ const Cloud={
      /* v13: if the loader did not start at parse time (state not yet in
         memory), start it now - this is the plain-reload path. */
      try{if(window.BootLoader&&!BootLoader.isVisible())BootLoader.show()}catch(e){}
-     await this.begin(u)
+     try{await this.begin(u)}
+     catch(e){
+      /* v17: a failure inside begin() must never strand the user behind
+         the lock. Report it, but hand the UI back. */
+      try{window.__unlockUI&&window.__unlockUI("begin-error")}catch(x){}
+      try{AuthUI.hide()}catch(x){}
+      try{if(window.BootLoader)BootLoader.markReady()}catch(x){}
+      (window.console&&console.warn)&&console.warn("[cloud] begin failed",e);
+     }
     }
     else{this.user=null;this.uid="";this.stop();
      /* v13: no session at all -> this is a real sign-out / first visit.
@@ -3905,6 +3935,12 @@ const Cloud={
   }else{
    S=blank();window.S=S;save();openSetup();
   }
+  this.watch(u.uid);
+  /* v17 FIX: begin() used to run watch()/publish() before anything released
+     the UI lock, so a throw in either left the dashboard blurred forever.
+     Release the lock FIRST, then wire the live doc. */
+  try{window.__unlockUI&&window.__unlockUI("begin")}catch(e){}
+  try{AuthUI.hide()}catch(e){}
   this.watch(u.uid);
   this.publish();
   /* v12: if the loader is up and no snapshot is coming (fresh account on an
@@ -4236,7 +4272,9 @@ const AuthUI={
   const g=document.getElementById("gate");if(g)g.classList.add("hidden");
   const rg=document.getElementById("gateRobot");if(rg)rg.classList.add("gone");
   const cg=document.getElementById("gate");if(cg)cg.classList.add("hidden");
+  /* v17 FIX: clear BOTH lock classes - leaving .gated on kept the blur. */
   document.body.classList.remove("locked");
+  document.body.classList.remove("gated");
  },
  stat(m,kind){
   const e=document.getElementById("gateMsg");
@@ -4525,6 +4563,63 @@ window.LB=LB;
    }
    ========================================================================== */
 
+
+/* ==========================================================================
+   v17 · SELF-HEALING UNLOCK
+   --------------------------------------------------------------------------
+   Symptom this fixes: after a successful Google login the dashboard stayed
+   blurred and every tap was swallowed, while scrolling still worked.
+   Cause: body.locked (and body.gated) carry `filter:blur(3px)` and
+   `pointer-events:none`. They were added at parse time and only removed by
+   AuthUI.hide() / Volt's enter(). If the auth callback threw before reaching
+   either one, the classes stayed on <body> forever.
+
+   This module removes them whenever a signed-in user exists, from every
+   entry point, and keeps checking until the app is genuinely interactive.
+   ========================================================================== */
+(function(){
+ "use strict";
+ var tries=0;
+ function signedIn(){
+  try{return !!(window.Cloud&&Cloud.user&&Cloud.uid)}catch(e){return false}
+ }
+ function unlocked(){
+  return !document.body.classList.contains("locked")&&
+         !document.body.classList.contains("gated");
+ }
+ function release(){
+  if(!signedIn())return false;
+  var changed=false;
+  if(document.body.classList.contains("locked")){document.body.classList.remove("locked");changed=true}
+  if(document.body.classList.contains("gated")){document.body.classList.remove("gated");changed=true}
+  /* belt and braces: inline pointer-events can be left behind by a partial
+     hide() - clear it so nothing keeps eating clicks. */
+  try{
+   var w=document.querySelector(".wrap"),r=document.querySelector(".rail"),h=document.querySelector("header");
+   [w,r,h].forEach(function(el){
+    if(el&&el.style&&el.style.pointerEvents==="none"){el.style.pointerEvents="";changed=true}
+    if(el&&el.style&&el.style.filter){el.style.filter="";changed=true}
+   });
+  }catch(e){}
+  if(changed){
+   try{if(window.Cloud&&Cloud.emit)Cloud.emit()}catch(e){}
+   try{window.dispatchEvent(new Event("appunlocked"))}catch(e){}
+  }
+  return changed;
+ }
+ /* 1. every Cloud status change */
+ try{if(window.Cloud&&Cloud.on)Cloud.on(function(){release()})}catch(e){}
+ /* 2. a short watchdog for the window between auth success and Cloud.on firing */
+ var iv=setInterval(function(){
+  tries++;
+  release();
+  if(tries>120||(signedIn()&&unlocked()))clearInterval(iv);
+ },250);
+ /* 3. explicit hooks the auth paths can call */
+ window.forceUnlock=function(){release()};
+ window.appIsUnlocked=unlocked;
+})();
+
 /* ==========================================================================
    v9 · COPY PROTECTION
    --------------------------------------------------------------------------
@@ -4605,6 +4700,60 @@ window.LB=LB;
 })();
 
 window.addEventListener("beforeunload",save);
+
+/* ==========================================================================
+   v17 · UI UNLOCK WATCHDOG
+   --------------------------------------------------------------------------
+   ROOT CAUSE of "blurred + taps do nothing after login":
+     body.locked applies filter:blur(3px) AND pointer-events:none to the
+     whole dashboard. It is added at parse time and was only removed by
+     AuthUI.hide() / Volt.enter(). If the auth callback threw before either
+     ran, the robot gate still visually disappeared but body.locked stayed,
+     leaving the app blurred with every tap swallowed (scroll still worked,
+     because scrolling needs no pointer events).
+   FIX: one authority decides whether the UI is locked, and it re-checks on
+   every state change and on a slow interval. A signed-in user can never be
+   left behind the lock.
+   ========================================================================== */
+(function(){
+ var UNLOCKED=false;
+ function gateVisible(){
+  var rg=document.getElementById("gateRobot");
+  if(rg&&!rg.classList.contains("gone")&&!rg.classList.contains("hidden"))return true;
+  var g=document.getElementById("gate");
+  if(g&&!g.classList.contains("hidden"))return true;
+  return false;
+ }
+ function needsSetup(){try{return !(window.S&&S.stream)}catch(e){return false}}
+ function shouldLock(){
+  /* Locked only while a sign-in gate is genuinely on screen. */
+  if(gateVisible())return true;
+  return false;
+ }
+ window.__unlockUI=function(reason){
+  UNLOCKED=true;
+  document.body.classList.remove("locked");
+  document.body.classList.remove("gated");
+  try{if(window.console&&window.__BOOTLOADER_VERBOSE__)console.log("[unlock]",reason)}catch(e){}
+ };
+ function reconcile(){
+  var signedIn=false;
+  try{signedIn=!!(window.Cloud&&Cloud.user)}catch(e){}
+  if(signedIn&&!gateVisible()){window.__unlockUI("reconcile:signed-in");return}
+  if(!shouldLock()&&!UNLOCKED){window.__unlockUI("reconcile:no-gate")}
+ }
+ /* a signed-in Cloud user is the strongest possible signal */
+ try{if(window.Cloud&&Cloud.on)Cloud.on(function(c){if(c&&c.user)window.__unlockUI("cloud-on")})}catch(e){}
+ window.addEventListener("gateopen",function(){window.__unlockUI("gateopen")});
+ document.addEventListener("click",function(e){
+  /* any real tap on the dashboard while a stale lock lingers -> drop it */
+  if(!document.body.classList.contains("locked"))return;
+  if(gateVisible())return;
+  window.__unlockUI("first-tap");
+ },true);
+ setInterval(reconcile,1500);
+ setTimeout(reconcile,600);
+})();
 
 
 /* ===== v14 · PERFORMANCE LAYER ==========================================
@@ -5021,6 +5170,7 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
          our custom gate must clear it or the dashboard stays unusable. */
       document.body.classList.remove('gated');
       document.body.classList.remove('locked');
+      try{if(window.forceUnlock)window.forceUnlock()}catch(e){}
       try{ if(window.AuthUI && typeof AuthUI.hide==='function') AuthUI.hide(); }catch(e){}
       window.dispatchEvent(new Event('gateopen'));
     },1750);
@@ -5044,8 +5194,18 @@ window.addEventListener("modulesready",function(){try{if(window.BootLoader)BootL
   });
   /* Called by the app once Firebase actually reports a signed-in user. */
   window.voltGrant=function(name){
-    if(done)return;
+    /* v17 FIX: voltGrant may be called more than once (Cloud.init can re-enter
+       onAuthStateChanged). The old `if(done)return` meant the SECOND call -
+       the one that actually carried the user - was dropped, so the gate never
+       dismissed and body.locked was never cleared. Now a repeat call still
+       forces the unlock even though the animation only plays once. */
     if(window.__voltTimers){window.__voltTimers.forEach(clearTimeout);window.__voltTimers=null;}
+    if(done){
+      try{document.body.classList.remove('locked');document.body.classList.remove('gated')}catch(e){}
+      try{if(window.forceUnlock)window.forceUnlock()}catch(e){}
+      try{var gg=document.getElementById('gateRobot');if(gg)gg.classList.add('gone')}catch(e){}
+      return;
+    }
     enter(name||'Scholar');
   };
   /* Google is the only way in — no guest, no anonymous, no email/password. */
