@@ -451,7 +451,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:0 16px 34px
  .setrow{flex-direction:column;align-items:stretch;gap:9px}.setrow select,.setrow .inp{max-width:none}
  .rk .rkm .mb{max-width:none}
 }
-@media(max-height:520px) and (orientation:landscape){
+@media(max-height:520px) and (orientation:landscape) and (max-width:1023px){
  header{position:static}
  .rail{position:static;height:auto;width:auto;flex-direction:row;overflow-x:auto;padding:8px 10px;gap:8px}
  .railTop{flex-direction:row;border-bottom:none;padding:0 6px 0 0;border-right:1px solid var(--border)}
@@ -721,7 +721,7 @@ body{overscroll-behavior-y:contain}
  .fcacts .fcmark,.fcacts .fcstar{padding:10px 8px}
 }
 /* perf: off-screen views are skipped during layout and paint */
-.view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 900px}
+.view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 1px}
 .hidden{content-visibility:hidden}
 @media(prefers-reduced-motion:reduce){.view{content-visibility:visible!important}}
 
@@ -736,7 +736,7 @@ html.gpu-lite .lb .lv{animation:none!important}
 html.gpu-lite header{backdrop-filter:none!important;background:var(--surface)!important}
 html.gpu-lite html.gpu-lite .ov{backdrop-filter:none!important}
 html.gpu-lite .cfti{display:none!important}
-html.gpu-lite html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 700px}
+html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:auto 1px}
 @media (prefers-reduced-motion:reduce){
  .cd::before,.cd::after{animation:none!important}
  .bar>i::after{animation:none!important}
@@ -928,7 +928,7 @@ html.gpu-lite .gate{backdrop-filter:none!important}
    as faint dust/stars rather than confetti: low opacity, no colour, no
    motion except a very slow drift. Pointer-events are off so nothing is
    ever blocked, and the whole layer is dropped under gpu-lite. */
-.sprinkle{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+.sprinkle{display:none!important;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
  background-image:
   radial-gradient(1.4px 1.4px at 12% 18%, color-mix(in srgb,var(--text) 26%,transparent) 50%, transparent 51%),
   radial-gradient(1.1px 1.1px at 34% 62%, color-mix(in srgb,var(--text) 18%,transparent) 50%, transparent 51%),
@@ -1069,12 +1069,25 @@ body.railcol .railUser{justify-content:center;padding:9px 0}
 .voltdock{width:62px;height:74px}
 .voltdock .volt-body{width:44px;height:41px}
 
+
+/* ===== v24 · GHOST-SPACE FIX ===========================================
+   The off-canvas rail must NEVER enter normal flow in portrait. A later
+   landscape-only rule was re-declaring .rail{position:static}, which pulled
+   the whole 264px-wide drawer back into the document flow between the header
+   and .wrap — that block was the "ghost space". This guard runs last and
+   re-asserts the fixed drawer on every phone/tablet portrait viewport. */
+@media(max-width:1023px) and (orientation:portrait){
+ .rail{position:fixed!important;top:0!important;bottom:0!important;left:0!important;
+  height:auto!important;width:var(--rail)!important;flex-direction:column!important;
+  overflow-x:hidden!important;overflow-y:auto!important;transform:translateX(-100%)}
+ body.railopen .rail{transform:translateX(0)!important}
+}
+/* and if the rail ever does get pulled into flow, it must not reserve height */
+.rail{flex:0 0 auto}
+
 </style>
 </head>
-</head>
 <body data-theme="light" data-p="indigo">
-
-<div class="sprinkle" aria-hidden="true"></div>
 
 <header><div class="hrow">
   <button class="ib railOpen" id="railOpen" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span></button>
