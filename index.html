@@ -1373,6 +1373,106 @@ html.gpu-lite .bd.got .bi{animation:none!important}
 html.gpu-lite .syncdots.busy{animation:none!important}
 html.gpu-lite .btn::after{display:none!important}
 
+
+/* ===== v31 · BOARD READINESS — subject removal polish ====================
+   The v30 edit mode shipped the mechanics but the affordances were thin:
+   the minus badge had no entrance animation, the disabled state was only a
+   flat opacity change, and the readiness ring/number had no roll animation
+   when a subject left the set. v31 adds:
+     * a pop-in entrance for the minus badge (staggered per row)
+     * an explicit .dis state: 40% opacity, not-allowed cursor, no hover lift
+     * a row "leaving" animation before the list repaints
+     * a rolling numeric counter for the readiness percentage (rbAnimatePct)
+     * a restyled undo snackbar with a dedicated action button
+   Nothing functional changed: rbRemove()/rbRestore()/rbActive() keep their
+   contracts, and the 3-subject floor is still enforced on the data. */
+.spr .rm{will-change:transform,opacity}
+.rbeditmode .spr{animation:rbRowIn .34s var(--ease2) both}
+.rbeditmode .spr:nth-child(1){animation-delay:.00s}
+.rbeditmode .spr:nth-child(2){animation-delay:.04s}
+.rbeditmode .spr:nth-child(3){animation-delay:.08s}
+.rbeditmode .spr:nth-child(4){animation-delay:.12s}
+.rbeditmode .spr:nth-child(5){animation-delay:.16s}
+.rbeditmode .spr:nth-child(6){animation-delay:.20s}
+.rbeditmode .spr:nth-child(7){animation-delay:.24s}
+.rbeditmode .spr:nth-child(8){animation-delay:.28s}
+@keyframes rbRowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes rbBadgeIn{0%{opacity:0;transform:translateY(-50%) scale(.35)}
+ 62%{opacity:1;transform:translateY(-50%) scale(1.14)}
+ 100%{opacity:1;transform:translateY(-50%) scale(1)}}
+.rbeditmode .spr .rm{animation:rbBadgeIn .36s cubic-bezier(.34,1.4,.36,1) both}
+.rbeditmode .spr:nth-child(1) .rm{animation-delay:.02s}
+.rbeditmode .spr:nth-child(2) .rm{animation-delay:.06s}
+.rbeditmode .spr:nth-child(3) .rm{animation-delay:.10s}
+.rbeditmode .spr:nth-child(4) .rm{animation-delay:.14s}
+.rbeditmode .spr:nth-child(5) .rm{animation-delay:.18s}
+.rbeditmode .spr:nth-child(6) .rm{animation-delay:.22s}
+.rbeditmode .spr:nth-child(7) .rm{animation-delay:.26s}
+.rbeditmode .spr:nth-child(8) .rm{animation-delay:.30s}
+/* disabled floor state: 40% opacity, dead cursor, no hover response */
+.spr .rm.dis{opacity:.4!important;cursor:not-allowed!important;background:var(--muted);
+ box-shadow:none;animation:none!important;transform:translateY(-50%) scale(1)!important}
+.spr .rm.dis:hover,.spr .rm.dis:active{transform:translateY(-50%) scale(1)!important;background:var(--muted)}
+.rbeditmode .spr:has(.rm.dis){opacity:.82}
+.rbeditmode .spr:has(.rm.dis) .rm{pointer-events:auto}
+/* readiness number rolls instead of snapping (driven by rbAnimatePct) */
+#mPct{font-variant-numeric:tabular-nums}
+.ring.rbPulse svg{animation:rbRingPulse .5s var(--ease2)}
+@keyframes rbRingPulse{0%{transform:rotate(-90deg) scale(1)}45%{transform:rotate(-90deg) scale(1.035)}100%{transform:rotate(-90deg) scale(1)}}
+/* undo snackbar: wider, with a real action button */
+.toast.rbtoast{gap:10px;padding:11px 12px 11px 18px}
+.toast .rbundo{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;
+ background:color-mix(in srgb,var(--a) 22%,transparent);border:1px solid color-mix(in srgb,var(--a) 45%,transparent);
+ font-weight:800;font-size:12px;color:var(--bg);letter-spacing:.02em;transition:.16s var(--ease2)}
+.toast .rbundo:hover{background:color-mix(in srgb,var(--a) 34%,transparent);transform:translateY(-1px)}
+.toast .rbundo:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){
+ .rbeditmode .spr,.rbeditmode .spr .rm,.ring.rbPulse svg{animation:none!important}
+}
+html.gpu-lite .rbeditmode .spr,html.gpu-lite .rbeditmode .spr .rm,html.gpu-lite .ring.rbPulse svg{animation:none!important}
+
+/* ===== v31 · FLASHCARDS HEADER — no count badge =========================
+   The deck size is already reported by the "0 / 0" counter under the card,
+   so the duplicate number next to the title was noise. The heading keeps its
+   icon and title only; the rule below makes sure no empty badge container
+   leaves stray padding or a trailing separator behind. */
+#h-fc .n,#h-fc .count{display:none!important}
+#v-fc .pqhead>div:first-child{min-width:0}
+
+/* ===== v31 · PYQ — auto-solved feedback =================================
+   Selecting an option now flips the question to Solved immediately. The
+   visual response is deliberately small: the option settles, the side-list
+   tick pops, and a compact "Solved" pill fades in above the options. */
+.pqautobadge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+ background:color-mix(in srgb,#16a34a 16%,transparent);border:1px solid color-mix(in srgb,#16a34a 42%,transparent);
+ color:#16a34a;font-size:11.5px;font-weight:800;letter-spacing:.03em;margin-bottom:11px}
+.pqautobadge svg{font-size:12px}
+.pqsolvedrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+.pqopt.pick{animation:pqPick .34s var(--ease2)}
+@keyframes pqPick{0%{transform:scale(1)}40%{transform:scale(.985)}100%{transform:scale(1)}}
+.pqitem.done .pn{animation:vTick .36s var(--ease2)}
+@media(prefers-reduced-motion:reduce){
+ .pqautobadge,.pqopt.pick,.pqitem.done .pn{animation:none!important}
+}
+html.gpu-lite .pqautobadge,html.gpu-lite .pqopt.pick,html.gpu-lite .pqitem.done .pn{animation:none!important}
+
+/* ===== v31 · FILTER SELECT — collision-safe menu + slide highlight =======
+   The v30 component already animated open/close. v31 adds a gliding hover
+   highlight (a single absolutely-positioned pill that moves between options
+   instead of each row toggling its own background) and a max-height guard so
+   the menu can never push past the viewport on short screens. */
+.fselmenu{max-height:min(320px,60vh);overflow-y:auto;scrollbar-width:thin}
+.fselmenu::-webkit-scrollbar{width:7px}
+.fselmenu::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.fselglide{position:absolute;left:6px;right:6px;height:0;border-radius:10px;background:var(--soft);
+ pointer-events:none;opacity:0;z-index:0;transition:transform .22s cubic-bezier(.22,.61,.36,1),height .18s var(--ease2),opacity .16s var(--ease)}
+.fselmenu.open .fselglide{opacity:1}
+.fselitem{position:relative;z-index:1}
+.fselitem:hover,.fselitem.kb{background:transparent}
+.fselitem.sel{background:transparent}
+.fselitem.sel::before{background:color-mix(in srgb,var(--a) 11%,transparent)}
+@media(prefers-reduced-motion:reduce){.fselglide{transition:none!important}}
+
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -2808,7 +2908,7 @@ function fselCounts(){
 function fselBuild(){
  const menu=$("#fselMenu");if(!menu)return;
  const counts=fselCounts(),cur=S.filter||"all";
- menu.innerHTML=FSEL_OPTS.map(function(o,i){
+ menu.innerHTML='<span class="fselglide" id="fselGlide" aria-hidden="true"></span>'+FSEL_OPTS.map(function(o,i){
   const sel=cur===o.v;
   return '<button class="fselitem'+(sel?" sel":"")+'" role="option" data-v="'+o.v+'" aria-selected="'+(sel?"true":"false")+'" tabindex="-1" style="animation-delay:'+(i*24)+'ms">'+
    '<span class="fseldot" style="background:'+o.d+'"></span>'+
@@ -2819,11 +2919,26 @@ function fselBuild(){
  Array.prototype.forEach.call(menu.querySelectorAll(".fselitem"),function(b){
   b.onclick=function(){fselPick(b.dataset.v)};
   b.onmouseenter=function(){FSEL.idx=FSEL_OPTS.map(function(x){return x.v}).indexOf(b.dataset.v);fselHighlight()};
+  b.onfocus=function(){FSEL.idx=FSEL_OPTS.map(function(x){return x.v}).indexOf(b.dataset.v);fselHighlight()};
  });
 }
 function fselHighlight(){
  const menu=$("#fselMenu");if(!menu)return;
  Array.prototype.forEach.call(menu.querySelectorAll(".fselitem"),function(b,i){b.classList.toggle("kb",i===FSEL.idx)});
+ fselGlide();
+}
+/* v31: one absolutely-positioned pill glides between options instead of every
+   row toggling its own background, which is what makes the movement read as
+   continuous rather than as a flicker. */
+function fselGlide(){
+ const menu=$("#fselMenu"),g=$("#fselGlide");
+ if(!menu||!g)return;
+ const items=menu.querySelectorAll(".fselitem");
+ if(!items.length){g.style.opacity="0";return}
+ const i=Math.max(0,Math.min(items.length-1,FSEL.idx));
+ const el=items[i];
+ g.style.height=el.offsetHeight+"px";
+ g.style.transform="translateY("+(el.offsetTop-6)+"px)";
 }
 function fselSync(){
  const v=S.filter||"all",o=FSEL_OPTS.filter(function(x){return x.v===v})[0]||FSEL_OPTS[0];
@@ -2848,7 +2963,7 @@ function fselOpen(){
  const r=btn.getBoundingClientRect();
  const need=menu.offsetHeight||(FSEL_OPTS.length*44+12);
  if(window.innerHeight-r.bottom<need+16&&r.top>need+16)menu.classList.add("up");
- requestAnimationFrame(function(){menu.classList.add("open")});
+ requestAnimationFrame(function(){menu.classList.add("open");fselGlide()});
 }
 function fselClose(){
  const menu=$("#fselMenu"),btn=$("#fselBtn");if(!menu||!btn)return;
@@ -2995,20 +3110,30 @@ function rbData(){
  return {rows:rows,d:d,t:t,p:p,active:act.length,removed:rbRemoved()};
 }
 let _rbShown=null,_rbAnim=null;
+/* v31: the percentage now rolls with a cubic ease-out between the previous
+   value and the new one, and the ring gives a single small pulse so the
+   recalculation is legible even when the delta is one or two points. */
 function rbAnimatePct(to){
- const el=$("#mPct");if(!el)return;
+ const el=$("#mPct");
+ if(!el)return;
  const from=_rbShown==null?to:_rbShown;
  _rbShown=to;
  if(_rbAnim)cancelAnimationFrame(_rbAnim);
  if(from===to){el.textContent=to+"%";return}
- const t0=performance.now(),dur=620;
+ const t0=performance.now(),dur=680;
  function step(now){
   const k=Math.min(1,(now-t0)/dur);
   const e=1-Math.pow(1-k,3);
   el.textContent=Math.round(from+(to-from)*e)+"%";
-  if(k<1)_rbAnim=requestAnimationFrame(step);else _rbAnim=null;
+  if(k<1)_rbAnim=requestAnimationFrame(step);else{_rbAnim=null;el.textContent=to+"%"}
  }
  _rbAnim=requestAnimationFrame(step);
+}
+function rbPulseRing(){
+ const r=document.querySelector("#readyCard .ring");
+ if(!r)return;
+ r.classList.remove("rbPulse");void r.offsetWidth;r.classList.add("rbPulse");
+ setTimeout(function(){r.classList.remove("rbPulse")},560);
 }
 function rbEditMode(){return !!(S&&S.prefs&&S.prefs.rbEdit)}
 function rbSetEdit(on){
@@ -3031,48 +3156,44 @@ function rbRemove(code,btn){
  act.splice(idx,1);
  S.rbActive=act;save();
  const s=info(code);
- /* animate the row out, then repaint */
+ /* animate the row out, then repaint. The data change is applied first and
+    the repaint is immediate — the row animation is purely cosmetic, so a
+    slow frame can never leave a removed subject on screen. */
  const row=btn&&btn.closest(".spr");
- if(row){row.classList.add("rmout");setTimeout(function(){progress()},300)}
- else progress();
- /* repaint immediately too: the row animation is cosmetic, the data change is
-    not. Without this the list kept showing the removed subject until the next
-    unrelated render. */
+ if(row)row.classList.add("rmout");
  progress();
+ rbPulseRing();
  rbUndoToast(s?s.name:code,code);
  return true;
 }
 let _rbUndoT=null;
+/* v31: a real snackbar with an action button. The toast is re-rendered on its
+   own so a repaint triggered by progress() cannot wipe the Undo affordance. */
 function rbUndoToast(name,code){
  const t=$("#toast");
+ t.classList.add("rbtoast");
  t.innerHTML=sv("check")+"<span>Removed "+esc(name)+"</span>"+
-  '<button id="rbUndoBtn" style="margin-left:6px;font-weight:800;color:var(--a2);text-decoration:underline;font-size:12.5px">Undo</button>';
+  '<button class="rbundo" id="rbUndoBtn" type="button">&#8630; Undo</button>';
  t.classList.add("on");
  clearTimeout(t._t);clearTimeout(_rbUndoT);
- _rbUndoT=setTimeout(function(){t.classList.remove("on")},4000);
- /* bind on the next tick so a toast() fired by the repaint cannot wipe it */
- setTimeout(function(){
-  const u2=$("#rbUndoBtn");
-  if(u2&&!u2._bound){u2._bound=1;u2.onclick=function(e){
+ _rbUndoT=setTimeout(function(){t.classList.remove("on");t.classList.remove("rbtoast")},4000);
+ const bind=function(){
+  const u=$("#rbUndoBtn");
+  if(!u||u._bound)return;
+  u._bound=1;
+  u.onclick=function(e){
    e.stopPropagation();
    const act=rbActive();
    if(act.indexOf(code)<0)act.push(code);
    S.rbActive=act;save();
-   clearTimeout(_rbUndoT);t.classList.remove("on");
+   clearTimeout(_rbUndoT);
+   t.classList.remove("on");t.classList.remove("rbtoast");
    progress();
-   toast(name+" restored","check");
-  }}
- },0);
- const u=$("#rbUndoBtn");
- if(u)u.onclick=function(e){
-  e.stopPropagation();
-  const act=rbActive();
-  if(act.indexOf(code)<0)act.push(code);
-  S.rbActive=act;save();
-  clearTimeout(_rbUndoT);t.classList.remove("on");
-  progress();
-  toast(name+" restored","check");
+   toast((info(code)||{name:name}).name+" restored","check");
+  };
  };
+ bind();
+ setTimeout(bind,0);
 }
 function rbRestore(code){
  const act=rbActive();
@@ -3812,10 +3933,24 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
    quest("pyq",1);hud();
    toast("Marked solved"+(gained?" · +"+gained+" XP":""),"check");
   }
+  pqSolvedBadge();
   return true;
+ }
+ /* v31: a compact in-card confirmation. The toast is already used for the XP
+    grant, so the badge lives inside #pqBody where the eye already is. */
+ function pqSolvedBadge(){
+  const body=document.getElementById("pqBody");
+  if(!body)return;
+  if(body.querySelector(".pqautobadge"))return;
+  const b=document.createElement("div");
+  b.className="pqautobadge";
+  b.innerHTML=sv("check")+"<span>Solved &middot; saved automatically</span>";
+  body.insertBefore(b,body.firstChild);
  }
  document.addEventListener("click",function(e){
   if(!pqIsAnswerTarget(e.target))return;
+  const opt=e.target.closest&&e.target.closest(".pqopt");
+  if(opt){opt.classList.remove("pick");void opt.offsetWidth;opt.classList.add("pick")}
   setTimeout(function(){const id=pqCurrentId();if(id!=null)pqMarkSolved(id)},90);
  },true);
  function attachObs(){
