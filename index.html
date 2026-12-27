@@ -2754,6 +2754,138 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
  .su2 .su-seg{grid-template-columns:1fr 1fr}
 }
 
+
+/* ===== v58 · SETUP PANEL REBUILD (stream + electives) ====================
+   The old panel rendered every stream as a two-line .sc2 tile and every
+   elective as a two-line .ec tile, which on a 360px phone produced a wall of
+   wrapped text and a Next button that fell below the fold. This rebuild:
+     * one-line stream rows with a leading glyph, a count and a tick
+     * one-line elective rows with code + board date on the right
+     * a live "selected" summary chip row
+     * a sticky footer so Next / Launch is always reachable
+     * a capped, scrolling list so the sheet never exceeds the viewport
+   Only existing tokens are used, so it themes with every palette. */
+.setup2{max-width:520px}
+.setup2 .mdbody{padding-top:4px}
+.su2-lbl{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--muted);margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.su2-lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.su2-lbl .su2-n{font-size:10px;letter-spacing:0;text-transform:none;font-weight:700;
+ background:var(--soft);border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.su2-list{display:flex;flex-direction:column;gap:6px;max-height:236px;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+ padding:5px;border:1px solid var(--border);border-radius:14px;background:var(--soft)}
+.su2-list::-webkit-scrollbar{width:7px}
+.su2-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.su2-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ padding:10px 11px;border-radius:11px;border:1px solid transparent;background:transparent;
+ color:var(--text);flex:0 0 auto;transition:background .16s var(--ease,ease),
+ border-color .16s var(--ease,ease),color .16s var(--ease,ease),transform .16s var(--ease2,ease)}
+.su2-row:hover{background:var(--surface);border-color:var(--border)}
+.su2-row.on{background:color-mix(in srgb,var(--a) 12%,var(--surface));
+ border-color:color-mix(in srgb,var(--a) 45%,var(--border))}
+.su2-row .su2-ic{width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+ color:#fff;font-size:15px;background:linear-gradient(135deg,var(--a),var(--a2))}
+.su2-row.on .su2-ic{box-shadow:0 5px 14px color-mix(in srgb,var(--a) 34%,transparent)}
+.su2-row .su2-tx{flex:1;min-width:0}
+.su2-row .su2-tx b{display:block;font-size:13.5px;font-weight:700;line-height:1.25;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su2-row .su2-tx span{display:block;font-size:11px;color:var(--muted);line-height:1.3;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su2-row.on .su2-tx span{color:color-mix(in srgb,var(--a) 70%,var(--muted))}
+.su2-row .su2-meta{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--muted);
+ background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 9px;
+ font-variant-numeric:tabular-nums}
+.su2-row.on .su2-meta{background:color-mix(in srgb,var(--a) 14%,transparent);
+ border-color:transparent;color:var(--a)}
+.su2-row .su2-tick{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+ border:1.5px solid var(--border);background:var(--surface);color:transparent;font-size:11px;
+ transition:background .16s var(--ease,ease),border-color .16s var(--ease,ease),color .16s var(--ease,ease)}
+.su2-row.on .su2-tick{background:var(--a);border-color:var(--a);color:#fff}
+.su2-row .su2-tick svg{width:12px;height:12px}
+.su2-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.su2-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+ padding:5px 11px;border-radius:999px;background:var(--soft);border:1px solid var(--border);color:var(--muted)}
+.su2-chip b{color:var(--text);font-weight:800}
+.su2-chip.a{background:color-mix(in srgb,var(--a) 13%,transparent);border-color:transparent;color:var(--a)}
+.su2-chip.a b{color:var(--a)}
+.su2-core{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.su2-core span{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;
+ background:var(--soft);border:1px solid var(--border);color:var(--muted)}
+.su2-add{margin-top:9px}
+.su2-add .cr{display:grid;grid-template-columns:1.4fr .8fr 1fr auto;gap:7px}
+.su2-name{display:flex;gap:9px;align-items:center;margin-bottom:14px}
+.su2-name .inp{flex:1}
+.su2-cus{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:9px 11px;border-radius:11px;
+ background:var(--soft);border:1px solid var(--border);margin-top:7px}
+.su2-cus .su2-ctx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su2-cus .su2-x{color:var(--muted);font-size:13px;flex:0 0 auto;padding:2px 6px;border-radius:8px}
+.su2-cus .su2-x:hover{color:#dc2626;background:color-mix(in srgb,#dc2626 12%,transparent)}
+.su2-foot{display:flex;align-items:center;gap:10px}
+.su2-foot .su2-msg{flex:1;min-width:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.su2-foot .su2-msg b{color:var(--text)}
+.su2-foot .btn{min-width:112px;justify-content:center}
+@media(max-width:620px){
+ .setup2{max-width:100%}
+ .su2-list{max-height:190px}
+ .su2-row{padding:10px}
+ .su2-row .su2-tx b{font-size:13px}
+ .su2-add .cr{grid-template-columns:1fr 1fr}
+ .su2-add .cr .btn{grid-column:1/-1;justify-content:center}
+ .su2-foot{flex-wrap:wrap}
+ .su2-foot .su2-msg{flex:1 1 100%;order:2}
+ .su2-foot .btn{flex:1 1 auto;order:1}
+}
+@media(max-width:380px){
+ .su2-row .su2-meta{display:none}
+ .su2-name{flex-direction:column;align-items:stretch}
+}
+/* the old card grids stay in the stylesheet for compatibility but are unused */
+#ov .sg,#ov .eg{display:none!important}
+
+/* ===== v58 · GATE SUPPORT BLOCK ==========================================
+   The sign-in card previously ended on a bare "Having trouble? Retry" link
+   with no explanation. This adds a proper support panel under the Google
+   button: what to check, what the error means, and how to reach a human.
+   Built from existing tokens so it themes with every palette. */
+.gsup{margin-top:14px;border:1px solid var(--border);border-radius:14px;background:var(--soft);overflow:hidden}
+.gsup-h{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:12px 14px;
+ font-size:12.5px;font-weight:800;color:var(--text);letter-spacing:.01em}
+.gsup-h svg{width:15px;height:15px;color:var(--a);flex:0 0 auto}
+.gsup-h .gsup-c{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--muted);
+ background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:2px 9px}
+.gsup-h .gsup-cv{font-size:11px;color:var(--muted);transition:transform .22s var(--ease2,ease)}
+.gsup.open .gsup-h .gsup-cv{transform:rotate(90deg);color:var(--a)}
+.gsup-b{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.gsup.open .gsup-b{display:block;animation:fadeUp .3s var(--ease2,ease) both}
+.gsup-b .gs-row{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.55;
+ color:var(--muted);padding:9px 0;border-bottom:1px solid var(--border)}
+.gsup-b .gs-row:last-child{border-bottom:none}
+.gsup-b .gs-n{flex:0 0 auto;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;
+ font-family:var(--fd);font-weight:800;font-size:10.5px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2));margin-top:1px}
+.gsup-b .gs-row b{color:var(--text);font-weight:700}
+.gsup-b code{font-family:var(--fm);font-size:11.5px;background:var(--surface);border:1px solid var(--border);
+ border-radius:6px;padding:1px 6px;color:var(--text);word-break:break-all}
+.gsup-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.gsup-links a,.gsup-links button{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+ padding:8px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);
+ color:var(--text);text-decoration:none;transition:.16s var(--ease2,ease)}
+.gsup-links a:hover,.gsup-links button:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
+.gsup-links svg{width:13px;height:13px}
+.gsup-keys{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.gsup-key{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+ background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.gsup-key svg{width:13px;height:13px;color:var(--a);flex:0 0 auto}
+@media(max-width:620px){
+ .gsup-keys{grid-template-columns:1fr}
+ .gcard{padding:22px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .gsup.open .gsup-b{animation:none!important}
+ .gsup-links a:hover,.gsup-links button:hover{transform:none!important}
+}
+
 /* ===== v57 · AUTH TROUBLESHOOTING PANEL ================================
    When sign-in fails the gate previously printed one flat sentence with no
    way to act on it. This panel spells out the exact origin that needs to be
@@ -3321,28 +3453,47 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
 
 <footer>Cloud-synced with your Google account · Offline changes are queued and pushed automatically</footer>
 
-<div class="ov hidden" id="ov"><div class="md">
-  <div class="sd"><i class="on"></i><i></i></div>
-  <div id="s1">
-    <h2>Set up your workspace</h2>
-    <div class="sbt">Two quick steps. Under twenty seconds.</div>
-    <div class="fl"><label>Candidate name or callsign</label><input class="inp" id="nameIn" placeholder="e.g. aarav, or topper-2027"></div>
-    <div class="fl"><label>Academic stream</label><div class="sg" id="sg"></div></div>
-    <div class="ma"><button class="btn" id="next1">Next →</button></div>
-  </div>
-  <div id="s2" class="hidden">
-    <h2>Core subjects loaded</h2>
-    <div class="sbt" id="coreSum"></div>
-    <div class="fl"><label>Additional / elective subjects</label><div class="eg" id="eg"></div></div>
-    <div class="fl">
-      <button class="btn gh sm" id="cToggle">+ Add a custom subject</button>
-      <div id="cWrap" class="hidden" style="margin-top:12px">
-        <label>Custom subject (state board or niche elective)</label>
-        <div class="cr"><input class="inp" id="cName" placeholder="Subject name"><input class="inp" id="cCode" placeholder="Code"><input class="inp" id="cDate" placeholder="YYYY-MM-DD"><button class="btn sm" id="cAdd">Add</button></div>
-      </div>
-      <div id="cList" style="margin-top:8px;font-size:12.5px;color:var(--muted)"></div>
+<div class="ov hidden" id="ov"><div class="md setup2">
+  <div class="mdhead">
+    <div>
+      <h2 id="setupTitle">Set up your workspace</h2>
+      <div class="sbt" id="setupSub">Pick your stream and any extra subjects. Under a minute.</div>
     </div>
-    <div class="ma"><button class="btn gh" id="back1">← Back</button><button class="btn" id="finish">Launch dashboard →</button></div>
+    <button class="mdx" id="setupX" aria-label="Close setup">&#10005;</button>
+  </div>
+  <div class="mdbody" id="setupBody">
+
+    <div id="s1">
+      <div class="su2-lbl">Your name <span class="su2-n">Step 1 of 2</span></div>
+      <div class="su2-name">
+        <input class="inp" id="nameIn" placeholder="e.g. aarav, or topper-2027" autocomplete="off">
+      </div>
+      <div class="su2-lbl">Academic stream <span class="su2-n" id="sgCount">6 options</span></div>
+      <div class="su2-list" id="sg" role="radiogroup" aria-label="Academic stream"></div>
+      <div class="su2-lbl" style="margin-top:16px">Core subjects for this stream</div>
+      <div class="su2-core" id="sgCore"></div>
+    </div>
+
+    <div id="s2" class="hidden">
+      <div class="su2-lbl">Core subjects <span class="su2-n" id="coreN">0</span></div>
+      <div class="su2-core" id="coreSum"></div>
+      <div class="su2-lbl" style="margin-top:16px">Additional / elective subjects <span class="su2-n" id="egN">0 selected</span></div>
+      <div class="su2-list" id="eg" role="group" aria-label="Elective subjects"></div>
+      <div class="su2-add">
+        <button class="btn gh sm" id="cToggle">+ Add a custom subject</button>
+        <div id="cWrap" class="hidden" style="margin-top:11px">
+          <div class="cr"><input class="inp" id="cName" placeholder="Subject name"><input class="inp" id="cCode" placeholder="Code"><input class="inp" id="cDate" placeholder="YYYY-MM-DD"><button class="btn sm" id="cAdd">Add</button></div>
+        </div>
+        <div id="cList"></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="mdfoot su2-foot">
+    <span class="su2-msg" id="setupMsg"></span>
+    <button class="btn gh hidden" id="back1">&larr; Back</button>
+    <button class="btn" id="next1">Next &rarr;</button>
+    <button class="btn hidden" id="finish">Launch dashboard &rarr;</button>
   </div>
 </div></div>
 
@@ -4085,61 +4236,308 @@ function quest(k,n){
  renderQuests();
 }
 
-/* ===== SETUP ===== */
+/* ==========================================================================
+   v58 · SETUP ENGINE (rebuilt)
+   --------------------------------------------------------------------------
+   The old flow had three defects that all showed up on a phone:
+     1. Streams and electives were two-line tiles in a wrapping grid, so the
+        panel scrolled past the viewport and the primary button fell off the
+        bottom of the screen.
+     2. Nothing verified the stream on startup. bootApp() only ran when
+        S.stream was already set, and render() called openSetup() only when
+        S.stream was falsy — so a workspace with a name but no subjects, or a
+        stream whose codes no longer resolve, booted into an empty dashboard
+        with no way back into setup.
+     3. The panel could not be dismissed, so a half-finished setup trapped the
+        student behind a scrim (except on the very first run, where the gate
+        already covered the screen).
+   This rebuild keeps every existing id and contract (openSetup, step, sg, eg,
+   cl, D, #nameIn, #next1, #back1, #finish, #cToggle, #cAdd, #cList) so the
+   Settings "Edit" button, the Profile "Edit name & subjects" button and the
+   reset flow all keep working, and adds:
+     * one-line stream rows with a live core-subject preview
+     * one-line elective rows with code + board date
+     * a running "N selected" counter and a footer message that always says
+       what is still missing
+     * a real needsSetup() guard that runs on EVERY startup
+   ========================================================================== */
 let D={name:"",stream:"",el:[],cus:[]};
+
+/* ---- does this workspace actually have a usable setup? ----
+   A stream is considered chosen only when it names a real stream AND at
+   least one of its subject codes resolves through info(). That catches the
+   case where a stored stream was renamed or a subject code was retired, which
+   previously left the dashboard rendering with zero subjects. */
+function setupComplete(){
+ if(!S)return false;
+ if(!S.stream||!DB.streams[S.stream])return false;
+ const codes=(S.subjects||[]).filter(function(c){return !!info(c)});
+ return codes.length>0;
+}
+function setupMissing(){
+ if(!S)return ["workspace"];
+ const miss=[];
+ if(!S.stream||!DB.streams[S.stream])miss.push("stream");
+ if(!((S.subjects||[]).filter(function(c){return !!info(c)}).length))miss.push("subjects");
+ return miss;
+}
+/* needsSetup() is the single gate every startup path consults. */
+function needsSetup(){return !setupComplete()}
+window.needsSetup=needsSetup;
+window.setupComplete=setupComplete;
+
+function setupMsg(html){const m=document.getElementById("setupMsg");if(m)m.innerHTML=html||""}
+
 function openSetup(){
- 
- D={name:S?S.name:"",stream:S?S.stream:"",el:S?(S.subjects||[]).filter(c=>DB.electives.indexOf(c)>=0):[],cus:S?(S.custom||[]).slice():[]};
- $("#ov").classList.remove("hidden");step(1);$("#nameIn").value=D.name;
- $("#cWrap").classList.add("hidden");$("#cToggle").textContent="+ Add a custom subject";
+ D={name:(S&&S.name)||"",
+    stream:(S&&S.stream&&DB.streams[S.stream])?S.stream:"",
+    el:(S&&S.subjects)?S.subjects.filter(function(c){return DB.electives.indexOf(c)>=0}):[],
+    cus:(S&&S.custom)?S.custom.slice():[]};
+ const ov=document.getElementById("ov");
+ if(ov)ov.classList.remove("hidden");
+ const ni=document.getElementById("nameIn");
+ if(ni)ni.value=D.name;
+ const cw=document.getElementById("cWrap");
+ if(cw)cw.classList.add("hidden");
+ const ct=document.getElementById("cToggle");
+ if(ct)ct.textContent="+ Add a custom subject";
+ /* a returning student with a valid stream lands on step 2 directly */
+ step(D.stream?2:1);
  sg();eg();cl();
 }
-function step(n){$("#s1").classList.toggle("hidden",n!==1);$("#s2").classList.toggle("hidden",n!==2);$$(".sd i").forEach(function(d,i){d.classList.toggle("on",i<n)})}
+window.openSetup=openSetup;
+
+function step(n){
+ const s1=document.getElementById("s1"),s2=document.getElementById("s2");
+ if(s1)s1.classList.toggle("hidden",n!==1);
+ if(s2)s2.classList.toggle("hidden",n!==2);
+ const bk=document.getElementById("back1"),nx=document.getElementById("next1"),fn=document.getElementById("finish");
+ if(bk)bk.classList.toggle("hidden",n!==2);
+ if(nx)nx.classList.toggle("hidden",n!==1);
+ if(fn)fn.classList.toggle("hidden",n!==2);
+ const t=document.getElementById("setupTitle"),sub=document.getElementById("setupSub");
+ if(t)t.textContent=n===1?"Set up your workspace":"Choose your subjects";
+ if(sub)sub.textContent=n===1?"Pick your stream. You can change it later from Settings.":"Core subjects load automatically. Add electives if you take them.";
+ const body=document.getElementById("setupBody");
+ if(body)body.scrollTop=0;
+ if(n===2){
+  const fn2=document.getElementById("finish");
+  if(fn2)fn2.textContent=(S&&S.stream)?"Save changes →":"Launch dashboard →";
+ }
+ setupFoot();
+}
+function setupFoot(){
+ const n=D.el.length+(D.cus?D.cus.length:0);
+ const miss=setupMissing();
+ if(!D.stream){setupMsg("Pick a stream to continue.");return}
+ if(!n){setupMsg("Core subjects are ready. Add electives if you take any — or launch now.");return}
+ setupMsg("<b>"+n+"</b> extra subject"+(n===1?"":"s")+" selected.");
+}
+
+/* ---- streams: one line each, with a live core preview ---- */
 function sg(){
- $("#sg").innerHTML=Object.keys(DB.streams).map(function(k){const v=DB.streams[k];
-  return '<button class="sc2 '+(D.stream===k?"on":"")+'" data-s="'+k+'"><span class="si">'+sv(v.icon)+'</span><span><b>'+v.label+'</b><i>'+v.desc+'</i></span></button>'}).join("");
- $$("#sg .sc2").forEach(function(b){b.onclick=function(){D.stream=b.dataset.s;sg()}});
+ const box=document.getElementById("sg");
+ if(!box)return;
+ const keys=Object.keys(DB.streams);
+ box.innerHTML=keys.map(function(k){
+  const v=DB.streams[k],on=D.stream===k;
+  return '<button class="su2-row'+(on?" on":"")+'" data-s="'+k+'" role="radio" aria-checked="'+(on?"true":"false")+'">'+
+   '<span class="su2-ic">'+sv(v.icon)+'</span>'+
+   '<span class="su2-tx"><b>'+esc(v.label)+'</b><span>'+esc(v.desc)+'</span></span>'+
+   '<span class="su2-meta">'+v.subs.length+' core</span>'+
+   '<span class="su2-tick">'+sv("check")+'</span></button>';
+ }).join("");
+ Array.prototype.forEach.call(box.querySelectorAll(".su2-row"),function(b){
+  b.onclick=function(){
+   D.stream=b.dataset.s;
+   sg();sgCore();
+   /* keep an existing selection, but drop electives that are core here */
+   const core=DB.streams[D.stream].subs;
+   D.el=D.el.filter(function(c){return core.indexOf(c)<0});
+   setupFoot();
+   const list=document.getElementById("sg");
+   if(list){const el=list.querySelector('.su2-row[data-s="'+D.stream+'"]');if(el)el.scrollIntoView({block:"nearest"})}
+  };
+ });
+ const c=document.getElementById("sgCount");
+ if(c)c.textContent=keys.length+" options";
+ sgCore();
 }
+function sgCore(){
+ const box=document.getElementById("sgCore");
+ if(!box)return;
+ if(!D.stream){box.innerHTML='<span>Pick a stream to see its core subjects.</span>';return}
+ box.innerHTML=DB.streams[D.stream].subs.map(function(code){
+  const s=DB.subjects[code]||{name:code};
+  return '<span>'+esc(s.name)+'</span>';
+ }).join("");
+}
+window.sg=sg;
+
+/* ---- electives: one line each, with code + board date ---- */
 function eg(){
- $("#eg").innerHTML=DB.electives.map(function(c){const s=DB.subjects[c],on=D.el.indexOf(c)>=0;
-  return '<label class="ec '+(on?"on":"")+'"><input type="checkbox" data-e="'+c+'" '+(on?"checked":"")+'><span>'+s.name+'<br><small style="color:var(--muted)">Code '+c+' · '+fShort(s.date)+'</small></span></label>'}).join("");
- $$("#eg input").forEach(function(i){i.onchange=function(){const c=i.dataset.e;if(i.checked)D.el.push(c);else D.el=D.el.filter(x=>x!==c);eg()}});
+ const box=document.getElementById("eg");
+ if(!box)return;
+ const core=D.stream?DB.streams[D.stream].subs:[];
+ box.innerHTML=DB.electives.map(function(c){
+  const s=DB.subjects[c];if(!s)return "";
+  const on=D.el.indexOf(c)>=0;
+  const isCore=core.indexOf(c)>=0;
+  return '<button class="su2-row'+(on?" on":"")+'" data-e="'+c+'" role="checkbox" aria-checked="'+(on?"true":"false")+'"'+(isCore?' aria-disabled="true"':'')+'>'+
+   '<span class="su2-ic">'+sv(s.ic||"star")+'</span>'+
+   '<span class="su2-tx"><b>'+esc(s.name)+(isCore?' <span style="font-weight:600;color:var(--muted)">· core</span>':'')+'</b>'+
+   '<span>Code '+esc(c)+'</span></span>'+
+   '<span class="su2-meta">'+fShort(s.date)+'</span>'+
+   '<span class="su2-tick">'+sv("check")+'</span></button>';
+ }).join("");
+ Array.prototype.forEach.call(box.querySelectorAll(".su2-row"),function(b){
+  b.onclick=function(){
+   const c=b.dataset.e;
+   if(core.indexOf(c)>=0){toast("That subject is already core for this stream","bulb");return}
+   if(D.el.indexOf(c)>=0)D.el=D.el.filter(function(x){return x!==c});
+   else D.el.push(c);
+   eg();setupFoot();
+  };
+ });
+ const n=document.getElementById("egN");
+ if(n)n.textContent=D.el.length+" selected";
 }
+window.eg=eg;
+
+/* ---- custom subjects ---- */
 function cl(){
- $("#cList").innerHTML=D.cus.map(function(c,i){return esc(c.name)+" ("+esc(c.code)+", "+c.date+') <a href="#" data-i="'+i+'" style="color:#dc2626;text-decoration:none">✕</a>'}).join("<br>");
- $$("#cList a").forEach(function(a){a.onclick=function(e){e.preventDefault();D.cus.splice(+a.dataset.i,1);cl()}});
+ const box=document.getElementById("cList");
+ if(!box)return;
+ if(!D.cus.length){box.innerHTML="";setupFoot();return}
+ box.innerHTML=D.cus.map(function(c,i){
+  return '<div class="su2-cus"><span class="su2-ctx"><b>'+esc(c.name)+'</b> · '+esc(c.code)+' · '+esc(c.date)+'</span>'+
+   '<button class="su2-x" data-i="'+i+'" aria-label="Remove '+esc(c.name)+'">✕</button></div>';
+ }).join("");
+ Array.prototype.forEach.call(box.querySelectorAll(".su2-x"),function(b){
+  b.onclick=function(){D.cus.splice(+b.dataset.i,1);cl();setupFoot()};
+ });
+ setupFoot();
 }
-$("#nameIn").addEventListener("input",function(e){const el=e.target,p=el.selectionStart,v=cap(el.value);if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(x){}}});
-$("#cToggle").onclick=function(){
- const w=$("#cWrap"),open=w.classList.toggle("hidden")===false;
- $("#cToggle").textContent=open?"− Hide custom subject":"+ Add a custom subject";
- if(open)$("#cName").focus();
-};
-$("#next1").onclick=function(){
- D.name=cap($("#nameIn").value.trim());
- if(!D.name)return toast("Enter your name","bulb");
- if(!D.stream)return toast("Pick a stream","bulb");
- $("#coreSum").textContent=DB.streams[D.stream].label+" — "+DB.streams[D.stream].subs.map(c=>DB.subjects[c].name).join(", ");
- step(2);
-};
-$("#back1").onclick=function(){step(1)};
-$("#cAdd").onclick=function(){
- const n=$("#cName").value.trim(),c=$("#cCode").value.trim()||("C"+(D.cus.length+1)),d=$("#cDate").value.trim();
- if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Need name + date as YYYY-MM-DD","bulb");
- D.cus.push({name:cap(n),code:c,date:d});
- $("#cName").value=$("#cCode").value=$("#cDate").value="";cl();toast("Custom subject added","check");
-};
-$("#finish").onclick=function(){
- if(!S)S=blank();window.S=S;
- S.name=cap(D.name);S.stream=D.stream;S.custom=D.cus;
- const set={};DB.streams[D.stream].subs.concat(D.el,D.cus.map(c=>c.code)).forEach(function(c){set[c]=1});
+window.cl=cl;
+
+/* ---- wiring (delegated so it survives any re-render) ---- */
+function setupWire(){
+ const ni=document.getElementById("nameIn");
+ if(ni&&!ni._w){
+  ni._w=1;
+  ni.addEventListener("input",function(e){
+   const el=e.target,p=el.selectionStart,v=cap(el.value);
+   if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(x){}}
+  });
+  ni.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();const n=document.getElementById("next1");if(n&&!n.classList.contains("hidden"))n.click()}});
+ }
+ const ct=document.getElementById("cToggle");
+ if(ct&&!ct._w){ct._w=1;ct.onclick=function(){
+  const w=document.getElementById("cWrap"),open=w.classList.toggle("hidden")===false;
+  ct.textContent=open?"− Hide custom subject":"+ Add a custom subject";
+  if(open){const cn=document.getElementById("cName");if(cn)cn.focus()}
+ };}
+ const nx=document.getElementById("next1");
+ if(nx&&!nx._w){nx._w=1;nx.onclick=function(){
+  const nm=document.getElementById("nameIn");
+  D.name=cap((nm&&nm.value||"").trim());
+  if(!D.name){toast("Enter your name or callsign","bulb");if(nm)nm.focus();return}
+  if(!D.stream){toast("Pick a stream","bulb");return}
+  step(2);
+ };}
+ const bk=document.getElementById("back1");
+ if(bk&&!bk._w){bk._w=1;bk.onclick=function(){step(1)};}
+ const ca=document.getElementById("cAdd");
+ if(ca&&!ca._w){ca._w=1;ca.onclick=function(){
+  const n=document.getElementById("cName"),c=document.getElementById("cCode"),d=document.getElementById("cDate");
+  const nm=(n&&n.value||"").trim(),code=(c&&c.value||"").trim()||("C"+(D.cus.length+1)),dt2=(d&&d.value||"").trim();
+  if(!nm){toast("Give the subject a name","bulb");return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt2)){toast("Board date must be YYYY-MM-DD","bulb");return}
+  D.cus.push({name:cap(nm),code:code,date:dt2});
+  if(n)n.value="";if(c)c.value="";if(d)d.value="";
+  cl();toast("Custom subject added","check");
+ };}
+ const fn=document.getElementById("finish");
+ if(fn&&!fn._w){fn._w=1;fn.onclick=function(){finishSetup()};}
+ const sx=document.getElementById("setupX");
+ if(sx&&!sx._w){sx._w=1;sx.onclick=function(){
+  if(!setupComplete()){toast("Finish setup first — pick a stream","bulb");return}
+  document.getElementById("ov").classList.add("hidden");
+ };}
+ const ov=document.getElementById("ov");
+ if(ov&&!ov._ovw){ov._ovw=1;
+  ov.addEventListener("click",function(e){
+   if(e.target.id!=="ov")return;
+   if(!setupComplete()){toast("Finish setup first — pick a stream","bulb");return}
+   ov.classList.add("hidden");
+  });
+  ov.addEventListener("keydown",function(e){if(e.key==="Escape"&&setupComplete())ov.classList.add("hidden")});
+ }
+}
+function finishSetup(){
+ if(!D.stream){toast("Pick a stream first","bulb");step(1);return}
+ const nm=document.getElementById("nameIn");
+ if(nm)D.name=cap((nm.value||"").trim());
+ if(!D.name){toast("Enter your name first","bulb");step(1);return}
+ if(!S)S=blank();
+ window.S=S;
+ S.name=D.name;S.stream=D.stream;S.custom=D.cus;
+ const set={};
+ DB.streams[D.stream].subs.concat(D.el,D.cus.map(function(c){return c.code})).forEach(function(c){set[c]=1});
  S.subjects=Object.keys(set);
- ensure();save();$("#ov").classList.add("hidden");
+ ensure();save();
+ const ov=document.getElementById("ov");
+ if(ov)ov.classList.add("hidden");
  FC.sub="";FC.ch="__all";FM.sub="";FM.ch="__all";if(window.pyqReset)window.pyqReset();
  render();
  toast("Workspace ready. Go get it, "+S.name+".","rocket");
- voltBubble("Ready, "+S.name+". Tick one stage.","rocket");
-};
+ try{window.voltBubble&&voltBubble("Ready, "+S.name+". Tick one stage.","rocket")}catch(e){}
+}
+window.finishSetup=finishSetup;
+
+/* ---- STARTUP GUARD ------------------------------------------------------
+   Runs on every load, on every cloud adoption, and after every render.
+   If the stream or the subject list is missing it opens the setup panel and
+   puts the student on the step that is actually unfinished. */
+let _setupGuardOpen=false;
+function setupGuard(){
+ try{
+  if(!needsSetup()){
+   _setupGuardOpen=false;
+   return false;
+  }
+  if(_setupGuardOpen)return true;
+  _setupGuardOpen=true;
+  setupWire();
+  openSetup();
+  const miss=setupMissing();
+  if(miss.indexOf("stream")>=0){
+   step(1);
+   setupMsg("Choose your stream to finish setting up your workspace.");
+  }else{
+   step(2);
+   setupMsg("Your stream is set but no subjects loaded. Pick your electives and launch.");
+  }
+  return true;
+ }catch(e){
+  if(window.console&&console.warn)console.warn("[setup] guard failed",e);
+  return false;
+ }
+}
+window.setupGuard=setupGuard;
+
+/* wire once the markup exists, then guard on every startup path */
+function setupBoot(){
+ setupWire();
+ setupGuard();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupBoot);
+else setupBoot();
+window.addEventListener("load",setupBoot);
+setTimeout(setupBoot,300);
+setTimeout(setupBoot,1000);
+setInterval(setupGuard,5000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setupGuard()});
 
 /* ===== SPACED REPETITION SCHEDULER (SM-2 lite) ===== */
 /* Card ids are stable strings:
@@ -4731,7 +5129,7 @@ window.fselSync=fselSync;window.fselOpen=fselOpen;window.fselClose=fselClose;
 
 /* ===== RENDER ===== */
 function render(){
- if(!S||!S.stream){openSetup();return}
+ if(!S||needsSetup()){try{setupGuard()}catch(e){openSetup()}return}
  ensure();skin();hud();quote();timeline();safe(function(){rbActive()},'rb-init');progress();subjects();todoOpts();todos();mlOpts();mistakes(); renderQuests();renderPlan();
  mountVolts();renderRailUser();
  safe(function(){fselSync()},'filter');
@@ -5286,7 +5684,7 @@ $("#wipeBtn").onclick=function(){
    document.body.setAttribute("data-theme","light");
    document.body.setAttribute("data-p","indigo");
    $("#toast").classList.remove("on");
-   openSetup();
+   try{setupGuard()}catch(e){openSetup()}
    toast("Everything reset","shield");
    
   }
@@ -5483,6 +5881,7 @@ window.AN=AN;window.anSnapshot=anSnapshot;window.anRender=anRender;
 
 /* ===== BOOT ===== */
 function bootApp(){
+if(S&&needsSetup()){try{setupGuard()}catch(e){}}
 if(S&&S.stream){
  S.stats=Object.assign(blank().stats,S.stats);
  S.prefs=Object.assign(blank().prefs,S.prefs);
@@ -6256,6 +6655,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
    S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
    S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
    ensure();save();bootApp();
+   try{setupGuard()}catch(e){}
    /* v42 · every launch path speaks one clear greeting from the mascot. */
    const hr=new Date().getHours();
    const part=hr<5?"Still up":(hr<12?"Good morning":(hr<17?"Good afternoon":(hr<22?"Good evening":"Burning the midnight oil")));
@@ -6275,7 +6675,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
    try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
    try{Queue.clear()}catch(e){}
    this.rev=0;this._lastWrittenRev=0;this._appliedRev=null;this._lbFp=null;
-   save();openSetup();
+   save();try{setupGuard()}catch(e){openSetup()}
   }
 
   /* v56 · claim this device's cache for the uid that just loaded it. */
@@ -8291,7 +8691,30 @@ window.addEventListener("load",function(){
     </button>
     <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
     <div class="ghint hidden" id="gateHint"></div>
-    <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
+    <div class="gsup" id="gateSup">
+      <button class="gsup-h" id="gateSupH" aria-expanded="false" aria-controls="gateSupB">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 015.2.9c0 1.8-2.6 2.2-2.6 3.9"/><path d="M12 17.3h.01"/></svg>
+        <span>Sign-in help &amp; support</span>
+        <span class="gsup-c">3 checks</span>
+        <span class="gsup-cv">&#9654;</span>
+      </button>
+      <div class="gsup-b" id="gateSupB">
+        <div class="gs-row"><span class="gs-n">1</span><span>Open the page over <b>https</b> or <code>http://localhost</code>. Google sign-in is blocked on <code>file://</code> and inside sandboxed previews.</span></div>
+        <div class="gs-row"><span class="gs-n">2</span><span>In <b>Firebase Console &rarr; Authentication &rarr; Sign-in method</b>, make sure the <b>Google</b> provider is enabled.</span></div>
+        <div class="gs-row"><span class="gs-n">3</span><span>In <b>Authentication &rarr; Settings &rarr; Authorized domains</b>, add this exact origin: <code id="gsupHost">(detecting&hellip;)</code></span></div>
+        <div class="gsup-keys">
+          <div class="gsup-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span>Your progress is never lost &mdash; it is cached on this device first.</span></div>
+          <div class="gsup-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.2a3.8 3.8 0 00.4-7.6 5.4 5.4 0 00-10.4-1.4A4.3 4.3 0 007 18.5z"/></svg><span>Offline? Keep working &mdash; changes sync when you reconnect.</span></div>
+          <div class="gsup-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.6 8.2-8 9-4.4-.8-8-4-8-9V6z"/></svg><span>Pop-ups must be allowed for this page.</span></div>
+          <div class="gsup-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg><span>Still stuck? Message <b>@shubham_29051</b> on Instagram.</span></div>
+        </div>
+        <div class="gsup-links">
+          <button id="gateRetry" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 006.3 6.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0013.7 5.2L20 15.5"/><path d="M20 19.5v-4h-4"/></svg>Retry connection</button>
+          <button id="gateCopyHost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5.5A1.5 1.5 0 016.5 4H15"/></svg>Copy my origin</button>
+          <a href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg>Contact support</a>
+        </div>
+      </div>
+    </div>
     <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
   </div>
 </div>
@@ -10003,5 +10426,53 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
 })();
 </script>
 
+
+<script>
+/* ==========================================================================
+   v58 · GATE SUPPORT PANEL WIRING
+   Delegated on document, so it works no matter when the gate markup is
+   parsed or re-parented (the same ordering trap that once left the Google
+   button with no handler at all).
+   ========================================================================== */
+(function(){
+ function origin(){
+  try{
+   if(location.protocol==="file:")return "file:// (unsupported for Google sign-in)";
+   return location.host||location.origin||"(unknown origin)";
+  }catch(e){return "(unknown origin)"}
+ }
+ function fillHost(){
+  var h=document.getElementById("gsupHost");
+  if(h)h.textContent=origin();
+ }
+ function toggle(force){
+  var p=document.getElementById("gateSup"),b=document.getElementById("gateSupH");
+  if(!p)return;
+  var open=(typeof force==="boolean")?force:!p.classList.contains("open");
+  p.classList.toggle("open",open);
+  if(b)b.setAttribute("aria-expanded",open?"true":"false");
+  if(open)fillHost();
+ }
+ document.addEventListener("click",function(e){
+  var h=e.target.closest&&e.target.closest("#gateSupH");
+  if(h){toggle();return}
+  var c=e.target.closest&&e.target.closest("#gateCopyHost");
+  if(c){
+   var txt=origin();
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){try{window.toast&&toast("Origin copied","check")}catch(x){}},function(){});
+   }
+   return;
+  }
+  var r=e.target.closest&&e.target.closest("#gateRetry");
+  if(r){fillHost();toggle(true)}
+ });
+ fillHost();
+ document.addEventListener("DOMContentLoaded",fillHost);
+ window.addEventListener("load",fillHost);
+ setTimeout(fillHost,600);
+ window.gateSupport=function(open){toggle(open!==false)};
+})();
+</script>
 </body>
 </html>
