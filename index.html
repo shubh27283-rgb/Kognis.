@@ -2524,8 +2524,9 @@ body.railcol .railUser .ru-div,body.railcol .railUser .ru-x{display:none}
    and Violet dark), the rail, the modals and the mascot all keep working.
    ========================================================================== */
 
-/* ---- MODULE 4 · rotating daily quote banner ----------------------------- */
-.kqBar{display:flex;align-items:center;gap:10px;margin:0 0 14px;
+/* ---- MODULE 4 · rotating daily quote banner (v54: RETIRED) --------------- */
+.kqBar{display:none!important}
+.kqBarX{display:flex;align-items:center;gap:10px;margin:0 0 14px;
  padding:10px 12px 10px 13px;border-radius:14px;border:1px solid var(--border);
  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 8%,var(--surface)),
             color-mix(in srgb,var(--a2) 8%,var(--surface)));
@@ -2661,6 +2662,44 @@ input.inp.nickBad{border-color:color-mix(in srgb,#dc2626 55%,var(--border))!impo
  box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 14%,transparent)!important}
 input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!important}
 
+
+/* ===== v53b · COMPACT SETUP POPUPS =====================================
+   The old setup sheets used a wrapping card grid (.su-grid) where every
+   subject and chapter was a two-line tile. A 14-chapter subject produced a
+   popup taller than the phone screen. These slim rows replace the grid:
+   one line each, fixed height, inside a capped scrolling list. */
+.su2{max-width:480px}
+.su-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+ padding:2px;border:1px solid var(--border);border-radius:13px;background:var(--soft)}
+.su-list::-webkit-scrollbar{width:7px}
+.su-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.su-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ padding:9px 11px;border-radius:10px;border:1px solid transparent;background:transparent;
+ font-size:13px;font-weight:600;color:var(--text);flex:0 0 auto;
+ transition:background .16s var(--ease,ease),border-color .16s var(--ease,ease),color .16s var(--ease,ease)}
+.su-row:hover{background:var(--surface);border-color:var(--border)}
+.su-row.on{background:color-mix(in srgb,var(--a) 12%,var(--surface));
+ border-color:color-mix(in srgb,var(--a) 45%,var(--border));color:var(--a)}
+.su-row .su-ic{width:26px;height:26px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;
+ font-family:var(--fd);font-weight:800;font-size:10.5px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2))}
+.su-row .su-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su-row .su-tx b{font-weight:600;font-size:13px}
+.su-row .su-ck{flex:0 0 auto;font-size:12px;color:var(--a);opacity:0;transition:opacity .16s var(--ease,ease)}
+.su-row.on .su-ck{opacity:1}
+.su-row .su-ck svg{width:13px;height:13px;display:block}
+/* the segment rows are now single-line pills instead of tall two-line cards */
+.su2 .su-seg{grid-template-columns:1fr 1fr;gap:7px}
+.su2 .su-segbtn{padding:10px 12px;text-align:center}
+.su2 .su-segbtn b{font-size:12.5px}
+.su2 .su-sec{margin-bottom:13px}
+.su2 .su-lbl{margin-bottom:7px}
+@media(max-width:620px){
+ .su2{max-width:100%}
+ .su-list{max-height:150px}
+ .su2 .su-seg{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -2869,7 +2908,6 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
     <div id="tdList"></div>
     <div class="tb">
       <button class="btn gh sm" id="clrDone">Clear completed</button>
-      <button class="btn gh sm" id="resetDay">Reset day</button>
     </div>
   </div>
 </section>
@@ -3364,56 +3402,54 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
 </div></div>
 
 
-<div class="ov hidden" id="fcSetOv"><div class="md setup">
+<div class="ov hidden" id="fcSetOv"><div class="md setup su2">
   <div class="mdhead"><div><h2 id="fcSetT">Build your flashcard deck</h2>
-    <div class="sbt">Pick a subject, a chapter and whether to include cards you have already marked known.</div></div>
+    <div class="sbt">Pick a subject, a chapter and what to include.</div></div>
     <button class="mdx" id="fcSetX" aria-label="Close">&#10005;</button></div>
   <div class="mdbody">
-    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-grid" id="fcSetSubs"></div></div>
-    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-grid" id="fcSetChs"></div></div>
-    <div class="su-sec"><div class="su-lbl">Attempt state</div><div class="su-seg" id="fcSetState">
-      <button class="su-segbtn" data-f="all"><b>Everything</b><span>All cards in the set, known or not.</span></button>
-      <button class="su-segbtn" data-f="unknown"><b>Not known yet</b><span>Skip the cards you already marked known.</span></button>
-      <button class="su-segbtn" data-f="known"><b>Already known</b><span>Revise only what you have ticked off.</span></button>
-      <button class="su-segbtn" data-f="saved"><b>&#9733; Starred</b><span>Only the cards you starred for revision.</span></button>
+    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-list" id="fcSetSubs"></div></div>
+    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-list" id="fcSetChs"></div></div>
+    <div class="su-sec"><div class="su-lbl">Include</div><div class="su-seg" id="fcSetState">
+      <button class="su-segbtn" data-f="all"><b>Everything</b></button>
+      <button class="su-segbtn" data-f="unknown"><b>Not known yet</b></button>
+      <button class="su-segbtn" data-f="known"><b>Already known</b></button>
+      <button class="su-segbtn" data-f="saved"><b>&#9733; Starred</b></button>
     </div></div>
-    <div class="su-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg><span>Spaced repetition is always on: every card is scheduled from the last time you graded it, so the deck keeps resurfacing whatever is about to be forgotten.</span></div>
   </div>
   <div class="mdfoot"><span class="sp2" id="fcSetN"></span>
     <button class="btn gh" id="fcSetCancel">Cancel</button>
     <button class="btn" id="fcSetGo">Open deck &rarr;</button></div>
 </div></div>
 
-<div class="ov hidden" id="fmSetOv"><div class="md setup">
+<div class="ov hidden" id="fmSetOv"><div class="md setup su2">
   <div class="mdhead"><div><h2>Open the formula bank</h2>
-    <div class="sbt">Choose a subject and a chapter. The bank is the full NCERT set plus anything you add yourself.</div></div>
+    <div class="sbt">Choose a subject and a chapter.</div></div>
     <button class="mdx" id="fmSetX" aria-label="Close">&#10005;</button></div>
   <div class="mdbody">
-    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-grid" id="fmSetSubs"></div></div>
-    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-grid" id="fmSetChs"></div></div>
-    <div class="su-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Formulas you add are saved to your workspace and sync to your other devices. Every entry can be deleted with the &#10005; on its card.</span></div>
+    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-list" id="fmSetSubs"></div></div>
+    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-list" id="fmSetChs"></div></div>
   </div>
   <div class="mdfoot"><span class="sp2" id="fmSetN"></span>
     <button class="btn gh" id="fmSetCancel">Cancel</button>
     <button class="btn" id="fmSetGo">Open bank &rarr;</button></div>
 </div></div>
 
-<div class="ov hidden" id="pyqSetOv"><div class="md setup">
+<div class="ov hidden" id="pyqSetOv"><div class="md setup su2">
   <div class="mdhead"><div><h2>Start practising</h2>
-    <div class="sbt">Subject, chapter and attempt state. Change any of it later from the set bar.</div></div>
+    <div class="sbt">Subject, chapter and what to include.</div></div>
     <button class="mdx" id="pyqSetX" aria-label="Close">&#10005;</button></div>
   <div class="mdbody">
-    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-grid" id="pyqSetSubs"></div></div>
-    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-grid" id="pyqSetChs"></div></div>
+    <div class="su-sec"><div class="su-lbl">Subject</div><div class="su-list" id="pyqSetSubs"></div></div>
+    <div class="su-sec"><div class="su-lbl">Chapter / topic</div><div class="su-list" id="pyqSetChs"></div></div>
     <div class="su-sec"><div class="su-lbl">Set type</div><div class="su-seg" id="pyqSetMode">
-      <button class="su-segbtn" data-m="mixed"><b>Mixed &mdash; all chapters</b><span>Every chapter in one shuffled run. Best for revision.</span></button>
-      <button class="su-segbtn" data-m="topic"><b>Topic-wise</b><span>Drill the chapter you selected until it is solid.</span></button>
+      <button class="su-segbtn" data-m="mixed"><b>Mixed &mdash; all chapters</b></button>
+      <button class="su-segbtn" data-m="topic"><b>Topic-wise</b></button>
     </div></div>
-    <div class="su-sec"><div class="su-lbl">Attempt state</div><div class="su-seg" id="pyqSetState">
-      <button class="su-segbtn" data-f="all"><b>All questions</b><span>The full bank, solved or not.</span></button>
-      <button class="su-segbtn" data-f="unsolved"><b>Not solved yet</b><span>Skip anything you have already cracked.</span></button>
-      <button class="su-segbtn" data-f="saved"><b>&#9733; Saved</b><span>Only the questions you saved for revision.</span></button>
-      <button class="su-segbtn" data-f="marked"><b>&#128278; Marked for later</b><span>Your bookmark pile.</span></button>
+    <div class="su-sec"><div class="su-lbl">Include</div><div class="su-seg" id="pyqSetState">
+      <button class="su-segbtn" data-f="all"><b>All questions</b></button>
+      <button class="su-segbtn" data-f="unsolved"><b>Not solved yet</b></button>
+      <button class="su-segbtn" data-f="saved"><b>&#9733; Saved</b></button>
+      <button class="su-segbtn" data-f="marked"><b>&#128278; Marked</b></button>
     </div></div>
   </div>
   <div class="mdfoot"><span class="sp2" id="pyqSetN"></span>
@@ -3642,6 +3678,37 @@ const QUOTES=[
  ["Small daily improvements are the key to staggering long-term results.","Unknown"],
  ["Arise, awake, and stop not till the goal is reached.","Swami Vivekananda"],
  ["The difference between ordinary and extraordinary is that little extra.","Jimmy Johnson"]
+,
+ ["Small daily gains compound into results nobody can ignore.","Kognis"],
+ ["You do not rise to the level of your goals; you fall to the level of your systems.","James Clear"],
+ ["Consistency beats intensity when the syllabus is long.","Kognis"],
+ ["Do the hard chapter first; the easy ones take care of themselves.","Kognis"],
+ ["Confidence is a memory of having done the work before.","Kognis"],
+ ["One page a day finishes the book; one excuse a day buries it.","Kognis"],
+ ["Sleep is part of the syllabus. Rest, then revise.","Kognis"],
+ ["Show up today. That is the whole secret.","Kognis"],
+ ["Discipline is choosing between what you want now and what you want most.","Abraham Lincoln"],
+ ["Amateurs practise until they get it right; professionals practise until they cannot get it wrong.","Unknown"],
+ ["The syllabus does not care how you feel. Neither should your timetable.","Kognis"],
+ ["Revision is not repetition. It is retrieval under pressure.","Kognis"],
+ ["A past paper is the most honest teacher you will ever have.","Kognis"],
+ ["Focus is the art of knowing what to ignore.","Kognis"],
+ ["Motivation is a spark. Routine is the engine.","Kognis"],
+ ["You are not behind. You are early in a very long game.","Kognis"],
+ ["Every formula you forget today is one you will thank yourself for revising tomorrow.","Kognis"],
+ ["The work you avoid is usually the work that matters most.","Kognis"],
+ ["Perfection is the enemy of finished. Finish the chapter.","Kognis"],
+ ["It is not about how much you study; it is about how little you forget.","Kognis"],
+ ["Two hours of focused revision beats six hours of distracted reading.","Kognis"],
+ ["Your future self is watching you right now through memories.","Unknown"],
+ ["Discipline is the strongest form of self-love.","Unknown"],
+ ["The exam rewards the prepared, not the panicked.","Kognis"],
+ ["Write it down. If you cannot explain it, you do not know it.","Kognis"],
+ ["Progress hides in boring, repeated days.","Kognis"],
+ ["You do not need more time. You need fewer excuses.","Kognis"],
+ ["Learn it today so you can revise it in ten minutes tomorrow.","Kognis"],
+ ["Momentum is built, never found.","Kognis"],
+ ["The best revision plan is the one you actually follow.","Kognis"]
 ];
 const QI=(function(){
  let v=parseInt(STORE.get(QKEY)||"-1",10);
@@ -3869,6 +3936,21 @@ function confetti(){
   d.style.borderRadius=Math.random()>.5?"50%":"2px";
   document.body.appendChild(d);setTimeout(function(){d.remove()},3200);}
 }
+/* v54 · AUTOMATIC DAILY RESET
+   A daily to-do list should clear itself, not wait for the student to press a
+   button. On the first entry of a new local calendar day every task is dropped
+   and the list starts clean. Syllabus progress, XP, badges, notes and
+   flashcards are never touched. Called from touchDay() and from bootApp(). */
+function autoResetDay(day){
+ const d=day||today();
+ if(!S.dayKey)S.dayKey=d;
+ if(S.dayKey===d)return false;
+ S.dayKey=d;
+ S.todos=[];
+ try{save()}catch(e){}
+ try{todos()}catch(e){}
+ return true;
+}
 function touchDay(){
  const d=today();
  if(S.last===d)return;
@@ -3883,6 +3965,7 @@ function touchDay(){
  toast("Day "+S.streak+" streak"+(sg?" · +"+sg+" XP":""),"flame");
  
  if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
+ autoResetDay(d);
  const h=new Date().getHours()+new Date().getMinutes()/60;
  if(h<6.5)badge("early");
  if(h>=23)badge("night");
@@ -4225,7 +4308,20 @@ function renderRailUser(){
  const st=(S&&S.stream&&DB.streams[S.stream])?DB.streams[S.stream].label:"Not set up";
  const ini=(function(n){const q=String(n||"").trim().split(/\s+/).filter(Boolean);
   if(!q.length)return "?";return (q[0][0]+(q.length>1?q[q.length-1][0]:"")).toUpperCase()})(nm);
- box.innerHTML='<span class="railAvatar">'+esc(ini)+'</span><span class="ru-m"><b>'+esc(nm)+'</b><span>'+esc(st)+'</span></span>';
+ box.innerHTML='<span class="railAvatar">'+esc(ini)+'</span><span class="ru-m"><b>'+esc(nm)+'</b><span>'+esc(st)+'</span></span>'+
+  '<span class="ru-div" aria-hidden="true"></span>'+
+  '<button class="ru-x" id="railSignOut" type="button" aria-label="Sign out" title="Sign out">'+
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H15"/><path d="M10 16.5L5.5 12 10 7.5"/><path d="M5.5 12H15"/></svg></button>';
+ var so=box.querySelector("#railSignOut");
+ if(so)so.onclick=function(e){
+  e.stopPropagation();
+  dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
+   onOk:function(){
+    try{localStorage.removeItem("cc_session_v20")}catch(x){}
+    try{if(window.Cloud&&Cloud.user){Cloud.signOut().then(function(){location.reload()},function(){location.reload()});return}}catch(x){}
+    location.reload();
+   }});
+ };
  try{railScrollSync()}catch(e){}
 }
 function setView(v){
@@ -4879,10 +4975,8 @@ $("#tdAdd").onclick=function(){
 };
 $("#tdText").addEventListener("keydown",function(e){if(e.key==="Enter")$("#tdAdd").click()});
 $("#clrDone").onclick=function(){S.todos=S.todos.filter(function(t){return !t.done});save();todos();toast("Completed cleared","check")};
-$("#resetDay").onclick=function(){
- dialog({title:"Reset today's list?",msg:"Every task in the daily list is removed. Syllabus progress, XP and badges are untouched.",ok:"Clear list",danger:true,
-  onOk:function(){S.todos=[];save();todos();toast("Daily list cleared","check")}});
-};
+/* v54: the daily list clears ITSELF on a new calendar day (autoResetDay).
+   The manual "Reset day" control was removed by request. */
 
 /* ===== MISTAKE LOG ===== */
 function mlOpts(){$("#mlSubj").innerHTML='<option value="">General</option>'+subs().map(function(s){return '<option value="'+s.code+'">'+esc(s.name)+'</option>'}).join("")}
@@ -5308,6 +5402,7 @@ if(S&&S.stream){
   const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
   if(S.last!==y)S.streak=0;
  }
+ try{autoResetDay()}catch(e){}
  if(S.prefs.defTimer){md=S.prefs.defTimer;left=TM[md].w;$$(".mp").forEach(function(x){x.classList.toggle("on",x.dataset.m===md)})}
  applyRingSize();
  render();
@@ -8144,32 +8239,37 @@ function ini(name){
  return (w.map(function(x){return x[0]}).join("").slice(0,2)||"?").toUpperCase();
 }
 function allChapters(){return "__all"}
-/* generic "subject" section builder */
+/* v53b · compact setup rows
+   The old builders rendered every subject and every chapter as a big card in
+   a wrapping grid, which made the popup enormous (a 14-chapter subject filled
+   the screen). These now render as ONE compact scrolling list of slim rows. */
 function paintSubs(boxId,cur,onPick){
  var box=$(boxId);if(!box)return;
  var list=subjects();
  if(!list.length){box.innerHTML='<div class="ppempty">No subjects yet.</div>';return}
  box.innerHTML=list.map(function(s){
-  return '<button class="su-card'+(s.code===cur?" on":"")+'" data-c="'+esc(s.code)+'">'+
+  return '<button class="su-row'+(s.code===cur?" on":"")+'" data-c="'+esc(s.code)+'">'+
    '<span class="su-ic">'+esc(ini(s.name))+'</span>'+
-   '<span class="su-tx"><b>'+esc(s.name)+'</b><span>Code '+esc(s.code)+'</span></span></button>';
+   '<span class="su-tx"><b>'+esc(s.name)+'</b></span>'+
+   '<span class="su-ck">'+sv("check")+'</span></button>';
  }).join("");
- Array.prototype.forEach.call(box.querySelectorAll(".su-card"),function(b){
+ Array.prototype.forEach.call(box.querySelectorAll(".su-row"),function(b){
   b.onclick=function(){onPick(b.dataset.c)};
  });
 }
-/* generic "chapter" section builder, with an "all chapters" card first */
 function paintChs(boxId,code,cur,onPick){
  var box=$(boxId);if(!box)return;
  var list=chapterList(code);
- var html='<button class="su-card'+(cur==="__all"?" on":"")+'" data-k="__all">'+
-  '<span class="su-ic">'+sv("grid")+'</span><span class="su-tx"><b>All chapters</b><span>'+list.length+' in '+esc(code)+'</span></span></button>';
+ var html='<button class="su-row'+(cur==="__all"?" on":"")+'" data-k="__all">'+
+  '<span class="su-ic">'+sv("grid")+'</span><span class="su-tx"><b>All chapters</b></span>'+
+  '<span class="su-ck">'+sv("check")+'</span></button>';
  html+=list.map(function(k){
-  return '<button class="su-card'+(k===cur?" on":"")+'" data-k="'+esc(k)+'">'+
-   '<span class="su-ic">'+sv("list")+'</span><span class="su-tx"><b>'+esc(k)+'</b><span>Chapter</span></span></button>';
+  return '<button class="su-row'+(k===cur?" on":"")+'" data-k="'+esc(k)+'">'+
+   '<span class="su-ic">'+sv("list")+'</span><span class="su-tx"><b>'+esc(k)+'</b></span>'+
+   '<span class="su-ck">'+sv("check")+'</span></button>';
  }).join("");
  box.innerHTML=html;
- Array.prototype.forEach.call(box.querySelectorAll(".su-card"),function(b){
+ Array.prototype.forEach.call(box.querySelectorAll(".su-row"),function(b){
   b.onclick=function(){onPick(b.dataset.k)};
  });
 }
@@ -9119,6 +9219,11 @@ function kqShuffle(){
  setTimeout(function(){KQ.shuffling=false},260);
 }
 function kqMount(){
+ /* v53b · DISABLED. The refreshable quote bar was never wanted — the original
+    .qt-strip on the Overview is the only quote surface. Returning immediately
+    means no bar is ever injected, and the expanded QUOTES pool feeds the
+    original strip instead. */
+ return;
  var host=byId("v-home");
  if(!host||byId("kqBar"))return;
  var bar=document.createElement("div");
@@ -9559,7 +9664,8 @@ function wireNick(){
    quote banner and the utility row survive view switches and repaints.
    ========================================================================== */
 function kognisV53Mount(){
- try{kqMount()}catch(e){}
+ /* v54: the refreshable quote banner was removed by request — the original
+    .qt-strip quote on Overview is the only quote surface now. */
  try{mountUtilRow()}catch(e){}
  try{wireNick()}catch(e){}
 }
