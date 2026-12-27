@@ -1045,7 +1045,8 @@ html.gpu-lite .gate{backdrop-filter:none!important}
 @keyframes sprDrift2{from{background-position:0 0,0 0,0 0,0 0}
  to{background-position:-900px 900px,820px -820px,-960px -960px,880px 880px}}
 /* page content must sit above the dust */
-.wrap,header,footer,.rail{position:relative;z-index:1}
+.wrap,header,footer{position:relative;z-index:1}
+.rail{z-index:1}
 /* v27 FIX: .gate must stay FIXED. Including it in the rule above forced
    position:relative, which dropped the sign-in overlay into normal flow
    below the dashboard -> the "ghost page" and the misplaced mascot. */
@@ -1713,21 +1714,27 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
    lost in a transient toast. One bubble, one queue, one voice.
    ====================================================================== */
 .voltdock{max-width:none}
-.volt-bubble{position:fixed;right:calc(18px + 63px + 12px);bottom:34px;z-index:129;
- max-width:min(300px,calc(100vw - 130px));pointer-events:none;
+/* v43 · COMPACT BUBBLE
+   The v42 bubble was a 300px-wide, 12.5px, two-line card that sat over the
+   dashboard. It is now a small pill: 220px cap, 11.5px type, one line where
+   possible, tighter padding and a smaller tail. Long messages are clamped to
+   two lines with an ellipsis instead of stretching the box. */
+.volt-bubble{position:fixed;right:calc(18px + 63px + 10px);bottom:30px;z-index:129;
+ max-width:min(220px,calc(100vw - 120px));pointer-events:none;
  background:var(--surface);color:var(--text);border:1px solid var(--border);
- border-radius:16px 16px 4px 16px;padding:11px 14px;
- box-shadow:0 14px 34px rgba(10,20,40,.22),0 2px 6px rgba(10,20,40,.08);
- font-size:12.5px;line-height:1.45;font-weight:600;
- opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom right;
- transition:opacity .22s var(--ease),transform .28s cubic-bezier(.22,.61,.36,1)}
+ border-radius:13px 13px 4px 13px;padding:7px 10px;
+ box-shadow:0 8px 20px rgba(10,20,40,.16),0 1px 3px rgba(10,20,40,.06);
+ font-size:11.5px;line-height:1.35;font-weight:600;letter-spacing:.005em;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+ opacity:0;transform:translateY(6px) scale(.97);transform-origin:bottom right;
+ transition:opacity .2s var(--ease),transform .24s cubic-bezier(.22,.61,.36,1)}
 .volt-bubble.on{opacity:1;transform:none}
-.volt-bubble .vb-ic{display:inline-flex;vertical-align:-2px;margin-right:7px;color:var(--a)}
-.volt-bubble .vb-ic svg{width:14px;height:14px}
-.volt-bubble::after{content:"";position:absolute;right:-7px;bottom:8px;
- width:12px;height:12px;background:var(--surface);
+.volt-bubble .vb-ic{display:inline-flex;vertical-align:-2px;margin-right:5px;color:var(--a)}
+.volt-bubble .vb-ic svg{width:12px;height:12px}
+.volt-bubble::after{content:"";position:absolute;right:-5px;bottom:7px;
+ width:9px;height:9px;background:var(--surface);
  border-right:1px solid var(--border);border-bottom:1px solid var(--border);
- transform:rotate(-45deg);border-radius:0 0 3px 0}
+ transform:rotate(-45deg);border-radius:0 0 2px 0}
 .volt-bubble.tone-good{border-color:color-mix(in srgb,#16a34a 45%,var(--border))}
 .volt-bubble.tone-good .vb-ic{color:#16a34a}
 .volt-bubble.tone-warn{border-color:color-mix(in srgb,#d08324 45%,var(--border))}
@@ -1737,9 +1744,9 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 /* the bubble sits with the mascot, so it must never cover a modal or the gate */
 body.locked .volt-bubble,.ov:not(.hidden)~.volt-bubble{display:none!important}
 @media(max-width:620px){
- .volt-bubble{right:12px;left:12px;bottom:118px;max-width:none;
-  border-radius:16px 16px 4px 16px;font-size:12px;padding:10px 13px}
- .volt-bubble::after{right:26px}
+ .volt-bubble{right:10px;left:auto;bottom:104px;max-width:min(200px,calc(100vw - 96px));
+  border-radius:12px 12px 4px 12px;font-size:11px;padding:6px 9px;line-height:1.3}
+ .volt-bubble::after{right:20px}
 }
 @media(max-height:520px) and (orientation:landscape){.volt-bubble{display:none!important}}
 html.gpu-lite .volt-bubble{transition:opacity .18s linear,transform .18s linear}
@@ -2089,6 +2096,15 @@ html.gpu-lite .ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!im
  .mdfoot .btn{flex:1 1 auto}
 }
 
+
+/* ===== v44 · RAIL POSITION FIX ==========================================
+   The v21 sprinkle-layer rule `.wrap,header,footer,.rail{position:relative}`
+   set the left rail back into normal flow at every width above 1023px, so the
+   236px sidebar rendered as a full-height block BETWEEN the header and .wrap
+   and pushed all page content ~834px down. This rule is last in the cascade
+   and re-asserts the fixed drawer at ALL widths. */
+.rail{position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:auto!important}
+@media(min-width:1024px){.rail{width:var(--rail)!important;transform:none!important}}
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -3050,7 +3066,7 @@ function addXp(n,e){
  if(grant>=3){
   const _b4=lvOf(S.xp-grant);
   if(lvOf(S.xp)===_b4){
-   try{window.voltBubble&&voltBubble("+"+grant+" XP earned",{ic:"bolt"})}catch(x){}
+   try{window.voltBubble&&voltBubble("+"+grant+" XP",{ic:"bolt"})}catch(x){}
   }
  }
  const after=lvOf(S.xp);
@@ -3189,7 +3205,7 @@ $("#finish").onclick=function(){
  FC.sub="";FC.ch="__all";FM.sub="";FM.ch="__all";if(window.pyqReset)window.pyqReset();
  render();
  toast("Workspace ready. Go get it, "+S.name+".","rocket");
- voltBubble("Workspace ready, "+S.name+". Start with one revision stage — that is the whole trick.","rocket");
+ voltBubble("Ready, "+S.name+". Tick one stage.","rocket");
 };
 
 /* ===== SPACED REPETITION SCHEDULER (SM-2 lite) ===== */
@@ -5208,11 +5224,11 @@ const Cloud={
    const part=hr<5?"Still up":(hr<12?"Good morning":(hr<17?"Good afternoon":(hr<22?"Good evening":"Burning the midnight oil")));
    if(src==="local"||src==="local-offline"){
     this.dirty=true;
-    voltBubble(part+", "+dispName()+". Workspace linked to your Google account.","rocket");
+    voltBubble(part+", "+dispName()+". Synced.","rocket");
    }else if(src==="mirror"||src==="mirror-offline"){
-    voltBubble(part+", "+dispName()+". Restored your progress from this device.","shield");
+    voltBubble(part+", "+dispName()+". Restored.","shield");
    }else{
-    voltBubble("Welcome back, "+dispName()+". "+part+" — your board prep is exactly where you left it.","rocket");
+    voltBubble("Welcome back, "+dispName()+". "+part,"rocket");
    }
   }else{
    S=blank();window.S=S;save();openSetup();
@@ -7100,7 +7116,7 @@ function voltReset(){
   var k=e.key.length===1?e.key.toLowerCase():e.key;
   if(k===KON[kp]){kp++; if(kp===KON.length){kp=0;
    if(window.toast)toast("\uD83E\uDD16 KONAMI! Volt is now MAXIMUM hype.","bolt");
-   if(window.voltBubble)voltBubble("KONAMI! Maximum hype engaged. Now go clear a chapter.","bolt",{force:true});
+   if(window.voltBubble)voltBubble("KONAMI! Hype engaged.","bolt",{force:true});
    if(window.Volt){Volt.mood("love");Volt.spin&&Volt.spin();Volt.hype&&Volt.hype(true);
     setTimeout(function(){Volt.hype&&Volt.hype(false);if(window.VoltStop)window.VoltStop()},2000)}
   }} else kp=(k===KON[0])?1:0;
