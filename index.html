@@ -899,7 +899,7 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt-cheek--r{right:12%}
 .volt[data-mood="happy"] .volt-cheek,.volt[data-mood="excited"] .volt-cheek,
 .volt[data-mood="pressed"] .volt-cheek,.volt[data-mood="success"] .volt-cheek{opacity:.9}
-.volt-mouth{width:13px;height:4px;border-radius:4px;background:var(--volt-shell);transition:all .25s ease}
+.volt-mouth{width:13px;height:4px;border-radius:4px;background:var(--volt-shell);transition:background .25s ease,width .25s ease,height .25s ease,border-radius .25s ease,margin .25s ease}
 .volt--sm .volt-mouth{width:7px;height:3px}
 .volt[data-mood="watching"] .volt-mouth{width:8px;height:8px;border-radius:50%}
 .volt[data-mood="happy"] .volt-mouth{width:30px;height:12px;border-radius:0 0 16px 16px}
@@ -911,61 +911,7 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
    the visor edge. When cheeky, the visor must let the tongue hang out, and the
    mouth moves up slightly so the tongue clears the panel. */
 .volt[data-mood="cheeky"] .volt-visor{overflow:visible}
-.volt[data-mood="cheeky"] .volt-eyes{transform:translate(var(--lx,0px),calc(var(--ly,0px) - 4px))}
-.volt[data-mood="cheeky"] .volt-mouth{margin-top:-4px}
-.volt--sm[data-mood="cheeky"] .volt-mouth{margin-top:-3px}
-/* v36 · CHEEKY — the tongue-out face used when an answer goes wrong.
-   The mouth becomes a wide grin and a pink tongue drops out of it.
-   Purely CSS: no extra DOM, so it works on every existing .volt instance. */
-.volt[data-mood="cheeky"] .volt-mouth{width:30px;height:13px;border-radius:0 0 15px 15px;position:relative;overflow:visible}
-.volt[data-mood="cheeky"] .volt-mouth::after{content:"";position:absolute;left:50%;bottom:-11px;
- transform:translateX(-50%);width:16px;height:15px;background:#ef6f8b;
- border-radius:0 0 9px 9px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
-.volt[data-mood="cheeky"] .volt-mouth::before{content:"";position:absolute;left:50%;bottom:-1px;
- transform:translateX(-50%);width:20px;height:2px;background:var(--volt-shell);border-radius:2px;z-index:1}
-.volt--sm[data-mood="cheeky"] .volt-mouth{width:22px;height:11px;border-radius:0 0 11px 11px}
-.volt--sm[data-mood="cheeky"] .volt-mouth::after{width:13px;height:13px;bottom:-9px;border-radius:0 0 7px 7px}
-.volt--sm[data-mood="cheeky"] .volt-mouth::before{width:15px;height:2px;bottom:-1px}
-.volt--md[data-mood="cheeky"] .volt-mouth{width:20px;height:9px}
-.volt--md[data-mood="cheeky"] .volt-mouth::after{width:9px;height:8px;bottom:-6px}
-/* cheeky squint: one eye narrower than the other */
-.volt[data-mood="cheeky"] .volt-eye:first-child{height:13px;border-radius:6px}
-.volt[data-mood="cheeky"] .volt-eye:last-child{height:19px;border-radius:8px}
-.volt--sm[data-mood="cheeky"] .volt-eye:first-child{height:6px;border-radius:3px}
-.volt--sm[data-mood="cheeky"] .volt-eye:last-child{height:11px;border-radius:5px}
-.volt[data-mood="cheeky"] .volt-cheek{opacity:.9}
-.volt[data-mood="cheeky"] .volt-tip{background:#ef6f8b}
 /* a small, non-scaling wiggle so the cheeky face reads as alive */
-.volt[data-mood="cheeky"]{animation:vCheeky 1.5s cubic-bezier(.45,.05,.55,.95) infinite}
-@keyframes vCheeky{
- 0%   {transform:translateY(0) rotate(0deg)}
- 12%  {transform:translateY(-5px) rotate(-5deg)}
- 25%  {transform:translateY(0) rotate(4deg)}
- 38%  {transform:translateY(-4px) rotate(-3deg)}
- 50%  {transform:translateY(0) rotate(3deg)}
- 62%  {transform:translateY(-3px) rotate(-4deg)}
- 75%  {transform:translateY(0) rotate(2deg)}
- 88%  {transform:translateY(-2px) rotate(-2deg)}
- 100% {transform:translateY(0) rotate(0deg)}
-}
-/* the tongue waggles and stretches while teasing */
-.volt[data-mood="cheeky"] .volt-mouth::after{animation:vTongue .5s ease-in-out infinite alternate;transform-origin:50% 0}
-@keyframes vTongue{
- 0%  {transform:translateX(-50%) scaleY(.8) rotate(-4deg)}
- 100%{transform:translateX(-50%) scaleY(1.25) rotate(5deg)}
-}
-/* the eyes narrow and the cheeks puff for a proper tease */
-.volt[data-mood="cheeky"] .volt-eyes{animation:vTeaseEyes 1.5s ease-in-out infinite}
-@keyframes vTeaseEyes{
- 0%,100%{transform:translate(var(--lx,0px),calc(var(--ly,0px) - 4px))}
- 50%    {transform:translate(calc(var(--lx,0px) + 2px),calc(var(--ly,0px) - 6px))}
-}
-/* antenna tip flicks side to side */
-.volt[data-mood="cheeky"] .volt-tip{animation:vTipFlick .6s ease-in-out infinite alternate}
-@keyframes vTipFlick{
- 0%  {transform:translateX(-2px) rotate(-6deg)}
- 100%{transform:translateX(2px) rotate(6deg)}
-}
 @media(prefers-reduced-motion:reduce){.volt[data-mood="cheeky"]{animation:none!important}}
 html.gpu-lite .volt[data-mood="cheeky"]{animation:none!important}
 .volt--sm[data-mood="success"] .volt-mouth{width:18px;height:8px}
@@ -1210,7 +1156,6 @@ html.gpu-lite .voltdock .volt-body{animation:none!important}
 .sw2c.on span{color:var(--text)}
 
 
-
 /* ===== v25 · SETTINGS PANEL REDESIGN =====================================
    The old panel was one flat column of 16 identical rows: labels and controls
    fought for the same line, the backup row had four buttons crushed into a
@@ -1322,7 +1267,6 @@ html.gpu-lite .voltdock .volt-body{animation:none!important}
 }
 /* and if the rail ever does get pulled into flow, it must not reserve height */
 .rail{flex:0 0 auto}
-
 
 
 /* ===== v30 · BOARD READINESS EDIT MODE ================================== */
@@ -1810,32 +1754,299 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 }
 @media(prefers-reduced-motion:reduce){.volt-fw{display:none!important}}
 
-/* ===== v37 · solved cards auto-colour to match the theme ===== */
-:root{--solved:#16a34a;--solved-ink:#ffffff}
-[data-theme="dark"]{--solved:#22c55e;--solved-ink:#04140a}
-/* option that is the correct answer AND the question is already solved */
-.pqopt.solved{border-color:var(--solved)!important;
- background:color-mix(in srgb,var(--solved) 15%,var(--surface))!important}
-.pqopt.solved .pqlet{background:var(--solved)!important;color:var(--solved-ink)!important}
-.pqopt.solved .pqtxt{font-weight:700}
-/* the whole question card shows a solved tint + left accent rail */
-#pqBody.pqsolved{position:relative;border-radius:14px;
- box-shadow:inset 3px 0 0 var(--solved)}
-#pqBody.pqsolved .pqq{color:var(--text)}
-/* solved pill in the meta row */
-.pqtag.ok{background:color-mix(in srgb,var(--solved) 18%,transparent);
- color:var(--solved);border:1px solid color-mix(in srgb,var(--solved) 45%,transparent)}
-/* solved items in the side list */
-.pqitem.done{color:var(--solved)}
-.pqitem.done .pn{background:var(--solved);border-color:var(--solved);color:var(--solved-ink)}
-/* the Mark-solved button reads green once active */
-.pqbtn.ok{background:color-mix(in srgb,var(--solved) 16%,transparent)!important;
- border-color:var(--solved)!important;color:var(--solved)!important}
-/* a soft pulse the moment a card becomes solved */
-.pqopt.solved.justsolved{animation:pqSolvedPop .55s var(--ease2)}
-@keyframes pqSolvedPop{
- 0%{transform:scale(1)}45%{transform:scale(1.03)}100%{transform:scale(1)}
+/* ============================================================
+   v38 · CHEEKY — a clean, smooth tongue-out tease.
+   Rebuilt from scratch: proper tongue shape, centred waggle,
+   no wrapper-rotate jitter, no transform-transition fighting.
+   ============================================================ */
+
+/* 1) Let the tongue escape the visor (it is overflow:hidden by default) */
+.volt[data-mood="cheeky"] .volt-visor{overflow:visible}
+
+/* 2) The mouth becomes a soft open grin */
+.volt[data-mood="cheeky"] .volt-mouth{
+  width:26px;height:12px;margin-top:-3px;
+  border-radius:6px 6px 15px 15px;
+  background:var(--volt-shell);
+  position:relative;overflow:visible;
+  transition:width .28s var(--ease2),height .28s var(--ease2),
+             border-radius .28s var(--ease2),margin .28s var(--ease2);
 }
+
+/* 3) The tongue: a rounded pink shape with a centre crease, hanging out */
+.volt[data-mood="cheeky"] .volt-mouth::after{
+  content:"";position:absolute;left:50%;top:8px;
+  width:13px;height:13px;
+  background:linear-gradient(180deg,#f587a3 0%,#e85f83 100%);
+  border-radius:4px 4px 8px 8px;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),
+             inset 0 2px 3px rgba(0,0,0,.14),
+             0 0 0 1px rgba(190,60,95,.35);
+  transform:translateX(-50%) scaleY(1);
+  transform-origin:50% 0%;
+  z-index:0;
+  animation:voltTongue 1.05s ease-in-out infinite;
+}
+/* the little centre crease line down the tongue */
+.volt[data-mood="cheeky"] .volt-mouth::before{
+  content:"";position:absolute;left:50%;top:11px;
+  width:1.5px;height:10px;border-radius:2px;
+  background:rgba(150,30,65,.35);
+  transform:translateX(-50%);
+  z-index:2;
+  animation:voltTongueLine 1.05s ease-in-out infinite;
+}
+
+/* 4) Smooth tongue waggle — stays perfectly centred, gentle stretch */
+@keyframes voltTongue{
+  0%   {transform:translateX(-50%) scaleY(1)    rotate(-3deg)}
+  25%  {transform:translateX(-50%) scaleY(1.14) rotate(2deg)}
+  50%  {transform:translateX(-50%) scaleY(1.02) rotate(4deg)}
+  75%  {transform:translateX(-50%) scaleY(1.12) rotate(-2deg)}
+  100% {transform:translateX(-50%) scaleY(1)    rotate(-3deg)}
+}
+@keyframes voltTongueLine{
+  0%,100%{transform:translateX(-50%) scaleY(1)}
+  25%    {transform:translateX(-50%) scaleY(1.15)}
+  75%    {transform:translateX(-50%) scaleY(1.1)}
+}
+
+/* 5) The whole mascot does a light, playful bob — no harsh rotation,
+      and it only moves the head3d so the 3D perspective stays intact. */
+.volt[data-mood="cheeky"] .volt-head3d{
+  animation:voltTeaseBob 1.4s ease-in-out infinite;
+}
+@keyframes voltTeaseBob{
+  0%,100%{transform:translateY(var(--hy,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  30%    {transform:translateY(calc(var(--hy,0px) - 3px)) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) - 4deg))}
+  70%    {transform:translateY(calc(var(--hy,0px) - 2px)) rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + 4deg))}
+}
+
+/* 6) A cheeky one-eye squint (kept subtle and symmetric-looking) */
+.volt[data-mood="cheeky"] .volt-eye:first-child{height:12px;border-radius:6px}
+.volt[data-mood="cheeky"] .volt-eye:last-child{height:15px;border-radius:7px}
+.volt[data-mood="cheeky"] .volt-cheek{opacity:1}
+
+/* 7) Small sizes: keep proportions right on the dock mascot */
+.volt--sm[data-mood="cheeky"] .volt-mouth{width:19px;height:9px;margin-top:-2px;border-radius:5px 5px 11px 11px}
+.volt--sm[data-mood="cheeky"] .volt-mouth::after{width:9px;height:9px;top:7px;border-radius:2px 2px 5px 5px}
+.volt--sm[data-mood="cheeky"] .volt-mouth::before{height:7px;top:8px}
+.volt--md[data-mood="cheeky"] .volt-mouth{width:22px;height:10px}
+.volt--md[data-mood="cheeky"] .volt-mouth::after{width:11px;height:12px;top:8px}
+
+/* 8) Respect reduced motion */
+@media(prefers-reduced-motion:reduce){
+  .volt[data-mood="cheeky"] .volt-head3d,
+  .volt[data-mood="cheeky"] .volt-mouth::after,
+  .volt[data-mood="cheeky"] .volt-mouth::before{animation:none!important}
+}
+
+/* ==========================================================================
+   v40 · PYQ COLOUR DISCIPLINE + UNIFIED POPOVER SYSTEM
+   ==========================================================================
+   PROBLEM 1 — colour bleed.
+   The v37 rules tinted `.pqopt.solved` (the correct option of ANY previously
+   solved question) with a green fill, and `#pqBody.pqsolved` added a green
+   inset rail to the whole card. Because `.pqitem.done` also went green, one
+   solved question turned the side panel and the card green at once. The rule
+   below is the ONLY place an option is coloured, and it colours the CHOSEN
+   option only, after a real answer:
+        .pqopt.correct  -> the option the student picked, and it was right
+        .pqopt.wrong    -> the option the student picked, and it was wrong
+   Everything else stays neutral. A question solved in an earlier session is
+   marked with a quiet tick, not a fill.
+   ========================================================================== */
+.pqopt.correct{border-color:var(--solved)!important;
+ background:color-mix(in srgb,var(--solved) 13%,var(--surface))!important}
+.pqopt.correct .pqlet{background:var(--solved)!important;color:var(--solved-ink)!important}
+.pqopt.wrong{border-color:#dc2626!important;
+ background:color-mix(in srgb,#dc2626 11%,var(--surface))!important}
+.pqopt.wrong .pqlet{background:#dc2626!important;color:#fff!important}
+.pqopt.dim{opacity:.5}
+/* the correct answer is shown with a soft tick when the student got it wrong */
+.pqopt .pqmk.hint{color:var(--solved);opacity:.85}
+.pqopt .pqmk.soft{color:var(--solved);opacity:.55;font-size:13px}
+/* a previously-solved correct option: outline only, never a fill */
+.pqopt.solvedmark{border-color:color-mix(in srgb,var(--solved) 38%,var(--border))!important;
+ background:var(--surface)!important}
+.pqopt.solvedmark .pqlet{background:color-mix(in srgb,var(--solved) 16%,var(--soft))!important;
+ color:var(--solved)!important}
+.pqopt.solvedmark .pqtxt{font-weight:600}
+.pqopt.justsolved{animation:pqSolvedPop .5s var(--ease2)}
+@keyframes pqSolvedPop{0%{transform:scale(1)}45%{transform:scale(1.02)}100%{transform:scale(1)}}
+/* the card itself never floods: a hairline accent only */
+#pqBody.pqsolved{position:relative;border-radius:14px}
+#pqBody.pqcorrect{box-shadow:inset 3px 0 0 var(--solved)}
+#pqBody.pqwrong{box-shadow:inset 3px 0 0 #dc2626}
+/* side list: solved rows keep the normal surface, only the tick is green */
+.pqitem.done{color:var(--text)}
+.pqitem.done .pn{background:var(--surface);border-color:var(--border);color:var(--muted)}
+.pqitem .pqic.ok{color:var(--solved);font-weight:800}
+.pqitem.on.done .pn{background:var(--a);border-color:var(--a);color:#fff}
+
+/* ==========================================================================
+   v40 · UNIFIED POPOVER / SHEET SYSTEM
+   --------------------------------------------------------------------------
+   Every overlay in the app — the setup wizard (#ov), Settings (#setOv), the
+   confirm dialog (#dlgOv) and the new PYQ start sheet (#pqStartOv) — now
+   shares ONE shell. Previously each had its own width, radius, padding and
+   scroll behaviour, so the same modal looked different on a phone, a tablet
+   and a laptop, and on some browsers the backdrop-filter silently failed.
+   This block makes the shell identical everywhere:
+     * one backdrop (.ov) with a solid fallback colour, blur only as a bonus
+     * one panel (.md) with the same radius, shadow, max-width and padding
+     * one header row (.mdhead) with a title, subtitle and close button
+     * one body (.mdbody) that is the only scroll container
+     * one footer (.mdfoot) that stays pinned
+   The panel is capped to the viewport with dvh where supported, so mobile
+   browser chrome can never clip the action buttons.
+   ========================================================================== */
+.ov{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px;
+ background:rgba(8,14,26,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.ov.dlgov{z-index:118}
+@supports not (backdrop-filter:blur(5px)){.ov{background:rgba(8,14,26,.78)}}
+.ov .md{width:100%;max-width:560px;max-height:min(92vh,860px);
+ background:var(--surface);border:1px solid var(--border);border-radius:20px;
+ box-shadow:0 30px 80px rgba(8,16,32,.42);padding:0;
+ display:flex;flex-direction:column;overflow:hidden;
+ animation:mdIn .34s cubic-bezier(.22,.61,.36,1) both}
+@supports(height:100dvh){.ov .md{max-height:min(92dvh,860px)}}
+@keyframes mdIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.mdhead{display:flex;align-items:flex-start;gap:14px;padding:22px 24px 14px;flex:0 0 auto}
+.mdhead>div:first-child{flex:1;min-width:0}
+.mdhead h2{font-size:21px;line-height:1.2;margin:0}
+.mdhead .sbt{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.mdclose{width:36px;height:36px;flex:0 0 auto;border-radius:11px;background:var(--soft);
+ border:1px solid var(--border);display:grid;place-items:center;font-size:14px;color:var(--muted);transition:.16s}
+.mdclose:hover{border-color:var(--a);color:var(--a)}
+.mdbody{padding:4px 24px 8px;overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.mdbody::-webkit-scrollbar{width:8px}
+.mdbody::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.mdfoot{display:flex;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--border);
+ background:var(--surface);flex:0 0 auto}
+.mdfoot .sp3{flex:1}
+@media(max-width:620px){
+ .ov{padding:10px}
+ .ov .md{max-width:100%;border-radius:18px;max-height:min(94vh,900px)}
+ @supports(height:100dvh){.ov .md{max-height:min(94dvh,900px)}}
+ .mdhead{padding:18px 18px 12px}
+ .mdhead h2{font-size:18.5px;padding-right:2px}
+ .mdbody{padding:2px 18px 6px}
+ .mdfoot{padding:12px 18px}
+}
+/* the legacy .md children used by the setup wizard / settings panel */
+.md>.sd,.md>h2,.md>.sbt,.md>.fl,.md>.ma{padding-left:0;padding-right:0}
+.md>.ma{padding:0 24px 22px}
+.md>.sd{padding:20px 24px 0;margin-bottom:0}
+.md>.sd+.sd{margin-top:0}
+.md>h2{padding:0 24px}
+.md>.sbt{padding:0 24px}
+.md>.fl{padding:0 24px}
+@media(max-width:620px){
+ .md>.ma{padding:0 18px 18px}
+ .md>.sd{padding:16px 18px 0}
+ .md>h2,.md>.sbt,.md>.fl{padding-left:18px;padding-right:18px}
+}
+
+/* ---- PYQ start sheet: subject + mode picker ---- */
+.pqstart{display:grid;gap:10px}
+.pqstartlbl{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--muted);margin:6px 0 2px}
+.pqsub{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;
+ border-radius:14px;border:1.5px solid var(--border);background:var(--surface);transition:.18s var(--ease2)}
+.pqsub:hover{border-color:var(--a);transform:translateY(-1px)}
+.pqsub.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
+.pqsub .si{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2));flex:0 0 auto}
+.pqsub .sm3{flex:1;min-width:0}
+.pqsub .sm3 b{display:block;font-size:14px;font-weight:700}
+.pqsub .sm3 span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.pqsub .cnt2{font-family:var(--fd);font-weight:800;font-size:13px;color:var(--a);flex:0 0 auto}
+.pqmodes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pqmode{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;
+ border:1.5px solid var(--border);background:var(--soft);text-align:left;transition:.18s var(--ease2)}
+.pqmode:hover{border-color:var(--a)}
+.pqmode.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 11%,transparent)}
+.pqmode .mi{font-size:17px;color:var(--a);flex:0 0 auto}
+.pqmode b{display:block;font-size:13px}
+.pqmode i{font-style:normal;font-size:10.5px;color:var(--muted)}
+@media(max-width:620px){.pqmodes{grid-template-columns:1fr}}
+html.gpu-lite .ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){.ov .md{animation:none!important}}
+
+
+/* ===== v41 · PYQ START SHEET =============================================
+   A focused launch panel shown the first time the PYQ view opens (and any
+   time the student taps "Change set"). It asks the only two questions that
+   matter before practice: which subject, and how to slice it. Built on the
+   shared .ov/.md shell so it is identical on every browser. */
+.pqstart{max-width:560px}
+.pqstart .mdbody{padding-top:6px}
+.pqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:18px}
+.pqsubj{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;
+ border:1.5px solid var(--border);background:var(--soft);text-align:left;transition:.18s var(--ease2)}
+.pqsubj:hover{border-color:var(--a);transform:translateY(-1px)}
+.pqsubj.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--soft));
+ box-shadow:0 6px 18px color-mix(in srgb,var(--a) 20%,transparent)}
+.pqsubj .psi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+ font-family:var(--fd);font-weight:800;font-size:13px;color:#fff;
+ background:linear-gradient(135deg,var(--a),var(--a2))}
+.pqsubj .psm{min-width:0;flex:1}
+.pqsubj .psm b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pqsubj .psm span{display:block;font-size:10.5px;color:var(--muted)}
+.pqseg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.pqsegbtn{padding:13px 12px;border-radius:13px;border:1.5px solid var(--border);background:var(--soft);
+ text-align:left;transition:.18s var(--ease2)}
+.pqsegbtn:hover{border-color:var(--a)}
+.pqsegbtn.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--soft))}
+.pqsegbtn b{display:block;font-size:13px;font-weight:700}
+.pqsegbtn span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+.pqlbl{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+ color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.pqlbl::after{content:"";flex:1;height:1px;background:var(--border)}
+@media(max-width:620px){.pqgrid{grid-template-columns:1fr 1fr}.pqseg{grid-template-columns:1fr}}
+
+/* ===== v41 · UNIFIED MODAL SHELL =========================================
+   #ov, #setOv, #dlgOv and the new start sheet previously each carried their
+   own width, radius, padding and close-button position, so the same dialog
+   looked different on every device. These rules give every overlay ONE
+   shell: a solid backdrop (no backdrop-filter dependency), a dvh-capped
+   scroll body so mobile browser chrome can never clip the footer, and a
+   consistent header/body/footer rhythm. */
+.ov{background:rgba(8,14,26,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ padding:16px;align-items:center}
+.md{display:flex;flex-direction:column;max-height:min(92vh,92dvh);border-radius:20px;
+ padding:0;overflow:hidden}
+.mdhead{display:flex;align-items:flex-start;gap:14px;padding:22px 24px 14px;flex:0 0 auto}
+.mdhead>div:first-child{flex:1;min-width:0}
+.mdhead h2{font-size:21px;line-height:1.2;margin:0}
+.mdhead .sbt{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.mdx{width:36px;height:36px;flex:0 0 auto;border-radius:11px;background:var(--soft);
+ border:1px solid var(--border);display:grid;place-items:center;font-size:14px;color:var(--muted);transition:.16s}
+.mdx:hover{border-color:var(--a);color:var(--a)}
+.mdbody{padding:4px 24px 8px;overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.mdfoot{display:flex;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--border);
+ flex:0 0 auto;background:var(--surface)}
+.mdfoot .sp2{flex:1}
+.mdfoot .btn{min-width:104px;justify-content:center}
+/* legacy overlays keep working: give their bare .md the same rhythm */
+#ov .md,#dlgOv .md{padding:24px}
+#ov .md .ma,#dlgOv .md .ma{margin-top:20px}
+/* the settings panel already has its own header/footer — just align it */
+.setmd{max-height:min(92vh,92dvh)}
+@media(max-width:620px){
+ .ov{padding:10px}
+ .md{max-height:min(96vh,96dvh);border-radius:18px}
+ .mdhead{padding:18px 18px 12px}
+ .mdhead h2{font-size:19px;padding-right:40px}
+ .mdx{width:34px;height:34px;position:absolute;top:14px;right:14px}
+ .mdhead{position:relative}
+ .mdbody{padding:4px 18px 6px}
+ .mdfoot{padding:12px 18px}
+ .mdfoot .btn{flex:1 1 auto}
+}
+
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -2021,6 +2232,7 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
         <button class="pqpill" data-f="saved">★ Saved</button>
         <button class="pqpill" data-f="marked">🔖 Marked</button>
         <button class="pqpill" data-f="unsolved">Not solved</button>
+        <button class="pqpill" id="pqChangeSet">&#9881; Change set</button>
       </div>
     </div>
     <div class="fcpick">
@@ -2227,7 +2439,6 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 </div>
 
 
-
 <footer>Cloud-synced with your Google account · Offline changes are queued and pushed automatically</footer>
 
 <div class="ov hidden" id="ov"><div class="md">
@@ -2346,13 +2557,47 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
     <button class="btn" id="setSave">Done</button>
   </div>
 </div></div><div class="ov hidden dlgov" id="dlgOv"><div class="md" style="max-width:470px">
-  <h2 id="dlgT">Confirm</h2>
-  <div class="sbt" id="dlgM"></div>
+  <div class="mdhead"><div><h2 id="dlgT">Confirm</h2><div class="sbt" id="dlgM"></div></div>
+    <button class="mdclose" id="dlgX" aria-label="Close">&#10005;</button></div>
+  <div class="mdbody">
   <input class="inp hidden" id="dlgIn" style="width:100%;margin-bottom:6px">
   <textarea class="sc hidden" id="dlgTa" style="min-height:150px;font-family:var(--fm);font-size:11.5px"></textarea>
-  <div class="ma"><button class="btn gh" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">Confirm</button></div>
+  </div>
+  <div class="mdfoot"><span class="sp3"></span><button class="btn gh" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">Confirm</button></div>
 </div></div>
 
+
+</div>
+
+
+<div class="ov hidden" id="pqStartOv"><div class="md pqstart">
+  <div class="mdhead">
+    <div>
+      <h2>Start practising</h2>
+      <div class="sbt">Pick a subject and how you want the set sliced. You can change this any time.</div>
+    </div>
+    <button class="mdx" id="pqStartX" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="mdbody">
+    <div class="pqlbl">Subject</div>
+    <div class="pqgrid" id="pqStartSubs"></div>
+    <div class="pqlbl">Set type</div>
+    <div class="pqseg" id="pqStartMode">
+      <button class="pqsegbtn on" data-m="mixed"><b>Mixed &mdash; all chapters</b><span>Every chapter in one shuffled run. Best for revision.</span></button>
+      <button class="pqsegbtn" data-m="topic"><b>Topic-wise</b><span>Drill a single chapter until it is solid.</span></button>
+    </div>
+    <div class="pqlbl">Include</div>
+    <div class="pqseg" id="pqStartFilter">
+      <button class="pqsegbtn on" data-f="all"><b>All questions</b><span>Practise the full bank, solved or not.</span></button>
+      <button class="pqsegbtn" data-f="unsolved"><b>Not solved yet</b><span>Skip anything you have already cracked.</span></button>
+    </div>
+  </div>
+  <div class="mdfoot">
+    <span class="sp2" id="pqStartCount"></span>
+    <button class="btn gh" id="pqStartCancel">Cancel</button>
+    <button class="btn" id="pqStartGo">Start &rarr;</button>
+  </div>
+</div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -4406,6 +4651,170 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
 window.renderPlan=renderPlan;
 window.srsGrade=srsGrade;window.srsDue=srsDue;
 
+
+/* ==========================================================================
+   v41 · PYQ START SHEET
+   --------------------------------------------------------------------------
+   The PYQ tab used to open straight into a question with no context: the
+   subject select sat at the top of a dense card and new students had no idea
+   where to begin. This sheet asks the two decisions that actually matter
+   (subject, and how to slice the bank) before the first question renders.
+   It opens automatically the first time the view is entered in a session and
+   can be reopened from the "Change set" button.
+   ========================================================================== */
+(function(){
+ var PS={sub:"",mode:"mixed",filter:"all",auto:true};
+ function el(id){return document.getElementById(id)}
+ function subs(){try{return window.subs?window.subs():[]}catch(e){return []}}
+ function paintSubs(){
+  var box=el("pqStartSubs");if(!box)return;
+  var list=subs();
+  if(!list.length){box.innerHTML='<div class="empty">No subjects yet.</div>';return}
+  if(!PS.sub)PS.sub=list[0].code;
+  box.innerHTML=list.map(function(s){
+   var ini=(s.name||"?").replace(/[^A-Za-z ]/g,"").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+   return '<button class="pqsubj'+(PS.sub===s.code?" on":"")+'" data-c="'+s.code+'">'+
+    '<span class="psi">'+window.esc(ini||"?")+'</span>'+
+    '<span class="psm"><b>'+window.esc(s.name)+'</b><span>Code '+window.esc(s.code)+'</span></span></button>';
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".pqsubj"),function(b){
+   b.onclick=function(){PS.sub=b.dataset.c;paintSubs();paintCount()};
+  });
+  paintCount();
+ }
+ function paintCount(){
+  /* v41b FIX: the previous version asked window.pqBank for the bank, but that
+     function is defined in a LATER <script>, so on the first paint it was
+     still undefined and the count rendered as an empty string. It also ran
+     before PS.sub had been assigned. This version resolves the bank through
+     every path that can exist, and falls back to the live side-list length,
+     which is always correct because it is the set actually on screen. */
+  var n=-1;
+  try{
+   var code=PS.sub||(window.PQ&&PQ.sub)||"";
+   var bank=null;
+   if(window.PQ&&typeof PQ._bankFor==="function")bank=PQ._bankFor(code);
+   if(!bank&&typeof window.pqBank==="function")bank=window.pqBank(code);
+   if(!bank&&window.PQ&&Array.isArray(PQ.list)&&PQ.list.length)bank=PQ.list;
+   if(bank)n=bank.length;
+  }catch(e){n=-1}
+  if(n<0){
+   var side=document.getElementById("pqSide");
+   var items=side?side.querySelectorAll(".pqitem").length:0;
+   if(items)n=items;
+  }
+  var c=el("pqStartCount");
+  if(c)c.textContent=n>0?(n+" question"+(n===1?"":"s")+" available"):"";
+ }
+ /* expose the real bank so the count (and any future caller) can read it */
+ try{if(window.PQ&&typeof window.PQ._bankFor!=="function"&&typeof pqBank==="function")window.PQ._bankFor=pqBank}catch(e){}
+ function seg(box,key){
+  var b=el(box);if(!b)return;
+  Array.prototype.forEach.call(b.querySelectorAll(".pqsegbtn"),function(x){
+   x.onclick=function(){
+    PS[key]=x.dataset.m||x.dataset.f;
+    Array.prototype.forEach.call(b.querySelectorAll(".pqsegbtn"),function(y){y.classList.toggle("on",y===x)});
+   };
+  });
+ }
+ function open(){
+  if(typeof wireOnce==="function")wireOnce();
+  if(!subs().length){window.toast&&window.toast("Add subjects first","bulb");return}
+  PS.sub=(window.PQ&&PQ.sub)||PS.sub||"";
+  PS.mode=(window.PQ&&PQ.mode)||"mixed";
+  PS.filter=(window.PQ&&PQ.filter)||"all";
+  paintSubs();
+  var mb=el("pqStartMode");
+  if(mb)Array.prototype.forEach.call(mb.querySelectorAll(".pqsegbtn"),function(x){x.classList.toggle("on",x.dataset.m===PS.mode)});
+  var fb=el("pqStartFilter");
+  if(fb)Array.prototype.forEach.call(fb.querySelectorAll(".pqsegbtn"),function(x){x.classList.toggle("on",x.dataset.f===PS.filter)});
+  el("pqStartOv").classList.remove("hidden");
+ }
+ function close(){var o=el("pqStartOv");if(o)o.classList.add("hidden")}
+ function go(){
+  try{
+   if(window.PQ){
+    PQ.sub=PS.sub||PQ.sub;
+    PQ.mode=PS.mode||"mixed";
+    PQ.filter=PS.filter||"all";
+    PQ.idx=0;PQ.answered=null;PQ.revealed=false;
+    if(PQ.mode!=="topic")PQ.ch="__all";
+   }
+   /* keep the in-card controls in step with the sheet */
+   var s=el("pqSub");if(s&&PS.sub)s.value=PS.sub;
+   var m=el("pqMode");if(m)m.value=PS.mode;
+   var f=el("pqFilter");if(f)f.value=PS.filter;
+   Array.prototype.forEach.call(document.querySelectorAll("#pqPills .pqpill"),function(p){
+    p.classList.toggle("on",(p.dataset.f||"all")===PS.filter);
+   });
+   if(window.pqInit)pqInit();
+   if(window.pqRender)pqRender();
+  }catch(e){}
+  close();
+  PS.auto=false;
+  try{if(window.S){if(!S.prefs)S.prefs={};S.prefs.pqSeen=1;window.save&&window.save()}}catch(e){}
+  window.toast&&window.toast("Set ready \u2014 good luck","target");
+ }
+ function wire(){
+  var g=el("pqStartGo");if(g)g.onclick=go;
+  var cs=el("pqChangeSet");if(cs)cs.onclick=open;
+  var c=el("pqStartCancel");if(c)c.onclick=close;
+  var x=el("pqStartX");if(x)x.onclick=close;
+  var o=el("pqStartOv");
+  if(o)o.addEventListener("click",function(e){if(e.target.id==="pqStartOv")close()});
+  seg("pqStartMode","mode");seg("pqStartFilter","filter");
+  document.addEventListener("keydown",function(e){
+   if(e.key==="Escape"){var ov=el("pqStartOv");if(ov&&!ov.classList.contains("hidden"))close()}
+  });
+ }
+ var _wired=false;
+ function wireOnce(){if(_wired)return;if(!document.getElementById("pqStartOv"))return;_wired=true;wire()}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wireOnce);
+ else wireOnce();
+ window.addEventListener("load",wireOnce);
+ setTimeout(wireOnce,300);setTimeout(wireOnce,900);
+ window.pqStartOpen=function(){wireOnce();open()};window.pqStartClose=close;
+ /* Auto-open the sheet the first time the PYQ view becomes visible.
+    setView() is a hoisted function declaration in the main script, so it is
+    reliably on window by the time this runs; we still guard for the case
+    where another module wrapped it first. */
+ function hookSetView(){
+  var _sv=window.setView;
+  if(typeof _sv!=="function"||_sv._pqWrapped)return false;
+  var wrapped=function(v){
+   _sv.apply(this,arguments);
+   if(v==="pyq"&&PS.auto){
+    var S=window.S||{};
+    if(S&&S.prefs&&S.prefs.pqSeen)PS.auto=false;
+    else setTimeout(function(){if(PS.auto)open()},260);
+   }
+  };
+  wrapped._pqWrapped=true;
+  window.setView=wrapped;
+  return true;
+ }
+ if(!hookSetView()){
+  /* retry shortly: another module may replace setView during boot */
+  var tries=0;
+  var iv=setInterval(function(){
+   if(hookSetView()||++tries>40)clearInterval(iv);
+  },150);
+ }
+ /* hard fallback: if the view is already the PYQ tab (deep link / restored
+    session) and the sheet has never been shown, open it directly. */
+ setTimeout(function(){
+  try{
+   var S=window.S||{};
+   var onPyq=(S&&S.view==="pyq");
+   var seen=(S&&S.prefs&&S.prefs.pqSeen);
+   if(onPyq&&!seen&&PS.auto){
+    var v=document.getElementById("v-pyq");
+    if(v&&!v.classList.contains("hidden"))open();
+   }
+  }catch(e){}
+ },900);
+})();
+
 /* ==========================================================================
    v9 · COPY PROTECTION
    --------------------------------------------------------------------------
@@ -4486,7 +4895,6 @@ window.srsGrade=srsGrade;window.srsDue=srsDue;
 })();
 
 window.addEventListener("beforeunload",save);
-
 
 
 /* ==========================================================================
@@ -5821,42 +6229,50 @@ function pqRender(){
  var q=PQ.list[PQ.idx];
  var solved=(S.pyq&&S.pyq.solved)||{},saved=(S.pyq&&S.pyq.saved)||{},marked=(S.pyq&&S.pyq.marked)||{};
  if(body){
+  body.classList.remove("pqsolved","pqcorrect","pqwrong");
   if(!q){body.innerHTML='<div class="empty">No questions in this set. Try a different filter.</div>'}
   else{
    var isSolved=!!solved[q.id];
    var justSolved=(PQ._justSolved===q.id);
+   /* v40 · COLOUR DISCIPLINE
+      Only the CHOSEN option is ever coloured, and only after the student
+      actually answers. A card that was solved in an earlier session shows a
+      quiet "Solved" pill and a small tick on the correct option — it does
+      NOT flood the option list or the page with green. */
    var opts=q.o.map(function(o,i){
     var cls="pqopt";
+    var picked=(PQ.answered===i);
     if(PQ.answered!=null){
-     if(i===q.a)cls+=" correct";
-     else if(i===PQ.answered)cls+=" wrong";
+     if(picked)cls+=(i===q.a)?" correct":" wrong";
      else cls+=" dim";
     }
-    /* v37: a previously-solved card keeps its correct option tinted green,
-       even before the answer is revealed. */
-    if(isSolved&&i===q.a){
-     cls+=" solved";
-     if(justSolved)cls+=" justsolved";
+    /* a previously-solved card: subtle marker on the right answer only */
+    if(isSolved&&i===q.a&&PQ.answered==null)cls+=" solvedmark";
+    if(isSolved&&i===q.a&&justSolved)cls+=" justsolved";
+    var mk="";
+    if(PQ.answered!=null){
+     if(picked&&i===q.a)mk='<span class="pqmk">&#10003;</span>';
+     else if(picked)mk='<span class="pqmk bad">&#10007;</span>';
+     else if(i===q.a)mk='<span class="pqmk hint">&#10003;</span>';
+    }else if(isSolved&&i===q.a){
+     mk='<span class="pqmk soft">&#10003;</span>';
     }
     return '<button class="'+cls+'" data-o="'+i+'"'+(PQ.answered!=null?" disabled":"")+'>'+
-     '<span class="pqlet">'+"ABCD"[i]+'</span><span class="pqtxt">'+window.esc(o)+'</span>'+
-     (PQ.answered!=null&&i===q.a?'<span class="pqmk">✓</span>':"")+
-     (PQ.answered!=null&&i===PQ.answered&&i!==q.a?'<span class="pqmk bad">✕</span>':"")+'</button>';
+     '<span class="pqlet">'+"ABCD"[i]+'</span><span class="pqtxt">'+window.esc(o)+'</span>'+mk+'</button>';
    }).join("");
-   body.classList.toggle("pqsolved",isSolved);
    body.innerHTML=
     '<div class="pqmeta2"><span class="pqtag y">'+window.esc(q.ch)+'</span>'+
-    (solved[q.id]?'<span class="pqtag ok">✓ Solved</span>':"")+
-    (saved[q.id]?'<span class="pqtag m">★ Saved</span>':"")+
-    (marked[q.id]?'<span class="pqtag t">🔖 Marked</span>':"")+'</div>'+
+    (solved[q.id]?'<span class="pqtag ok">&#10003; Solved</span>':"")+
+    (saved[q.id]?'<span class="pqtag m">&#9733; Saved</span>':"")+
+    (marked[q.id]?'<span class="pqtag t">&#128278; Marked</span>':"")+'</div>'+
     '<div class="pqq">'+window.esc(q.q)+'</div>'+
     '<div class="pqopts">'+opts+'</div>'+
     (PQ.revealed?'<div class="pqa"><div class="pqal">Answer</div>'+window.esc(q.o[q.a])+(q.e?'<div class="pqexp">'+window.esc(q.e)+'</div>':'')+'</div>':"")+
     '<div class="pqact2">'+
      '<button class="pqbtn" id="pqReveal">'+(PQ.revealed?"Hide answer":"Reveal answer")+'</button>'+
-     '<button class="pqbtn'+(solved[q.id]?" ok":"")+'" id="pqSolved">'+(solved[q.id]?"✓ Solved":"Mark solved")+'</button>'+
-     '<button class="pqbtn'+(saved[q.id]?" on":"")+'" id="pqSave">'+(saved[q.id]?"★ Saved":"☆ Save")+'</button>'+
-     '<button class="pqbtn'+(marked[q.id]?" on":"")+'" id="pqMark">'+(marked[q.id]?"🔖 Marked":"🔖 Mark later")+'</button>'+
+     '<button class="pqbtn'+(solved[q.id]?" ok":"")+'" id="pqSolved">'+(solved[q.id]?"&#10003; Solved":"Mark solved")+'</button>'+
+     '<button class="pqbtn'+(saved[q.id]?" on":"")+'" id="pqSave">'+(saved[q.id]?"&#9733; Saved":"&#9734; Save")+'</button>'+
+     '<button class="pqbtn'+(marked[q.id]?" on":"")+'" id="pqMark">'+(marked[q.id]?"&#128278; Marked":"&#128278; Mark later")+'</button>'+
     '</div>';
    Array.prototype.forEach.call(body.querySelectorAll(".pqopt"),function(b){
     b.onclick=function(){pqAnswer(+b.dataset.o)};
@@ -5874,14 +6290,17 @@ function pqRender(){
  if(bar)bar.style.width=(PQ.list.length?((PQ.idx+1)/PQ.list.length*100):0)+"%";
  var stat=document.getElementById("pqStat");
  if(stat)stat.textContent=Object.keys(solved).length+" solved";
+ /* v40 · the side list marks solved rows with a small tick, never a full
+    green fill. The active row is highlighted; nothing else changes colour. */
  var side=document.getElementById("pqSide");
  if(side){
-  side.innerHTML='<div class="pqsidehead">Questions · '+PQ.list.length+'</div>'+
+  side.innerHTML='<div class="pqsidehead">Questions &middot; '+PQ.list.length+'</div>'+
    (PQ.list.length?PQ.list.map(function(x,i){
     return '<button class="pqitem'+(i===PQ.idx?" on":"")+(solved[x.id]?" done":"")+'" data-i="'+i+'">'+
      '<span class="pn">'+(i+1)+'</span><span class="pt">'+window.esc(x.q)+'</span>'+
-     (saved[x.id]?'<span class="pqic sv">★</span>':"")+
-     (marked[x.id]?'<span class="pqic mk">🔖</span>':"")+'</button>';
+     (solved[x.id]?'<span class="pqic ok">&#10003;</span>':"")+
+     (saved[x.id]?'<span class="pqic sv">&#9733;</span>':"")+
+     (marked[x.id]?'<span class="pqic mk">&#128278;</span>':"")+'</button>';
    }).join(""):'<div class="empty" style="padding:14px">Empty set.</div>');
   Array.prototype.forEach.call(side.querySelectorAll(".pqitem"),function(b){
    b.onclick=function(){PQ.idx=+b.dataset.i;PQ.revealed=false;PQ.answered=null;pqRender()};
@@ -5899,7 +6318,6 @@ function pqAnswer(i){
  PQ.answered=i;
  var correct=(i===q.a);
  if(correct){
-  /* v37: remember this card as solved so it auto-colours next time */
   if(!S.pyq)S.pyq={solved:{},saved:{},marked:{}};
   if(!S.pyq.solved)S.pyq.solved={};
   S.pyq.solved[q.id]=1;
@@ -5910,7 +6328,7 @@ function pqAnswer(i){
   try{window.voltFireworks&&window.voltFireworks(4)}catch(e){}
   try{if(window.Volt){Volt.mood("success");setTimeout(function(){Volt.mood("idle")},1600)}}catch(e){}
  } else {
-  try{window.toast&&window.toast("Not quite — the correct option is highlighted","bulb")}catch(e){}
+  try{window.toast&&window.toast("Not quite \u2014 the correct option is highlighted","bulb")}catch(e){}
   try{if(window.Volt){Volt.mood("cheeky");setTimeout(function(){Volt.mood("idle")},1800)}}catch(e){}
  }
  try{window.touchDay&&window.touchDay()}catch(e){}
@@ -6540,7 +6958,6 @@ window.addEventListener("load",function(){
 </div>
 
 
-
 <div class="voltdock" id="voltDock" aria-hidden="true"></div>
 
 
@@ -6587,6 +7004,8 @@ window.addEventListener("load",function(){
  else build();
  window.addEventListener("resize",function(){clearTimeout(window.__stT);window.__stT=setTimeout(build,300)});
 })();
+
+
 </script>
 
 </body>
