@@ -936,8 +936,36 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 .volt[data-mood="cheeky"] .volt-cheek{opacity:.9}
 .volt[data-mood="cheeky"] .volt-tip{background:#ef6f8b}
 /* a small, non-scaling wiggle so the cheeky face reads as alive */
-.volt[data-mood="cheeky"]{animation:vCheeky 1.1s ease-in-out infinite}
-@keyframes vCheeky{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(2deg)}}
+.volt[data-mood="cheeky"]{animation:vCheeky 1.5s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes vCheeky{
+ 0%   {transform:translateY(0) rotate(0deg)}
+ 12%  {transform:translateY(-5px) rotate(-5deg)}
+ 25%  {transform:translateY(0) rotate(4deg)}
+ 38%  {transform:translateY(-4px) rotate(-3deg)}
+ 50%  {transform:translateY(0) rotate(3deg)}
+ 62%  {transform:translateY(-3px) rotate(-4deg)}
+ 75%  {transform:translateY(0) rotate(2deg)}
+ 88%  {transform:translateY(-2px) rotate(-2deg)}
+ 100% {transform:translateY(0) rotate(0deg)}
+}
+/* the tongue waggles and stretches while teasing */
+.volt[data-mood="cheeky"] .volt-mouth::after{animation:vTongue .5s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes vTongue{
+ 0%  {transform:translateX(-50%) scaleY(.8) rotate(-4deg)}
+ 100%{transform:translateX(-50%) scaleY(1.25) rotate(5deg)}
+}
+/* the eyes narrow and the cheeks puff for a proper tease */
+.volt[data-mood="cheeky"] .volt-eyes{animation:vTeaseEyes 1.5s ease-in-out infinite}
+@keyframes vTeaseEyes{
+ 0%,100%{transform:translate(var(--lx,0px),calc(var(--ly,0px) - 4px))}
+ 50%    {transform:translate(calc(var(--lx,0px) + 2px),calc(var(--ly,0px) - 6px))}
+}
+/* antenna tip flicks side to side */
+.volt[data-mood="cheeky"] .volt-tip{animation:vTipFlick .6s ease-in-out infinite alternate}
+@keyframes vTipFlick{
+ 0%  {transform:translateX(-2px) rotate(-6deg)}
+ 100%{transform:translateX(2px) rotate(6deg)}
+}
 @media(prefers-reduced-motion:reduce){.volt[data-mood="cheeky"]{animation:none!important}}
 html.gpu-lite .volt[data-mood="cheeky"]{animation:none!important}
 .volt--sm[data-mood="success"] .volt-mouth{width:18px;height:8px}
@@ -1739,16 +1767,75 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 @media(max-width:620px){.toast{bottom:112px!important;left:12px;right:12px}}
 .pqexp{margin-top:8px;color:var(--muted);line-height:1.5}
 
-/* ===== v36 · feedback toast must never cover Volt (bottom-right mascot) ===== */
-.toast{bottom:auto!important;top:auto!important;left:auto!important;right:18px!important;
- bottom:150px!important;transform:translateY(14px)!important;max-width:min(420px,calc(100vw - 36px))!important;z-index:95!important}
+/* ===== v36 · feedback toast sits BESIDE Volt, not above it =====
+   Volt's dock is bottom-right (right:18px; bottom:26px; ~63px wide).
+   So the toast stays low, is made compact, and stops before Volt's column. */
+.toast{bottom:auto!important;top:auto!important;transform:translateY(14px)!important;
+ left:16px!important;right:auto!important;bottom:22px!important;
+ max-width:min(340px,calc(100vw - 130px))!important;z-index:95!important;
+ font-size:12px!important;padding:9px 15px!important;border-radius:999px!important}
 .toast.on{transform:translateY(0)!important}
 @media(max-width:640px){
- .toast{left:12px!important;right:12px!important;bottom:150px!important;max-width:none!important}
+ .toast{left:12px!important;right:auto!important;bottom:20px!important;
+  max-width:calc(100vw - 116px)!important;font-size:11.5px!important;padding:8px 13px!important}
  .toast.on{transform:translateY(0)!important}
 }
 .voltdock{z-index:130!important}
 .voltdock.is-floating{z-index:130!important}
+
+/* ===== v37 · mascot fireworks for celebrations ===== */
+.volt-fw{position:fixed;pointer-events:none;z-index:135;width:0;height:0}
+.volt-fw .fw-spark{position:absolute;width:7px;height:7px;border-radius:50%;
+ left:0;top:0;transform:translate(-50%,-50%);
+ animation:fwSpark var(--fwd,1.1s) cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes fwSpark{
+ 0%  {opacity:1;transform:translate(-50%,-50%) translate(0,0) scale(1)}
+ 70% {opacity:1}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) scale(.35)}
+}
+.volt-fw .fw-ring{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;
+ border:2px solid var(--fwa,#4f6ef7);transform:translate(-50%,-50%);
+ animation:fwRing .7s ease-out forwards}
+@keyframes fwRing{
+ 0%  {opacity:.9;transform:translate(-50%,-50%) scale(.3)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(6)}
+}
+.volt-fw .fw-core{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;
+ background:radial-gradient(circle,#fff 0%,var(--fwa,#4f6ef7) 55%,transparent 72%);
+ transform:translate(-50%,-50%);animation:fwCore .5s ease-out forwards}
+@keyframes fwCore{
+ 0%  {opacity:1;transform:translate(-50%,-50%) scale(.2)}
+ 60% {opacity:1;transform:translate(-50%,-50%) scale(1.6)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}
+}
+@media(prefers-reduced-motion:reduce){.volt-fw{display:none!important}}
+
+/* ===== v37 · solved cards auto-colour to match the theme ===== */
+:root{--solved:#16a34a;--solved-ink:#ffffff}
+[data-theme="dark"]{--solved:#22c55e;--solved-ink:#04140a}
+/* option that is the correct answer AND the question is already solved */
+.pqopt.solved{border-color:var(--solved)!important;
+ background:color-mix(in srgb,var(--solved) 15%,var(--surface))!important}
+.pqopt.solved .pqlet{background:var(--solved)!important;color:var(--solved-ink)!important}
+.pqopt.solved .pqtxt{font-weight:700}
+/* the whole question card shows a solved tint + left accent rail */
+#pqBody.pqsolved{position:relative;border-radius:14px;
+ box-shadow:inset 3px 0 0 var(--solved)}
+#pqBody.pqsolved .pqq{color:var(--text)}
+/* solved pill in the meta row */
+.pqtag.ok{background:color-mix(in srgb,var(--solved) 18%,transparent);
+ color:var(--solved);border:1px solid color-mix(in srgb,var(--solved) 45%,transparent)}
+/* solved items in the side list */
+.pqitem.done{color:var(--solved)}
+.pqitem.done .pn{background:var(--solved);border-color:var(--solved);color:var(--solved-ink)}
+/* the Mark-solved button reads green once active */
+.pqbtn.ok{background:color-mix(in srgb,var(--solved) 16%,transparent)!important;
+ border-color:var(--solved)!important;color:var(--solved)!important}
+/* a soft pulse the moment a card becomes solved */
+.pqopt.solved.justsolved{animation:pqSolvedPop .55s var(--ease2)}
+@keyframes pqSolvedPop{
+ 0%{transform:scale(1)}45%{transform:scale(1.03)}100%{transform:scale(1)}
+}
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -2662,6 +2749,7 @@ function addXp(n,e){
  if(after>before){
   const nr=rankFor(S.xp), was=rankFor(S.xp-grant);
   confetti();
+  try{window.voltFireworks&&window.voltFireworks(6)}catch(e){}
   if(nr.n!==was.n)toast("Rank up — "+nr.n+"! (level "+after+")","crown");
   else toast("Level "+after+" reached","crown");
   try{if(window.Volt){Volt.mood("success");Volt.spin()}}catch(x){}
@@ -5735,6 +5823,8 @@ function pqRender(){
  if(body){
   if(!q){body.innerHTML='<div class="empty">No questions in this set. Try a different filter.</div>'}
   else{
+   var isSolved=!!solved[q.id];
+   var justSolved=(PQ._justSolved===q.id);
    var opts=q.o.map(function(o,i){
     var cls="pqopt";
     if(PQ.answered!=null){
@@ -5742,11 +5832,18 @@ function pqRender(){
      else if(i===PQ.answered)cls+=" wrong";
      else cls+=" dim";
     }
+    /* v37: a previously-solved card keeps its correct option tinted green,
+       even before the answer is revealed. */
+    if(isSolved&&i===q.a){
+     cls+=" solved";
+     if(justSolved)cls+=" justsolved";
+    }
     return '<button class="'+cls+'" data-o="'+i+'"'+(PQ.answered!=null?" disabled":"")+'>'+
      '<span class="pqlet">'+"ABCD"[i]+'</span><span class="pqtxt">'+window.esc(o)+'</span>'+
      (PQ.answered!=null&&i===q.a?'<span class="pqmk">✓</span>':"")+
      (PQ.answered!=null&&i===PQ.answered&&i!==q.a?'<span class="pqmk bad">✕</span>':"")+'</button>';
    }).join("");
+   body.classList.toggle("pqsolved",isSolved);
    body.innerHTML=
     '<div class="pqmeta2"><span class="pqtag y">'+window.esc(q.ch)+'</span>'+
     (solved[q.id]?'<span class="pqtag ok">✓ Solved</span>':"")+
@@ -5768,6 +5865,7 @@ function pqRender(){
    var sv=document.getElementById("pqSolved");if(sv)sv.onclick=pqMarkSolvedBtn;
    var sa=document.getElementById("pqSave");if(sa)sa.onclick=function(){pqToggle("saved")};
    var mk=document.getElementById("pqMark");if(mk)mk.onclick=function(){pqToggle("marked")};
+   PQ._justSolved=null;
   }
  }
  var pos=document.getElementById("pqPos"),tot=document.getElementById("pqTot"),bar=document.getElementById("pqBar");
@@ -5801,11 +5899,19 @@ function pqAnswer(i){
  PQ.answered=i;
  var correct=(i===q.a);
  if(correct){
+  /* v37: remember this card as solved so it auto-colours next time */
+  if(!S.pyq)S.pyq={solved:{},saved:{},marked:{}};
+  if(!S.pyq.solved)S.pyq.solved={};
+  S.pyq.solved[q.id]=1;
+  PQ._justSolved=q.id;
   S.stats.pyq=(S.stats.pyq||0)+1;
   try{window.addXp&&window.addXp(window.XP?window.XP.pyq_correct:3,document.querySelector(".pqopt[data-o='"+i+"']"))}catch(e){}
   try{window.quest&&window.quest("pyq",1)}catch(e){}
+  try{window.voltFireworks&&window.voltFireworks(4)}catch(e){}
+  try{if(window.Volt){Volt.mood("success");setTimeout(function(){Volt.mood("idle")},1600)}}catch(e){}
  } else {
   try{window.toast&&window.toast("Not quite — the correct option is highlighted","bulb")}catch(e){}
+  try{if(window.Volt){Volt.mood("cheeky");setTimeout(function(){Volt.mood("idle")},1800)}}catch(e){}
  }
  try{window.touchDay&&window.touchDay()}catch(e){}
  window.save&&window.save();window.hud&&window.hud();
@@ -6078,6 +6184,52 @@ window.VoltAnim=function(name,ms){
 };
 /* v38 · stop every mascot animation immediately and return to normal */
 window.VoltStop=function(){voltReset()};
+
+/* v37 · fireworks burst anchored to the mascot for celebrations.
+   Colours follow the active accent theme so it always matches the UI. */
+window.voltFireworks=function(rounds){
+ try{
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var dock=document.querySelector(".voltdock")||document.querySelector(".volt");
+  var r=dock?dock.getBoundingClientRect():{left:innerWidth-60,top:innerHeight-90,width:0,height:0};
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  var cs=getComputedStyle(document.body);
+  var a1=(cs.getPropertyValue("--a")||"#4f6ef7").trim();
+  var a2=(cs.getPropertyValue("--a2")||"#8b5cf6").trim();
+  var palette=[a1,a2,"#f59e0b","#16a34a","#ef4444","#06b6d4","#ffffff"];
+  var n=rounds||5;
+  for(var k=0;k<n;k++){
+   (function(k){
+    setTimeout(function(){
+     var layer=document.createElement("div");
+     layer.className="volt-fw";
+     var ox=(Math.random()-.5)*90, oy=-(40+Math.random()*70);
+     layer.style.left=(cx+ox)+"px";
+     layer.style.top=(cy+oy)+"px";
+     var col=palette[k%palette.length];
+     layer.style.setProperty("--fwa",col);
+     var core=document.createElement("div");core.className="fw-core";layer.appendChild(core);
+     var ring=document.createElement("div");ring.className="fw-ring";layer.appendChild(ring);
+     var sparks=14+Math.floor(Math.random()*8);
+     for(var i=0;i<sparks;i++){
+      var s=document.createElement("div");s.className="fw-spark";
+      var ang=(Math.PI*2*i/sparks)+(Math.random()*.3);
+      var dist=34+Math.random()*46;
+      s.style.setProperty("--fx",(Math.cos(ang)*dist).toFixed(1)+"px");
+      s.style.setProperty("--fy",(Math.sin(ang)*dist).toFixed(1)+"px");
+      s.style.setProperty("--fwd",(0.9+Math.random()*0.7).toFixed(2)+"s");
+      s.style.background=palette[(i+k)%palette.length];
+      s.style.boxShadow="0 0 8px "+palette[(i+k)%palette.length];
+      layer.appendChild(s);
+     }
+     document.body.appendChild(layer);
+     setTimeout(function(){layer.remove()},2000);
+    }, k*180);
+   })(k);
+  }
+ }catch(e){}
+};
+
 window.Volt={
  say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
