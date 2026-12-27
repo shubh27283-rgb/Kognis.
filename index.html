@@ -2469,6 +2469,15 @@ body[data-v="help"]  #v-help  .card{max-width:min(100%,1140px)}
 }
 
 
+/* ===== v53 · HEADER WORDMARK — plain bold italic =====
+   The header brand used a gradient .logo tile with a diamond glyph. That tile
+   is removed here; the wordmark itself is now plain text, bold and italic,
+   sitting directly beside the streak chip. The KOGNIS pill keeps its own dot,
+   and the far-right element is untouched. */
+.brand{font-style:italic;font-weight:800;letter-spacing:-.01em}
+.brand .full{font-style:italic;font-weight:800;font-family:var(--fd)}
+.brand small{font-style:italic;font-weight:600}
+header .brand .logo{display:none!important}
 /* ===== v52 · KOGNIS WORDMARK (header, between fire chip and brand) ===== */
 .kognisMark{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
  padding:5px 11px;border-radius:999px;border:1px solid var(--border);
@@ -2640,6 +2649,48 @@ body.railcol .utilRow .util-sep{display:none}
  .kmd .kmd-keys{grid-template-columns:1fr}
 }
 
+/* ---- MODULE 5b · Anubhav support-duty callout -------------------------
+   A playful, slightly dramatic note in the Help and Support modals. It is
+   built only from tokens that already exist in this file: --soft, --border,
+   --a, --a2, --text, --muted. The request referenced --border-subtle and
+   --accent, which are NOT defined anywhere in this stylesheet, so they are
+   mapped here to the real equivalents:
+        var(--border-subtle)  ->  var(--border)
+        var(--accent)         ->  var(--a)
+   Using var(--a) means the Anubhav highlight recolours automatically across
+   Amber, Forest and Violet (and every other palette) with no extra rules. */
+.kmd-stuck{position:relative;margin-top:14px;padding:12px 14px;border-radius:10px;
+ background:rgba(255,255,255,.03);
+ border:1px dashed var(--border);
+ font-size:12.5px;line-height:1.6;color:var(--muted);
+ animation:kmdStuckIn .42s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
+@keyframes kmdStuckIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.kmd-stuck .kst-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;
+ font-family:var(--fd);font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--text)}
+.kmd-stuck .kst-h svg{width:14px;height:14px;flex:0 0 auto;color:var(--a)}
+.kmd-stuck .kst-h .kst-badge{margin-left:auto;flex:0 0 auto;font-family:var(--f);
+ font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+ padding:2px 8px;border-radius:999px;color:var(--a);
+ background:color-mix(in srgb,var(--a) 13%,transparent);
+ border:1px solid color-mix(in srgb,var(--a) 34%,transparent)}
+.kmd-stuck p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+/* the name that never shows up for support duty */
+.kmd-stuck .kst-n{font-weight:800;font-style:italic;color:var(--a);
+ text-shadow:0 0 14px color-mix(in srgb,var(--a) 26%,transparent)}
+.kmd-stuck .kst-strong{color:var(--text);font-weight:700}
+/* a tiny "paged… still waiting" ticker, purely decorative */
+.kmd-stuck .kst-wait{display:inline-flex;align-items:center;gap:5px;font-size:11px;
+ font-weight:700;color:var(--a);letter-spacing:.02em}
+.kmd-stuck .kst-wait i{width:5px;height:5px;border-radius:50%;background:var(--a);
+ animation:kstBlip 1.5s ease-in-out infinite}
+.kmd-stuck .kst-wait i:nth-child(2){animation-delay:.25s}
+.kmd-stuck .kst-wait i:nth-child(3){animation-delay:.5s}
+@keyframes kstBlip{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){
+ .kmd-stuck,.kmd-stuck .kst-wait i{animation:none!important}
+}
+html.gpu-lite .kmd-stuck,html.gpu-lite .kmd-stuck .kst-wait i{animation:none!important}
+
 /* ---- MODULE 6 · nickname live-validation feedback ---------------------- */
 .nickState{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
  padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);
@@ -2710,7 +2761,7 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
   <div class="chip lv"><span class="rg"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"/><circle id="lvRing" cx="18" cy="18" r="15" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><b id="lvNum">1</b></span><span class="tx" id="lvXp">0 XP</span></div>
   <div class="chip fire" id="stChip"></div>
   <button class="kognisMark" id="kognisMark" aria-label="Kognis Home" title="Kognis · Home"><span class="km-dot" aria-hidden="true"></span><span class="km-tx">KOGNIS</span></button>
-  <div class="brand"><span class="logo">◆</span><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
+  <div class="brand"><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
 </div></header>
 
 <div class="railScrim" id="railScrim"></div>
@@ -2724,8 +2775,6 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
     <div class="railitems" id="nav"></div>
     <div class="railSec">Account</div>
     <div class="railitems railAcct" id="navAcct"></div>
-    <div class="railSec railSecMore">More</div>
-    <div class="railitems railMore" id="navMore"></div>
   </div>
   <div class="railFoot">
     <div class="railUser" id="railUser"></div>
@@ -3631,7 +3680,7 @@ const BADGES=[
 const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
 const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 /* v51 · Help + About live in their own group pinned to the very bottom of the rail */
-const NAV_MORE=[["help","help","Help"],["about","info","About"]];
+const NAV_MORE=[];
 const QUOTES=[
  ["The secret of getting ahead is getting started.","Mark Twain"],
  ["It always seems impossible until it's done.","Nelson Mandela"],
@@ -4271,11 +4320,6 @@ $$("#nav .nb").forEach(function(b){b.onclick=function(){setView(b.dataset.v);clo
   if(b.dataset.v==="settings"){openSettings();return}
   setView("profile");closeRail();
  }});
- const more=$("#navMore");
- if(more)more.innerHTML=NAV_MORE.map(navBtn).join("");
- $$("#navMore .nb").forEach(function(b){b.onclick=function(){
-  setView(b.dataset.v);closeRail();
- }});
 })();
 /* ===== v39 · RAIL SCROLL AFFORDANCE =====================================
    The Menu + Account list is the rail's only scroll region. This adds two
@@ -4331,7 +4375,6 @@ function setView(v){
  const el=$("#v-"+v);if(el)el.classList.remove("hidden");
  $$("#nav .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
  $$("#navAcct .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
- $$("#navMore .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
  if(v==="profile")safe(function(){renderProfile()},"profile view");
  if(v==="an")safe(function(){anRender()},"an view");
  if(v==="rw")renderRewards();
@@ -9373,6 +9416,34 @@ function fallback(txt,done){
 }
 
 /* ---- the three modals ---- */
+/* --------------------------------------------------------------------------
+   Anubhav support-duty callout.
+   Two variants share one builder so the copy can never drift apart:
+     "full"  -> Help modal, at the bottom of the quick guide
+     "short" -> Support modal, directly above Copy Diagnostic Info
+   The name is wrapped in .kst-n, which is coloured with var(--a) so it
+   adapts to Amber / Forest / Violet automatically.
+   -------------------------------------------------------------------------- */
+function stuckCallout(variant){
+ var name='<span class="kst-n">Anubhav</span>';
+ if(variant==="short"){
+  return '<div class="kmd-stuck">'+
+   '<div class="kst-h">'+svg("help")+'Need a human?'+
+    '<span class="kst-badge">Support duty</span></div>'+
+   '<p>We paged '+name+' for support duty. '+
+    '<span class="kst-wait"><i></i><i></i><i></i>Still waiting on a reply.</span> '+
+    'In the meantime, click <span class="kst-strong">Copy Diagnostic Info</span> below so you\u2019ve got everything ready whenever he decides to show up.</p>'+
+   '</div>';
+ }
+ return '<div class="kmd-stuck">'+
+  '<div class="kst-h">'+svg("help")+'Stuck?'+
+   '<span class="kst-badge">Escalation pending</span></div>'+
+  '<p>Normally '+name+' is supposed to handle support duty around here\u2026 but as usual, '+
+   'he\u2019s nowhere to be found. If you hit a snag, double-check the quick guide above, refresh once, '+
+   'or grab your diagnostic info from the <span class="kst-strong">Support</span> tab and send it over '+
+   'so we can track him down.</p>'+
+  '</div>';
+}
 function openAbout(){
  var p=uiPrefs();p.lastTab="about";uiPrefsSave(p);
  kognisModal({
@@ -9413,7 +9484,8 @@ function openHelp(){
    '<div class="kmd-key"><kbd>K</kbd><span>Mark flashcard known</span></div>'+
    '<div class="kmd-key"><kbd>F</kbd><span>Star the flashcard</span></div>'+
    '<div class="kmd-key"><kbd>S / M</kbd><span>Mark PYQ solved / for later</span></div>'+
-   '</div>'
+   '</div>'+
+   stuckCallout("full")
  });
 }
 function openSupport(){
@@ -9428,6 +9500,7 @@ function openSupport(){
    '<div class="kmd-step"><span class="sn">3</span><span class="st"><b>Send it across</b>Message <b>@shubham_29051</b> on Instagram and paste the diagnostics with your note.</span></div>'+
    '</div>'+
    '<div class="kmd-note">'+svg("shield")+'<span>Diagnostics contain <b>no</b> email, name, XP history or study content \u2014 only technical metadata.</span></div>'+
+   stuckCallout("short")+
    '<div style="margin-top:14px"><button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button></div>'
  });
  var b=byId("kmdCopyDiag");
