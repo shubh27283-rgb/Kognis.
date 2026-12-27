@@ -2753,6 +2753,28 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
  .su-list{max-height:150px}
  .su2 .su-seg{grid-template-columns:1fr 1fr}
 }
+
+/* ===== v57 · AUTH TROUBLESHOOTING PANEL ================================
+   When sign-in fails the gate previously printed one flat sentence with no
+   way to act on it. This panel spells out the exact origin that needs to be
+   authorised, in the order the fix has to be applied, and uses the existing
+   tokens so it themes correctly. */
+.ghint{margin-top:12px;padding:13px 14px;border-radius:13px;text-align:left;
+ background:color-mix(in srgb,#d08324 9%,var(--soft));
+ border:1px solid color-mix(in srgb,#d08324 34%,var(--border));
+ font-size:12.5px;line-height:1.55;animation:ghIn .32s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
+@keyframes ghIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ghint>b{display:block;font-family:var(--fd);font-size:12px;font-weight:800;
+ letter-spacing:.05em;text-transform:uppercase;color:#d08324;margin-bottom:9px}
+.ghint .gh-row{display:flex;gap:9px;align-items:flex-start;margin-bottom:7px;color:var(--muted)}
+.ghint .gh-row:last-child{margin-bottom:0}
+.ghint .gh-n{flex:0 0 auto;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;
+ font-family:var(--fd);font-weight:800;font-size:10.5px;color:#fff;
+ background:linear-gradient(135deg,#d08324,#e0a63a);margin-top:1px}
+.ghint code{font-family:var(--fm);font-size:11.5px;background:var(--surface);
+ border:1px solid var(--border);border-radius:6px;padding:1px 6px;color:var(--text);word-break:break-all}
+.ghint b{color:var(--text);font-weight:700}
+@media(prefers-reduced-motion:reduce){.ghint{animation:none!important}}
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -6097,7 +6119,8 @@ const Cloud={
   ]);
   const a=app.initializeApp(FB);
   this.api={fbApp:a,au,fs,getAuth:au.getAuth,GoogleAuthProvider:au.GoogleAuthProvider,
-   signInWithPopup:au.signInWithPopup,signOut:au.signOut,onAuthStateChanged:au.onAuthStateChanged,
+   signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,
+   getRedirectResult:au.getRedirectResult,signOut:au.signOut,onAuthStateChanged:au.onAuthStateChanged,
    setPersistence:au.setPersistence,browserLocalPersistence:au.browserLocalPersistence,
    initializeFirestore:fs.initializeFirestore,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,
    onSnapshot:fs.onSnapshot,collection:fs.collection,query:fs.query,orderBy:fs.orderBy,
@@ -6114,6 +6137,16 @@ const Cloud={
     this.db=api.initializeFirestore(api.fbApp,{});
     try{await api.setPersistence(api.getAuth(),api.browserLocalPersistence)}catch(e){}
     this.auth=api.getAuth(api.fbApp);
+    /* a redirect sign-in returns here: surface its error instead of a blank gate */
+    try{
+     if(api.getRedirectResult){
+      const rr=await api.getRedirectResult(this.auth);
+      if(rr&&rr.user)AuthUI.stat("Signed in. Loading your workspace\u2026");
+     }
+    }catch(e){
+     const msg=this.errText(e);
+     if(msg&&!/popup/i.test(msg))AuthUI.fail(msg);
+    }
     api.onAuthStateChanged(this.auth,async u=>{
      if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}await this.begin(u)}
      else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}
@@ -6126,22 +6159,58 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
     /* drain anything left from a previous session */
     if(Queue.count().total)setTimeout(()=>this.flush("recovered"),3000);
    }catch(e){
+    if(window.console&&console.error)console.error("[cloud] init failed",e);
     AuthUI.fail(this.errText(e));
+    AuthUI.hint(true);
     this._initStarted=false;this._initPromise=null;
    }
   })();
   return this._initPromise;
  },
 
- errText(e){
+ origin(){
+  try{
+   if(location.protocol==="file:")return "file://";
+   return location.host||location.origin||"(unknown origin)";
+  }catch(e){return "(unknown origin)"}
+ },
+ errCode(e){
   const c=(e&&e.code)||"";
-  if(c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in window closed.";
-  if(c.indexOf("popup-blocked")>=0)return "Allow pop-ups for this page and retry.";
-  if(c.indexOf("unauthorized-domain")>=0)return "This domain is not authorised in Firebase Auth.";
-  if(c.indexOf("operation-not-allowed")>=0)return "Enable Google sign-in in the Firebase console.";
-  if(c.indexOf("network")>=0)return "Network problem reaching Firebase.";
+  if(c.indexOf("operation-not-supported-in-this-environment")>=0)return "unsupported-environment";
+  if(c.indexOf("unauthorized-domain")>=0)return "unauthorized-domain";
+  if(c.indexOf("popup-blocked")>=0)return "popup-blocked";
+  if(c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "popup-closed-by-user";
+  if(c.indexOf("network")>=0)return "network-request-failed";
+  const m=c.match(/auth\/([a-z-]+)/);
+  if(m)return m[1];
+  const msg=(e&&e.message)||"";
+  if(/not supported in the environment/i.test(msg))return "unsupported-environment";
+  if(/unauthorized|not authorized/i.test(msg))return "unauthorized-domain";
+  if(/network|offline|failed to fetch/i.test(msg))return "network-request-failed";
+  return "";
+ },
+ errText(e){
+  const c=(e&&e.code)||"", k=this.errCode(e), host=this.origin();
+  if(k==="popup-closed-by-user"||k==="cancelled-popup-request"||c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in window closed.";
+  if(k==="popup-blocked"||c.indexOf("popup-blocked")>=0)return "Allow pop-ups for this page, then retry.";
+  if(k==="unauthorized-domain"||c.indexOf("unauthorized-domain")>=0)
+   return "This origin is not authorised for Google sign-in: "+host+" — add it in Firebase Console \u2192 Authentication \u2192 Settings \u2192 Authorized domains.";
+  if(k==="operation-not-allowed"||c.indexOf("operation-not-allowed")>=0)return "Enable the Google provider in Firebase Console \u2192 Authentication \u2192 Sign-in method.";
+  if(k==="unsupported-environment"||c.indexOf("unsupported-environment")>=0||/not supported in the environment/i.test((e&&e.message)||""))
+   return "Google sign-in cannot run from "+host+". Serve the page over https (or http://localhost) — file:// and sandboxed previews are blocked by Firebase.";
+  if(k==="internal-error")return "Firebase rejected the request (internal-error). Check that "+host+" is an authorised domain.";
+  if(k==="network-request-failed"||c.indexOf("network")>=0)return "Network problem reaching Firebase.";
   if(c.indexOf("permission-denied")>=0)return "Firestore rules rejected the write.";
   return (e&&e.message)||"Something went wrong. Try again.";
+ },
+ /* true when the current origin can never complete a popup sign-in */
+ envBlocked(){
+  try{
+   if(location.protocol==="file:")return "file://";
+   if(location.protocol!=="http:"&&location.protocol!=="https:")return location.protocol;
+   if(window.self!==window.top&&location.protocol!=="https:")return "embedded frame";
+  }catch(e){return "sandboxed context"}
+  return "";
  },
 
  /* cloud-first read: cloud doc wins, then local, then mirror */
@@ -6445,17 +6514,58 @@ const AuthUI={
  fail(m){this.show();this.stat(m,"bad")},
  async google(){
   const btn=document.getElementById("gateGo");
+  const blocked=Cloud.envBlocked();
+  if(blocked){
+   this.stat("Google sign-in cannot run from "+blocked+". Serve this page over https (or http://localhost) and add that domain in Firebase Console \u2192 Authentication \u2192 Authorized domains.","bad");
+   this.hint(true);
+   return;
+  }
   if(btn){btn.disabled=true;btn.classList.add("busy")}
-  this.stat("Opening Google…");
+  this.stat("Opening Google\u2026");
   try{
    const api=await Cloud.loadSDK();
    const auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
    const prov=new api.GoogleAuthProvider();
    prov.setCustomParameters({prompt:"select_account"});
-   await api.signInWithPopup(auth,prov);
-   this.stat("Signed in. Loading your workspace…");
-  }catch(e){this.stat(Cloud.errText(e),"bad")}
-  finally{if(btn){btn.disabled=false;btn.classList.remove("busy")}}
+   /* a popup that never resolves (blocked, or an environment that silently
+      drops it) must not leave the button disabled forever */
+   await Promise.race([
+    api.signInWithPopup(auth,prov),
+    new Promise(function(_,rej){setTimeout(function(){rej({code:"auth/popup-blocked"})},90000)})
+   ]);
+   this.stat("Signed in. Loading your workspace\u2026");
+  }catch(e){
+   const k=Cloud.errCode(e);
+   /* popup blocked or unsupported -> try the full-page redirect flow once */
+   if(k==="popup-blocked"||k==="unsupported-environment"||k==="internal-error"){
+    try{
+     const api=Cloud.api, auth=Cloud.auth;
+     if(api&&api.signInWithRedirect){
+      this.stat("Popup unavailable \u2014 switching to redirect sign-in\u2026");
+      await api.signInWithRedirect(auth,new api.GoogleAuthProvider());
+      return;
+     }
+    }catch(e2){}
+   }
+   this.stat(Cloud.errText(e),"bad");
+   this.hint(true);
+  }
+  finally{
+   if(btn){btn.disabled=false;btn.classList.remove("busy")}
+  }
+ },
+ /* show the exact origin so the fix is copy-pasteable */
+ hint(on){
+  const box=document.getElementById("gateHint");
+  if(!box)return;
+  if(!on){box.classList.add("hidden");return}
+  const host=Cloud.origin();
+  const proto=(function(){try{return location.protocol}catch(e){return "?"}})();
+  box.classList.remove("hidden");
+  box.innerHTML='<b>Fix in 3 steps</b>'+
+   '<div class="gh-row"><span class="gh-n">1</span><span>Serve the page over <code>https</code> (or <code>http://localhost</code>) \u2014 currently <code>'+esc(proto)+'</code>.</span></div>'+
+   '<div class="gh-row"><span class="gh-n">2</span><span>Firebase Console \u2192 <b>Authentication \u2192 Sign-in method</b> \u2192 enable <b>Google</b>.</span></div>'+
+   '<div class="gh-row"><span class="gh-n">3</span><span>Firebase Console \u2192 <b>Authentication \u2192 Settings \u2192 Authorized domains</b> \u2192 add <code>'+esc(host)+'</code>.</span></div>';
  }
 };
 window.AuthUI=AuthUI;
@@ -8180,6 +8290,7 @@ window.addEventListener("load",function(){
       <span>Continue with Google</span>
     </button>
     <p class="gmsg" id="gateMsg">Sign in with your school Google account to continue.</p>
+    <div class="ghint hidden" id="gateHint"></div>
     <button class="glink" id="gateRetry">Having trouble? Retry connection</button>
     <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
   </div>
