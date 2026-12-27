@@ -487,10 +487,10 @@ html{overflow-anchor:none}
 .sd{display:flex;gap:5px;margin-bottom:16px}
 .sd i{width:8px;height:8px;border-radius:50%;background:var(--border)}
 .sd i.on{background:var(--a);width:20px;border-radius:999px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.35;white-space:normal;word-break:break-word;justify-content:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);width:max-content;text-align:left;line-height:1.35;white-space:normal;word-break:break-word;justify-content:flex-start}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* v32: keep the toast clear of the mascot dock on phones */
-@media(max-width:620px){.toast{bottom:14px;left:12px;right:12px;transform:translateY(14px);max-width:none;width:auto;font-size:12.5px;padding:10px 16px}.toast.on{transform:translateY(0)}}
+@media(max-width:620px){.toast{bottom:14px;left:12px;right:12px;transform:translateY(14px);max-width:none;width:auto;font-size:12.5px;padding:10px 16px;text-align:left;justify-content:flex-start}.toast.on{transform:translateY(0)}}
 .xpop{position:fixed;z-index:98;font-family:var(--fd);font-weight:800;font-size:17px;color:var(--a);pointer-events:none;animation:xf 1.1s ease-out forwards}
 @keyframes xf{0%{opacity:0;transform:translateY(0)}25%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-54px)}}
 .cfti{position:fixed;top:-12px;width:9px;height:14px;z-index:97;pointer-events:none;animation:cf linear forwards}
@@ -1045,12 +1045,20 @@ html.gpu-lite .gate{backdrop-filter:none!important}
 @keyframes sprDrift2{from{background-position:0 0,0 0,0 0,0 0}
  to{background-position:-900px 900px,820px -820px,-960px -960px,880px 880px}}
 /* page content must sit above the dust */
-.wrap,header,footer,.rail{position:relative;z-index:1}
+.wrap,header,footer{position:relative;z-index:1}
+/* v40 FIX: .rail must NOT be in this rule. Including it forced
+   position:relative, which overrode the rail's own position:fixed (the v8
+   rail block) because this rule loads later in the cascade. The 236px-wide,
+   ~775px-tall rail then dropped into normal document flow and pushed the
+   entire .wrap dashboard down by its full height -> a large empty band
+   above the content. The rail is a fixed off-canvas/inline drawer and must
+   stay fixed at every width. */
+.rail{position:fixed;z-index:45}
 /* v27 FIX: .gate must stay FIXED. Including it in the rule above forced
    position:relative, which dropped the sign-in overlay into normal flow
    below the dashboard -> the "ghost page" and the misplaced mascot. */
 .gate{position:fixed;inset:0;z-index:120}
-header,.rail{z-index:45}
+header{z-index:45}
 .gate{z-index:120}
 html.gpu-lite .sprinkle{animation:none!important}
 html.gpu-lite .sprinkle::after{animation:none!important}
@@ -1717,7 +1725,8 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 .toast{bottom:auto!important;top:auto!important;transform:translateY(14px)!important;
  left:16px!important;right:auto!important;bottom:22px!important;
  max-width:min(340px,calc(100vw - 130px))!important;z-index:95!important;
- font-size:12px!important;padding:9px 15px!important;border-radius:999px!important}
+ font-size:12px!important;padding:9px 15px!important;border-radius:999px!important;
+ text-align:left!important;justify-content:flex-start!important}
 .toast.on{transform:translateY(0)!important}
 @media(max-width:640px){
  .toast{left:12px!important;right:auto!important;bottom:20px!important;
