@@ -4380,9 +4380,10 @@ function renderRailUser(){
   dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
    onOk:function(){
     try{localStorage.removeItem("cc_session_v20")}catch(x){}
-    /* v56 · drop the local workspace too, so the next sign-in starts clean
-       instead of inheriting this account's saved state. */
-    try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(OWNKEY)}catch(x){}
+    /* v56 · also drop the cached workspace + owner stamp, so the next
+       Google account signing in on this browser starts clean. */
+    try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(x){}
+    try{Queue.clear()}catch(x){}
     try{if(window.Cloud&&Cloud.user){Cloud.signOut().then(function(){location.reload()},function(){location.reload()});return}}catch(x){}
     location.reload();
    }});
@@ -5942,7 +5943,10 @@ const CDN="https://www.gstatic.com/firebasejs/10.12.5/";
 const WQKEY="cc_write_queue_v20";
 const MIRROR="cc_mirror_v20";
 const REVKEY="cc_rev_v20";
-const OWNKEY="cc_owner_v20";   /* v56: uid that owns the local workspace copy */
+/* v56 · which uid owns the cached workspace on this device. Without this a
+   second Google account signing in on the same browser inherits the first
+   account's local state (and then uploads it to its own cloud doc). */
+const OWNKEY="cc_owner_v20";
 const BATCH_WINDOW_MS=8000;   /* v22: local-first for 8 s, then the whole bundle goes to the DB in one commit */
 const MAX_QUEUE=400;
 const MAX_STATE_BYTES=900*1024;
@@ -6107,7 +6111,11 @@ const Cloud={
     this.auth=api.getAuth(api.fbApp);
     api.onAuthStateChanged(this.auth,async u=>{
      if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}await this.begin(u)}
-     else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}AuthUI.show()}
+     else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}
+/* v56 · also drop the cached workspace + owner stamp, so the next
+   Google account signing in on this browser starts clean. */
+try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
+try{Queue.clear()}catch(e){}AuthUI.show()}
     });
     this.ready=true;
     /* drain anything left from a previous session */
@@ -6146,24 +6154,25 @@ const Cloud={
    }
   }catch(e){readFailed=true}
 
-  /* v56 · PER-ACCOUNT WORKSPACE ISOLATION
-     The old tree adopted whatever state happened to be on the device whenever
-     the cloud document was empty — which is exactly the case for a brand-new
-     account. A second Google account therefore inherited the first account's
-     workspace and skipped stream setup entirely. Local state is now only
-     adopted when it is proven to belong to THIS uid (cc_owner_v20), and the
-     mirror is only used as an offline recovery path for the same account,
-     never as a seed for a different one. */
-  const localOwner=(function(){try{return STORE.get(OWNKEY)}catch(e){return null}})();
-  const localHas=S&&S.stream&&localOwner===u.uid;
+  /* v56 · OWNERSHIP GATE.
+     The cached workspace on this device belongs to exactly one uid. If a
+     DIFFERENT Google account signs in, that cache must not be adopted —
+     otherwise the new account boots straight into the old account's
+     subjects/XP and then flushes them into its own cloud document.
+     localOwner===null means the cache predates this fix, so it is treated
+     as unowned and only reused while OFFLINE (where it is the sole copy). */
+  const localOwner=STORE.get(OWNKEY);
+  const owned=localOwner===u.uid;
+  const unowned=localOwner==null;
+  const localHas=!!(S&&S.stream)&&(owned||(unowned&&readFailed));
   const mirror=this.mirrorRead();
-  const mirrorOwned=!!(mirror&&mirror.stream&&localOwner===u.uid);
+  const mirrorHas=!!(mirror&&mirror.stream)&&(owned||(unowned&&readFailed));
   let chosen=null,src="";
   if(cloud){chosen=cloud;src="cloud"}
   else if(readFailed&&localHas){chosen=S;src="local-offline"}
-  else if(readFailed&&mirrorOwned){chosen=mirror;src="mirror-offline"}
+  else if(readFailed&&mirrorHas){chosen=mirror;src="mirror-offline"}
   else if(localHas){chosen=S;src="local"}
-  else if(mirrorOwned){chosen=mirror;src="mirror"}
+  else if(mirrorHas){chosen=mirror;src="mirror"}
 
   if(chosen){
    S=Object.assign(blank(),chosen);window.S=S;
@@ -6173,8 +6182,6 @@ const Cloud={
    S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
    S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
    ensure();save();bootApp();
-   /* v56 · stamp this device's copy with the account that owns it */
-   try{STORE.set(OWNKEY,u.uid)}catch(e){}
    /* v42 · every launch path speaks one clear greeting from the mascot. */
    const hr=new Date().getHours();
    const part=hr<5?"Still up":(hr<12?"Good morning":(hr<17?"Good afternoon":(hr<22?"Good evening":"Burning the midnight oil")));
@@ -6187,13 +6194,18 @@ const Cloud={
     voltBubble("Welcome back, "+dispName()+". "+part,"rocket");
    }
   }else{
-   /* v56 · genuinely new account (or a fresh device): wipe anything left
-      behind by a previous sign-in BEFORE opening setup, so no part of the old
-      workspace can be inherited or flushed into the new account's document. */
+   /* v56 · brand-new account (no cloud doc, no cache owned by this uid).
+      Wipe every trace of the previous account BEFORE setup opens, so the
+      very first flush cannot carry the old workspace into this account. */
    S=blank();window.S=S;
-   try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(OWNKEY)}catch(e){}
+   try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
+   try{Queue.clear()}catch(e){}
+   this.rev=0;this._lastWrittenRev=0;this._appliedRev=null;this._lbFp=null;
    save();openSetup();
   }
+
+  /* v56 · claim this device's cache for the uid that just loaded it. */
+  try{STORE.set(OWNKEY,u.uid)}catch(e){}
 
   /* seed rev from the server only */
   try{
@@ -6623,18 +6635,20 @@ window.LB=LB;
   dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
    onOk:async()=>{
     toast("Signing out…","shield");
-    /* v56 · clear the local workspace + owner stamp on every sign-out path,
-       so a different Google account can never inherit this one's data. */
-    const wipeLocal=function(){
-     try{localStorage.removeItem("cc_session_v20")}catch(e){}
-     try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(OWNKEY)}catch(e){}
-    };
     try{
      await Cloud.signOut();
-     wipeLocal();
+     try{localStorage.removeItem("cc_session_v20")}catch(e){}
+     /* v56 · also drop the cached workspace + owner stamp, so the next
+        Google account signing in on this browser starts clean. */
+     try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
+     try{Queue.clear()}catch(e){}
      location.reload();
     }catch(e){
-     wipeLocal();
+     try{localStorage.removeItem("cc_session_v20")}catch(x){}
+     /* v56 · also drop the cached workspace + owner stamp, so the next
+        Google account signing in on this browser starts clean. */
+     try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(x){}
+     try{Queue.clear()}catch(x){}
      location.reload();
     }
    }});
