@@ -2663,7 +2663,7 @@ body.railcol .utilRow .util-sep{display:none}
    Amber, Forest and Violet (and every other palette) with no extra rules. */
 .kmd-stuck{position:relative;margin-top:14px;padding:12px 14px;border-radius:10px;
  background:rgba(255,255,255,.03);
- border:1px dashed var(--border);
+ border:1px dashed var(--border-subtle,var(--border));
  font-size:12.5px;line-height:1.6;color:var(--muted);
  animation:kmdStuckIn .42s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
 @keyframes kmdStuckIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -2677,8 +2677,8 @@ body.railcol .utilRow .util-sep{display:none}
  border:1px solid color-mix(in srgb,var(--a) 34%,transparent)}
 .kmd-stuck p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
 /* the name that never shows up for support duty */
-.kmd-stuck .kst-n{font-weight:800;font-style:italic;color:var(--a);
- text-shadow:0 0 14px color-mix(in srgb,var(--a) 26%,transparent)}
+.kmd-stuck .kst-n{font-weight:800;font-style:italic;color:var(--accent,var(--a));
+ text-shadow:0 0 14px color-mix(in srgb,var(--accent,var(--a)) 26%,transparent)}
 .kmd-stuck .kst-strong{color:var(--text);font-weight:700}
 /* a tiny "paged… still waiting" ticker, purely decorative */
 .kmd-stuck .kst-wait{display:inline-flex;align-items:center;gap:5px;font-size:11px;
@@ -3684,7 +3684,7 @@ const BADGES=[
 const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
 const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 /* v51 · Help + About live in their own group pinned to the very bottom of the rail */
-const NAV_MORE=[["help","help","Help"],["about","info","About"]];
+const NAV_MORE=[["help","help","Help"],["about","info","About"],["support","shield","Support"]];
 const QUOTES=[
  ["The secret of getting ahead is getting started.","Mark Twain"],
  ["It always seems impossible until it's done.","Nelson Mandela"],
@@ -4335,6 +4335,11 @@ $$("#nav .nb").forEach(function(b){b.onclick=function(){setView(b.dataset.v);clo
  if(!box)return;
  box.innerHTML=NAV_MORE.map(navBtn).join("");
  $$("#navMore .nb").forEach(function(b){b.onclick=function(){
+  if(b.dataset.v==="support"){
+   closeRail();
+   try{if(window.KognisUI&&KognisUI.support)KognisUI.support();else if(typeof openSupport==="function")openSupport()}catch(e){}
+   return;
+  }
   setView(b.dataset.v);closeRail();
  }});
  try{railScrollSync()}catch(e){}
@@ -9207,6 +9212,7 @@ function svg(name){
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.1"/><path d="M12 7.7h.01"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 015.2.9c0 1.8-2.6 2.2-2.6 3.9"/><path d="M12 17.3h.01"/>',
   heart:'<path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M5.5 15H4.6A1.6 1.6 0 013 13.4V4.6A1.6 1.6 0 014.6 3h8.8A1.6 1.6 0 0115 4.6v.9"/>',
   bolt:'<path d="M13 2.5L4 14h7l-1 7.5L20 10h-7z"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.6 8.2-8 9-4.4-.8-8-4-8-9V6z"/>',
   check:'<path d="M20 6.5L9 17.5l-5-5"/>',
@@ -9502,6 +9508,7 @@ function stuckCallout(variant){
    'he\u2019s nowhere to be found. If you hit a snag, double-check the quick guide above, refresh once, '+
    'or grab your diagnostic info from the <span class="kst-strong">Support</span> tab and send it over '+
    'so we can track him down.</p>'+
+  '<button class="kmd-copy" id="kmdHelpSupport" type="button">'+svg("help")+'Open Support &amp; copy diagnostics</button>'+
   '</div>';
 }
 function openAbout(){
@@ -9547,9 +9554,91 @@ function openHelp(){
    '</div>'+
    stuckCallout("full")
  });
+ setTimeout(function(){
+  var b=byId("kmdHelpSupport");
+  if(b)b.onclick=function(){openSupport()};
+ },40);
 }
-/* v57 · openSupport() removed — the Support view was dropped from the
-   rail's More group, so this function had no remaining caller. */
+/* v58 · SUPPORT MODAL — restored.
+   The v57 pass deleted openSupport() because the rail entry had been removed,
+   which also removed the ONLY host for the short "Need a human?" callout and
+   for the Copy Diagnostic Info button. This rebuilds it on the shared
+   kognisModal() shell, with the callout placed directly ABOVE the copy button
+   exactly as the spec requires. */
+function openSupport(){
+ var p=uiPrefs();p.lastTab="support";uiPrefsSave(p);
+ kognisModal({
+  title:"Support",sub:"Diagnostics, sync state and how to reach a human",
+  body:
+   '<h3>'+svg("info")+'Current status</h3>'+
+   '<div class="kmd-kv">'+
+    '<div class="r"><span class="k">App version</span><span class="v">'+esc(APP_VERSION)+'</span></div>'+
+    '<div class="r"><span class="k">Sync state</span><span class="v">'+esc(diagInfo().syncState)+'</span></div>'+
+    '<div class="r"><span class="k">Queued writes</span><span class="v">'+esc(String(diagInfo().queuedWrites))+'</span></div>'+
+    '<div class="r"><span class="k">Theme / palette</span><span class="v">'+esc(diagInfo().theme)+' / '+esc(diagInfo().palette)+'</span></div>'+
+   '</div>'+
+   '<h3>'+svg("help")+'Before you report</h3>'+
+   '<ul>'+
+    '<li><span class="kb">1</span><span><b>Refresh once.</b> Most sync hiccups clear on a reload because queued writes drain on boot.</span></li>'+
+    '<li><span class="kb">2</span><span><b>Check the sync dot</b> in the leaderboard header — green means everything is uploaded.</span></li>'+
+    '<li><span class="kb">3</span><span><b>Export a backup</b> from Settings → Data &amp; Cloud before anything destructive.</span></li>'+
+   '</ul>'+
+   stuckCallout("short")+
+   '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">'+
+    '<button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button>'+
+    '<button class="pqbtn" id="kmdShowDiag" type="button">'+svg("list")+'Preview diagnostics</button>'+
+   '</div>'+
+   '<div class="kmd-note" id="kmdDiagBox" style="display:none">'+svg("info")+
+    '<span><b>Diagnostic info</b><br><code style="font-family:var(--fm);font-size:11.5px;white-space:pre-wrap">'+esc(diagText())+'</code></span></div>'
+ });
+ setTimeout(function(){
+  var c=byId("kmdCopyDiag");if(c)c.onclick=copyDiag;
+  var s=byId("kmdShowDiag");
+  if(s)s.onclick=function(){
+   var b=byId("kmdDiagBox");if(!b)return;
+   var open=b.style.display==="none";
+   b.style.display=open?"flex":"none";
+   s.innerHTML=svg("list")+(open?"Hide diagnostics":"Preview diagnostics");
+  };
+ },40);
+}
+function openSupport(){
+ var p=uiPrefs();p.lastTab="support";uiPrefsSave(p);
+ kognisModal({
+  title:"Support",sub:"Diagnostics, sync state and how to reach a human",
+  body:
+   '<h3>'+svg("info")+'Current status</h3>'+
+   '<div class="kmd-kv">'+
+    '<div class="r"><span class="k">App version</span><span class="v">'+esc(APP_VERSION)+'</span></div>'+
+    '<div class="r"><span class="k">Sync state</span><span class="v">'+esc(diagInfo().syncState)+'</span></div>'+
+    '<div class="r"><span class="k">Queued writes</span><span class="v">'+esc(String(diagInfo().queuedWrites))+'</span></div>'+
+    '<div class="r"><span class="k">Theme / palette</span><span class="v">'+esc(diagInfo().theme)+' / '+esc(diagInfo().palette)+'</span></div>'+
+   '</div>'+
+   '<h3>'+svg("help")+'Before you report</h3>'+
+   '<ul>'+
+    '<li><span class="kb">1</span><span><b>Refresh once.</b> Most sync hiccups clear on a reload because queued writes drain on boot.</span></li>'+
+    '<li><span class="kb">2</span><span><b>Check the sync dot</b> in the leaderboard header — green means everything is uploaded.</span></li>'+
+    '<li><span class="kb">3</span><span><b>Export a backup</b> from Settings → Data &amp; Cloud before anything destructive.</span></li>'+
+   '</ul>'+
+   stuckCallout("short")+
+   '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">'+
+    '<button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button>'+
+    '<button class="pqbtn" id="kmdShowDiag" type="button">'+svg("list")+'Preview diagnostics</button>'+
+   '</div>'+
+   '<div class="kmd-note" id="kmdDiagBox" style="display:none">'+svg("info")+
+    '<span><b>Diagnostic info</b><br><code style="font-family:var(--fm);font-size:11.5px;white-space:pre-wrap">'+esc(diagText())+'</code></span></div>'
+ });
+ setTimeout(function(){
+  var c=byId("kmdCopyDiag");if(c)c.onclick=copyDiag;
+  var s=byId("kmdShowDiag");
+  if(s)s.onclick=function(){
+   var b=byId("kmdDiagBox");if(!b)return;
+   var open=b.style.display==="none";
+   b.style.display=open?"flex":"none";
+   s.innerHTML=svg("list")+(open?"Hide diagnostics":"Preview diagnostics");
+  };
+ },40);
+}
 
 /* ---- inject the utility row beneath the cloud-sync pill ---- */
 /* v57 · utilRowHTML()/mountUtilRow() removed. The About/Help/Support row
@@ -9567,7 +9656,7 @@ function openHelp(){
 })();
 
 window.KognisUI={
- prefs:uiPrefs,about:openAbout,help:openHelp,
+ prefs:uiPrefs,about:openAbout,help:openHelp,support:openSupport,
  diagnostics:diagInfo,diagnosticsText:diagText,copyDiagnostics:copyDiag
 };
 
