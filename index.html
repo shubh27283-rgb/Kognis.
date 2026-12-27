@@ -487,10 +487,10 @@ html{overflow-anchor:none}
 .sd{display:flex;gap:5px;margin-bottom:16px}
 .sd i{width:8px;height:8px;border-radius:50%;background:var(--border)}
 .sd i.on{background:var(--a);width:20px;border-radius:999px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);width:max-content;text-align:left;line-height:1.35;white-space:normal;word-break:break-word;justify-content:flex-start}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.28s;pointer-events:none;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);width:max-content;text-align:center;line-height:1.35;white-space:normal;word-break:break-word;justify-content:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* v32: keep the toast clear of the mascot dock on phones */
-@media(max-width:620px){.toast{bottom:14px;left:12px;right:12px;transform:translateY(14px);max-width:none;width:auto;font-size:12.5px;padding:10px 16px;text-align:left;justify-content:flex-start}.toast.on{transform:translateY(0)}}
+@media(max-width:620px){.toast{bottom:14px;left:12px;right:12px;transform:translateY(14px);max-width:none;width:auto;font-size:12.5px;padding:10px 16px}.toast.on{transform:translateY(0)}}
 .xpop{position:fixed;z-index:98;font-family:var(--fd);font-weight:800;font-size:17px;color:var(--a);pointer-events:none;animation:xf 1.1s ease-out forwards}
 @keyframes xf{0%{opacity:0;transform:translateY(0)}25%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-54px)}}
 .cfti{position:fixed;top:-12px;width:9px;height:14px;z-index:97;pointer-events:none;animation:cf linear forwards}
@@ -1045,20 +1045,12 @@ html.gpu-lite .gate{backdrop-filter:none!important}
 @keyframes sprDrift2{from{background-position:0 0,0 0,0 0,0 0}
  to{background-position:-900px 900px,820px -820px,-960px -960px,880px 880px}}
 /* page content must sit above the dust */
-.wrap,header,footer{position:relative;z-index:1}
-/* v40 FIX: .rail must NOT be in this rule. Including it forced
-   position:relative, which overrode the rail's own position:fixed (the v8
-   rail block) because this rule loads later in the cascade. The 236px-wide,
-   ~775px-tall rail then dropped into normal document flow and pushed the
-   entire .wrap dashboard down by its full height -> a large empty band
-   above the content. The rail is a fixed off-canvas/inline drawer and must
-   stay fixed at every width. */
-.rail{position:fixed;z-index:45}
+.wrap,header,footer,.rail{position:relative;z-index:1}
 /* v27 FIX: .gate must stay FIXED. Including it in the rule above forced
    position:relative, which dropped the sign-in overlay into normal flow
    below the dashboard -> the "ghost page" and the misplaced mascot. */
 .gate{position:fixed;inset:0;z-index:120}
-header{z-index:45}
+header,.rail{z-index:45}
 .gate{z-index:120}
 html.gpu-lite .sprinkle{animation:none!important}
 html.gpu-lite .sprinkle::after{animation:none!important}
@@ -1117,7 +1109,7 @@ body.locked .voltdock,.ov:not(.hidden)~.voltdock{display:none!important}
 #gate:not(.hidden)~.voltdock{display:none!important}
 @media(max-width:620px) and (max-height:560px){.voltdock{bottom:66px}}
 .voltdock .volt{pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(10,20,40,.16))}
-.voltdock .volt-bubble,.voltdock .volt-say,.voltdock .volt-label{display:none!important}
+.voltdock .volt-say,.voltdock .volt-label{display:none!important}
 .voltdock .volt-body{animation:voltFloat 5s ease-in-out infinite alternate}
 .voltdock .volt{opacity:.94;transition:opacity .3s var(--ease),transform .3s var(--ease2)}
 .voltdock .volt:hover{opacity:1;transform:translateY(-2px)}
@@ -1128,7 +1120,7 @@ html.gpu-lite .voltdock .volt-body{animation:none!important}
 
 /* gate mascot: sits above the sign-in copy, no bubble */
 .gatevolt{display:flex;justify-content:center;margin:2px 0 14px}
-.gatevolt .volt-bubble,.gatevolt .volt-say,.gatevolt .volt-label{display:none!important}
+.gatevolt .volt-say,.gatevolt .volt-label{display:none!important}
 
 /* ===== v21 · RAIL SECTIONS (Menu / Account) ============================ */
 .railSec+.railitems+.railSec{margin-top:2px}
@@ -1708,8 +1700,50 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 .volt[data-mood="doze"]{animation:vDoze 2.8s ease-in-out infinite!important}
 /* never allow a stale inline animation:none to freeze the mascot */
 .volt[style*="animation:none"]{animation:inherit}
-/* SILENCE: no speech node may ever render, in any host */
-.volt-bubble,.volt-say,.volt-label{display:none!important;content:none!important}
+/* v42 · SPEECH RESTORED — the mascot now speaks, but only through ONE
+   bubble. .volt-label stays hidden (it is the legacy password-turn label),
+   and .volt-say is kept as a no-op alias so nothing else breaks. */
+.volt-label{display:none!important;content:none!important}
+.volt-say{display:none!important}
+
+/* ===== v42 · VOLT SPEECH BUBBLE ========================================
+   A single, shared bubble element (#voltBubble) lives in the dock. Every
+   message in the app — the welcome-back greeting, XP gains, rank-ups,
+   streaks, badges, errors, easter eggs — is spoken here instead of being
+   lost in a transient toast. One bubble, one queue, one voice.
+   ====================================================================== */
+.voltdock{max-width:none}
+.volt-bubble{position:fixed;right:calc(18px + 63px + 12px);bottom:34px;z-index:129;
+ max-width:min(300px,calc(100vw - 130px));pointer-events:none;
+ background:var(--surface);color:var(--text);border:1px solid var(--border);
+ border-radius:16px 16px 4px 16px;padding:11px 14px;
+ box-shadow:0 14px 34px rgba(10,20,40,.22),0 2px 6px rgba(10,20,40,.08);
+ font-size:12.5px;line-height:1.45;font-weight:600;
+ opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom right;
+ transition:opacity .22s var(--ease),transform .28s cubic-bezier(.22,.61,.36,1)}
+.volt-bubble.on{opacity:1;transform:none}
+.volt-bubble .vb-ic{display:inline-flex;vertical-align:-2px;margin-right:7px;color:var(--a)}
+.volt-bubble .vb-ic svg{width:14px;height:14px}
+.volt-bubble::after{content:"";position:absolute;right:-7px;bottom:8px;
+ width:12px;height:12px;background:var(--surface);
+ border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+ transform:rotate(-45deg);border-radius:0 0 3px 0}
+.volt-bubble.tone-good{border-color:color-mix(in srgb,#16a34a 45%,var(--border))}
+.volt-bubble.tone-good .vb-ic{color:#16a34a}
+.volt-bubble.tone-warn{border-color:color-mix(in srgb,#d08324 45%,var(--border))}
+.volt-bubble.tone-warn .vb-ic{color:#d08324}
+.volt-bubble.tone-bad{border-color:color-mix(in srgb,#dc2626 45%,var(--border))}
+.volt-bubble.tone-bad .vb-ic{color:#dc2626}
+/* the bubble sits with the mascot, so it must never cover a modal or the gate */
+body.locked .volt-bubble,.ov:not(.hidden)~.volt-bubble{display:none!important}
+@media(max-width:620px){
+ .volt-bubble{right:12px;left:12px;bottom:118px;max-width:none;
+  border-radius:16px 16px 4px 16px;font-size:12px;padding:10px 13px}
+ .volt-bubble::after{right:26px}
+}
+@media(max-height:520px) and (orientation:landscape){.volt-bubble{display:none!important}}
+html.gpu-lite .volt-bubble{transition:opacity .18s linear,transform .18s linear}
+@media(prefers-reduced-motion:reduce){.volt-bubble{transition:none!important}}
 @media(prefers-reduced-motion:reduce){
  .volt[data-mood],.voltdock .volt[data-mood="idle"]{animation:vFloat 3.4s ease-in-out infinite!important}
 }
@@ -1725,8 +1759,7 @@ html.gpu-lite .volt[data-mood]{animation-duration:1.4s!important}
 .toast{bottom:auto!important;top:auto!important;transform:translateY(14px)!important;
  left:16px!important;right:auto!important;bottom:22px!important;
  max-width:min(340px,calc(100vw - 130px))!important;z-index:95!important;
- font-size:12px!important;padding:9px 15px!important;border-radius:999px!important;
- text-align:left!important;justify-content:flex-start!important}
+ font-size:12px!important;padding:9px 15px!important;border-radius:999px!important}
 .toast.on{transform:translateY(0)!important}
 @media(max-width:640px){
  .toast{left:12px!important;right:auto!important;bottom:20px!important;
@@ -2837,7 +2870,19 @@ try{Object.defineProperty(window,"S",{get:function(){return S},set:function(v){S
 let S=(function(){try{const r=STORE.get(KEY);return r?Object.assign(blank(),JSON.parse(r)):null}catch(e){return null}})();
 if(!S)S=blank();window.S=S;
 function save(){try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}catch(e){}try{if(window.Cloud&&Cloud.user)Cloud.touch()}catch(e){}}window.S=S;
-function toast(m,ic){const t=$("#toast");t.innerHTML=(ic?sv(ic):"")+"<span>"+m+"</span>";t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2200)}
+/* v42 · toast() now speaks through the mascot.
+   The bottom-left toast is kept as a silent fallback for the two cases where
+   the bubble cannot be used (auth gate / modal open), so no message is ever
+   lost — but the mascot is the primary voice. */
+function toast(m,ic){
+ /* the mascot says it first */
+ try{if(window.voltBubble)voltBubble(m,{ic:ic||"bolt"})}catch(e){}
+ /* silent fallback only when the bubble is suppressed */
+ if(document.body.classList.contains("locked")||document.querySelector(".ov:not(.hidden)")){
+  const t=$("#toast");t.innerHTML=(ic?sv(ic):"")+"<span>"+m+"</span>";t.classList.add("on");
+  clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("on")},2200);
+ }
+}
 
 /* in-app dialog: browsers block confirm/prompt inside embedded previews */
 let DLG=null;
@@ -2999,6 +3044,15 @@ function addXp(n,e){
  S.xp=Math.max(0,S.xp+grant);
 
  if(grant>0&&e)pop("+"+grant+" XP",e);
+ /* v42 · routine XP reaches the mascot too. Small +1 taps stay silent so the
+    queue is not flooded; anything >=3 XP is worth a spoken line. Level-ups
+    below fire their own toast and would duplicate, so they are skipped here. */
+ if(grant>=3){
+  const _b4=lvOf(S.xp-grant);
+  if(lvOf(S.xp)===_b4){
+   try{window.voltBubble&&voltBubble("+"+grant+" XP earned",{ic:"bolt"})}catch(x){}
+  }
+ }
  const after=lvOf(S.xp);
  if(after>before){
   const nr=rankFor(S.xp), was=rankFor(S.xp-grant);
@@ -3135,6 +3189,7 @@ $("#finish").onclick=function(){
  FC.sub="";FC.ch="__all";FM.sub="";FM.ch="__all";if(window.pyqReset)window.pyqReset();
  render();
  toast("Workspace ready. Go get it, "+S.name+".","rocket");
+ voltBubble("Workspace ready, "+S.name+". Start with one revision stage — that is the whole trick.","rocket");
 };
 
 /* ===== SPACED REPETITION SCHEDULER (SM-2 lite) ===== */
@@ -5148,9 +5203,17 @@ const Cloud={
    S.quest=Object.assign(blank().quest,S.quest||{});if(!S.quest.got)S.quest.got={};
    S.pyq=Object.assign({solved:{},saved:{},marked:{}},S.pyq);
    ensure();save();bootApp();
-   if(src==="local"||src==="local-offline"){this.dirty=true;toast("Workspace linked to your Google account","check")}
-   else if(src==="mirror"||src==="mirror-offline")toast("Restored from this device","shield");
-   else toast("Welcome back, "+dispName(),"rocket");
+   /* v42 · every launch path speaks one clear greeting from the mascot. */
+   const hr=new Date().getHours();
+   const part=hr<5?"Still up":(hr<12?"Good morning":(hr<17?"Good afternoon":(hr<22?"Good evening":"Burning the midnight oil")));
+   if(src==="local"||src==="local-offline"){
+    this.dirty=true;
+    voltBubble(part+", "+dispName()+". Workspace linked to your Google account.","rocket");
+   }else if(src==="mirror"||src==="mirror-offline"){
+    voltBubble(part+", "+dispName()+". Restored your progress from this device.","shield");
+   }else{
+    voltBubble("Welcome back, "+dispName()+". "+part+" — your board prep is exactly where you left it.","rocket");
+   }
   }else{
    S=blank();window.S=S;save();openSetup();
   }
@@ -5698,7 +5761,109 @@ function mountVolts(){
  if(g&&!g.innerHTML)g.innerHTML=voltHTML("lg");
  const d=document.getElementById("voltDock");
  if(d&&!d.innerHTML)d.innerHTML=voltHTML("sm");
+ /* v42 · the shared speech bubble is created once and reused forever */
+ if(!document.getElementById("voltBubble")){
+  const b=document.createElement("div");
+  b.id="voltBubble";b.className="volt-bubble";
+  b.setAttribute("role","status");b.setAttribute("aria-live","polite");
+  document.body.appendChild(b);
+ }
 }
+
+/* ==========================================================================
+   v42 · VOLT SPEECH ENGINE
+   --------------------------------------------------------------------------
+   One bubble, one queue. Every message the app produces is spoken by the
+   mascot instead of vanishing in a toast. Rules that keep it pleasant:
+     * ONE bubble element is reused — no DOM churn, no stacking.
+     * A queue with a minimum dwell time, so a burst of events (welcome back
+       + XP + streak + badge) reads as a short sentence sequence rather than
+       four overlapping popups.
+     * Identical consecutive messages collapse instead of repeating.
+     * The bubble auto-hides, and a click on the mascot replays the last line.
+     * Speech is muted while a modal or the auth gate is open, and it is
+       dropped entirely under prefers-reduced-motion only for the animation
+       (the text still appears).
+   ========================================================================== */
+const VB={
+ el:null,queue:[],busy:false,last:"",lastAt:0,shownAt:0,
+ MIN_DWELL:2100,   /* ms a line stays on screen before the next one */
+ MAX_QUEUE:6,
+ ICON:{good:"check",warn:"bulb",bad:"shield",info:"bolt",xp:"bolt",rocket:"rocket",crown:"crown",
+       flame:"flame",trophy:"trophy",check:"check",card:"cards",brain:"brain",target:"target"}
+};
+function vbTone(ic){
+ if(ic==="flame"||ic==="crown"||ic==="trophy"||ic==="rocket"||ic==="star"||ic==="medal"||ic==="gem")return "tone-good";
+ if(ic==="shield"||ic==="bulb")return "tone-warn";
+ return "";
+}
+function vbBlocked(){
+ if(document.body.classList.contains("locked"))return true;
+ const ov=document.querySelector(".ov:not(.hidden)");
+ if(ov)return true;
+ return false;
+}
+function vbRender(text,ic){
+ const el=VB.el||document.getElementById("voltBubble");
+ if(!el)return;
+ VB.el=el;
+ const icon=VB.ICON[ic]||"bolt";
+ el.className="volt-bubble on "+vbTone(ic);
+ el.innerHTML='<span class="vb-ic">'+sv(icon)+'</span>'+esc(text);
+ el.classList.add("on");
+}
+function vbHide(){
+ const el=VB.el||document.getElementById("voltBubble");
+ if(el)el.classList.remove("on");
+}
+function vbDrain(){
+ /* FIX: the old version set busy=true and then called vbDrain() from its own
+    timer, where the `if(VB.busy)return` guard immediately swallowed the call —
+    so only the first line ever rendered and the rest of the queue was stuck.
+    The timer now advances the queue directly instead of re-entering. */
+ if(VB.busy)return;
+ if(!VB.queue.length){VB.busy=false;return}
+ VB.busy=true;
+ const step=function(){
+  if(!VB.queue.length){
+   vbHide();
+   VB.busy=false;
+   return;
+  }
+  const item=VB.queue.shift();
+  VB.last=item.text;VB.lastAt=Date.now();
+  vbRender(item.text,item.ic);
+  VB.shownAt=Date.now();
+  setTimeout(step,VB.MIN_DWELL);
+ };
+ step();
+}
+function voltBubble(text,opts){
+ if(text==null)return "";
+ const msg=String(text).trim();
+ if(!msg)return "";
+ opts=opts||{};
+ /* collapse an immediate repeat of the same line */
+ if(msg===VB.last&&Date.now()-VB.lastAt<2600)return msg;
+ if(vbBlocked()&&!opts.force)return msg;
+ if(VB.queue.length<VB.MAX_QUEUE)VB.queue.push({text:msg,ic:opts.ic||"bolt"});
+ if(!VB.busy)vbDrain();
+ return msg;
+}
+/* wire the public API to the real queue */
+try{window.Volt.bubble=voltBubble;window.Volt.say=voltBubble}catch(e){}
+window.voltBubble=voltBubble;
+window.voltSay=voltBubble;
+/* clicking the mascot replays the last thing it said */
+document.addEventListener("click",function(e){
+ if(!e.target.closest||!e.target.closest(".volt"))return;
+ setTimeout(function(){
+  const v=document.querySelector(".volt");
+  if(v&&v.classList.contains("is-turned"))return;
+  if(VB.last)voltBubble(VB.last,{force:true,ic:"bolt"});
+  else voltBubble(Volt.line(),{force:true,ic:"bolt"});
+ },120);
+});
 window.voltHTML=voltHTML;window.mountVolts=mountVolts;
 /* v22 mascot: mount immediately so the gate + dock robots exist even before
    the workspace boots (bootApp never runs while the auth gate is showing). */
@@ -6479,8 +6644,14 @@ const VOLT_QUIPS=[
 ];
 const VOLT_LINES={};
 function voltPick(a){return a[Math.floor(Math.random()*a.length)]}
-function voltSay(text){
- /* speech removed by request: the mascot never speaks */
+/* v42 · voltSay() is now the single entry point for mascot speech.
+   It delegates to the bubble queue in window.Volt.bubble (defined below),
+   and falls back to a no-op if that layer has not loaded yet. */
+function voltSay(text,opts){
+ try{
+  if(window.Volt&&window.Volt.bubble)return window.Volt.bubble(text,opts);
+ }catch(e){}
+ return "";
 }
 function voltMood(m){
  var target=m||"idle";
@@ -6658,10 +6829,12 @@ window.voltFireworks=function(rounds){
 };
 
 window.Volt={
- say:function(){},mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
+ say:function(t,o){return voltSay(t,o)},
+ bubble:function(t,o){return voltSay(t,o)},   /* patched to the queue below */
+ mood:voltMood,spin:voltSpin,turn:voltTurn,look:voltLook,tilt:voltTilt,
  hype:voltHype,press:voltPress,meter:voltMeter,
- line:function(){return ""},
- quip:function(){return ""},
+ line:function(){return voltPick(VOLT_QUIPS)},
+ quip:function(){return voltPick(VOLT_QUIPS)},
  animations:window.VOLT_ANIMS,
  anim:function(n,ms){return window.VoltAnim(n,ms)},
  nextAnim:function(){
@@ -6833,6 +7006,8 @@ function voltReset(){
   /* v38 · a short nudge, then straight back to idle (never stuck) */
   if(window.VoltAnim)window.VoltAnim("peek",2000);
   else voltMood("idle");
+  /* v42 · the idle nudge now actually nudges, out loud */
+  try{if(window.voltBubble)voltBubble(Volt.line(),{ic:"bulb"})}catch(e){}
  },15000);
 })();
 
@@ -6862,7 +7037,7 @@ function voltReset(){
  var pokes=0, dragging=false, longPress=null, lpFired=false, sx=0, sy=0, ox=0, oy=0;
  function dock(){return document.getElementById("voltDock")}
  function volt(){return document.querySelector(".volt")}
- function say(t){ if(window.Volt&&Volt.mood)Volt.mood("excited"); }
+ function say(t){ if(t&&window.voltBubble)voltBubble(t,{ic:"bolt"}); if(window.Volt&&Volt.mood)Volt.mood("excited"); }
  function quipPick(a){return a[Math.floor(Math.random()*a.length)]}
 
  function onDown(e){
@@ -6925,6 +7100,7 @@ function voltReset(){
   var k=e.key.length===1?e.key.toLowerCase():e.key;
   if(k===KON[kp]){kp++; if(kp===KON.length){kp=0;
    if(window.toast)toast("\uD83E\uDD16 KONAMI! Volt is now MAXIMUM hype.","bolt");
+   if(window.voltBubble)voltBubble("KONAMI! Maximum hype engaged. Now go clear a chapter.","bolt",{force:true});
    if(window.Volt){Volt.mood("love");Volt.spin&&Volt.spin();Volt.hype&&Volt.hype(true);
     setTimeout(function(){Volt.hype&&Volt.hype(false);if(window.VoltStop)window.VoltStop()},2000)}
   }} else kp=(k===KON[0])?1:0;
