@@ -2486,13 +2486,13 @@ header .brand .logo{display:grid!important}
    again on the right-hand brand tile. */
 .kognisMark{display:inline-flex;align-items:center;justify-content:center;gap:0;flex:0 0 auto;
  padding:6px 16px;border-radius:999px;border:1px solid var(--border);
- background:color-mix(in srgb,var(--text) 3%,transparent);
+ background:transparent;
  font-family:var(--fd);font-weight:700;font-size:0.95rem;letter-spacing:.14em;
  color:var(--muted);white-space:nowrap;cursor:pointer;line-height:1;
  transition:color .2s var(--ease,ease),border-color .2s var(--ease,ease),
             background .2s var(--ease,ease),transform .2s var(--ease2,ease)}
 .kognisMark:hover{color:var(--text);border-color:color-mix(in srgb,var(--a) 45%,var(--border));
- background:color-mix(in srgb,var(--a) 9%,transparent);transform:translateY(-1px)}
+ background:transparent;transform:translateY(-1px)}
 .kognisMark:focus-visible{outline:2px solid color-mix(in srgb,var(--a) 40%,transparent);outline-offset:2px}
 .kognisMark:active{transform:translateY(0)}
 .kognisMark .km-dot{display:none!important}
@@ -3684,7 +3684,7 @@ const BADGES=[
 const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
 const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 /* v51 · Help + About live in their own group pinned to the very bottom of the rail */
-const NAV_MORE=[["help","help","Help"],["about","info","About"],["support","heart","Support"]];
+const NAV_MORE=[["help","help","Help"],["about","info","About"]];
 const QUOTES=[
  ["The secret of getting ahead is getting started.","Mark Twain"],
  ["It always seems impossible until it's done.","Nelson Mandela"],
@@ -4335,17 +4335,7 @@ $$("#nav .nb").forEach(function(b){b.onclick=function(){setView(b.dataset.v);clo
  if(!box)return;
  box.innerHTML=NAV_MORE.map(navBtn).join("");
  $$("#navMore .nb").forEach(function(b){b.onclick=function(){
-  const v=b.dataset.v;
-  if(v==="support"){
-   closeRail();
-   try{
-    if(window.KognisUI&&typeof KognisUI.support==="function")KognisUI.support();
-    else if(typeof openSupport==="function")openSupport();
-    else toast("Support is unavailable right now","bulb");
-   }catch(e){toast("Support is unavailable right now","bulb")}
-   return;
-  }
-  setView(v);closeRail();
+  setView(b.dataset.v);closeRail();
  }});
  try{railScrollSync()}catch(e){}
 })();
@@ -9517,66 +9507,27 @@ function openHelp(){
    stuckCallout("full")
  });
 }
-function openSupport(){
- var p=uiPrefs();p.lastTab="support";uiPrefsSave(p);
- kognisModal({
-  title:"Support",sub:"Report an issue or share feedback",
-  body:
-   '<p>Found a bug or have an idea? Reporting it takes a minute and helps everyone.</p>'+
-   '<div class="kmd-steps">'+
-   '<div class="kmd-step"><span class="sn">1</span><span class="st"><b>Copy your diagnostics</b>Use the button below \u2014 it captures version, theme, viewport, sync state and the local date key. No personal data is included.</span></div>'+
-   '<div class="kmd-step"><span class="sn">2</span><span class="st"><b>Describe what happened</b>What you tapped, what you expected, and what you saw instead.</span></div>'+
-   '<div class="kmd-step"><span class="sn">3</span><span class="st"><b>Send it across</b>Message <b>@shubham_29051</b> on Instagram and paste the diagnostics with your note.</span></div>'+
-   '</div>'+
-   '<div class="kmd-note">'+svg("shield")+'<span>Diagnostics contain <b>no</b> email, name, XP history or study content \u2014 only technical metadata.</span></div>'+
-   stuckCallout("short")+
-   '<div style="margin-top:14px"><button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button></div>'
- });
- var b=byId("kmdCopyDiag");
- if(b)b.onclick=copyDiag;
-}
+/* v57 · openSupport() removed — the Support view was dropped from the
+   rail's More group, so this function had no remaining caller. */
 
 /* ---- inject the utility row beneath the cloud-sync pill ---- */
-function utilRowHTML(){
- return '<button class="util-b" type="button" data-util="about" title="About Kognis">'+svg("info")+'<span class="util-tx">About</span></button>'+
-  '<span class="util-sep" aria-hidden="true"></span>'+
-  '<button class="util-b" type="button" data-util="help" title="Help & guide">'+svg("help")+'<span class="util-tx">Help</span></button>'+
-  '<span class="util-sep" aria-hidden="true"></span>'+
-  '<button class="util-b" type="button" data-util="support" title="Support & feedback">'+svg("heart")+'<span class="util-tx">Support</span></button>';
-}
-function mountUtilRow(){
- var host=byId("railUser");
- if(!host)return;
- if(host.querySelector(".utilRow"))return;
- var row=document.createElement("div");
- row.className="utilRow";row.id="utilRow";
- row.innerHTML=utilRowHTML();
- host.appendChild(row);
- row.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("[data-util]");
-  if(!b)return;
-  var k=b.getAttribute("data-util");
-  if(k==="about")openAbout();
-  else if(k==="help")openHelp();
-  else if(k==="support")openSupport();
- });
-}
+/* v57 · utilRowHTML()/mountUtilRow() removed. The About/Help/Support row
+   was stripped from the profile pill; those views live in the rail's More
+   group. Both functions are now gone rather than neutered. */
 /* wrap renderRailUser so the utility row survives every repaint */
 (function(){
  var orig=window.renderRailUser;
  if(typeof orig!=="function"||orig._v53)return;
  var wrapped=function(){
   orig.apply(this,arguments);
-  mountUtilRow();
  };
  wrapped._v53=true;
  window.renderRailUser=wrapped;
 })();
 
 window.KognisUI={
- prefs:uiPrefs,about:openAbout,help:openHelp,support:openSupport,
- diagnostics:diagInfo,diagnosticsText:diagText,copyDiagnostics:copyDiag,
- mount:mountUtilRow
+ prefs:uiPrefs,about:openAbout,help:openHelp,
+ diagnostics:diagInfo,diagnosticsText:diagText,copyDiagnostics:copyDiag
 };
 
 /* ==========================================================================
@@ -9768,7 +9719,7 @@ function wireNick(){
 function kognisV53Mount(){
  /* v54: the refreshable quote banner was removed by request — the original
     .qt-strip quote on Overview is the only quote surface now. */
- try{mountUtilRow()}catch(e){}
+ /* v57 · mountUtilRow() call removed with the function */
  try{wireNick()}catch(e){}
 }
 /* wrap the app's render() so a full repaint re-mounts our surfaces */
