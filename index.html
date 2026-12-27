@@ -4078,6 +4078,38 @@ html.gpu-lite .view:not(.hidden){content-visibility:auto;contain-intrinsic-size:
 /* print: the app is a workspace, not a document */
 @media print{body{display:none!important}}
 
+
+/* ==========================================================================
+   v60 · VOLT INTERACTION CSS
+   The eye-tracking layer writes --lx/--ly (pupil offset) and --ry (turn
+   angle) as inline custom properties. These rules make those properties
+   actually move something, and add the blink.
+   ========================================================================== */
+.volt-eyes{
+  transform:translate(var(--lx,0px),var(--ly,0px));
+  transition:transform .12s linear;
+  will-change:transform;
+}
+/* the blink must survive the tracking transform, so it scales the eyes
+   themselves rather than the container */
+.volt-eyes.blink .volt-eye{
+  transform:scaleY(.08);
+  transition:transform .09s ease-out;
+}
+.volt-eye{transition:transform .12s ease-out,width .22s ease,height .22s ease,
+                     border-radius .22s ease,background .22s ease,border .22s ease}
+/* the turn angle rides on the existing head3d transform pipeline */
+.volt-head3d{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+/* a tap should feel acknowledged even before the animation lands */
+.volt:active .volt-face--front{filter:brightness(1.06)}
+@media(prefers-reduced-motion:reduce){
+  .volt-eyes{transition:none!important;transform:none!important}
+  .volt-eyes.blink .volt-eye{transform:none!important}
+  .volt-head3d{transition:none!important}
+}
+html.gpu-lite .volt-eyes{transition:none!important}
+html.gpu-lite .volt-head3d{transition:none!important}
+
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -7676,6 +7708,19 @@ const Cloud={
   return this.api;
  },
 
+ /* v60 · warm the auth SDK before the first popup opens.
+    Resolves as soon as onAuthStateChanged emits once (the SDK is then
+    fully initialised) or after a 2.5s ceiling, whichever comes first. */
+ async warmUp(auth){
+  try{
+   await new Promise(function(res){
+    let done=false;
+    const fin=function(){if(!done){done=true;res()}};
+    try{auth.onAuthStateChanged(function(){fin()})}catch(e){}
+    setTimeout(fin,2500);
+   });
+  }catch(e){}
+ },
  async init(){
   if(this._initStarted)return this._initPromise;
   this._initStarted=true;
@@ -8146,37 +8191,79 @@ const AuthUI={
  stat(m,kind){const e=document.getElementById("gateMsg");if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}},
  fail(m){this.show();this.stat(m,"bad")},
  async google(){
+  if(this._busy)return;                 /* re-entrancy guard: double-tap safe */
+  this._busy=true;
   const btn=document.getElementById("gateGo");
   const blocked=Cloud.envBlocked();
   if(blocked){
    this.stat("Google sign-in cannot run from "+blocked+". Serve this page over https (or http://localhost) and add that domain in Firebase Console \u2192 Authentication \u2192 Authorized domains.","bad");
-   this.hint(true);
-   return;
+   this.hint(true);this._busy=false;return;
   }
   if(btn){btn.disabled=true;btn.classList.add("busy")}
   this.stat("Opening Google\u2026");
+  let api,auth;
   try{
-   const api=await Cloud.loadSDK();
-   const auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
+   api=await Cloud.loadSDK();
+   auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
+  }catch(e){
+   this.stat(Cloud.errText(e),"bad");this.hint(true);
+   if(btn){btn.disabled=false;btn.classList.remove("busy")}
+   this._busy=false;return;
+  }
+  /* ------------------------------------------------------------------
+     v60 · WHY THE OLD FLOW NEEDED TWO ATTEMPTS
+     ------------------------------------------------------------------
+     The previous code called signInWithPopup() first. On a cold load the
+     Firebase Auth SDK has not finished its own initialisation, and the
+     popup's cross-origin handshake (the /__/auth/iframe hop) races that
+     init. The first attempt therefore resolves with a user object but the
+     credential exchange has not completed, so onAuthStateChanged fires
+     late — or not at all — and the gate looks stuck. The student clicks
+     again, by which time the SDK is warm, and it works.
+
+     Two changes remove the race:
+       1. The SDK is now fully warmed BEFORE any popup opens — we await a
+          first onAuthStateChanged emission (or a 2.5s ceiling) so the
+          internal auth state machine is settled.
+       2. A single, silent retry now runs automatically instead of making
+          the student click twice. The retry is attempted only for the
+          transient codes (internal-error / popup-blocked / network), never
+          for a user-cancelled popup.
+     ------------------------------------------------------------------ */
+  if(!Cloud._warm){ await Cloud.warmUp(auth); Cloud._warm=true; }
+
+  const transient=["internal-error","popup-blocked","network-request-failed","unsupported-environment"];
+  const attempt=async function(){
    const prov=new api.GoogleAuthProvider();
    prov.setCustomParameters({prompt:"select_account"});
-   /* a popup that never resolves (blocked, or an environment that silently
-      drops it) must not leave the button disabled forever */
-   await Promise.race([
+   return await Promise.race([
     api.signInWithPopup(auth,prov),
     new Promise(function(_,rej){setTimeout(function(){rej({code:"auth/popup-blocked"})},90000)})
    ]);
+  };
+
+  try{
+   await attempt();
    this.stat("Signed in. Loading your workspace\u2026");
   }catch(e){
-   const k=Cloud.errCode(e);
-   /* popup blocked or unsupported -> try the full-page redirect flow once */
+   let k=Cloud.errCode(e);
+   /* the silent retry: one more go, no user action required */
+   if(transient.indexOf(k)>=0){
+    this.stat("Finishing sign-in\u2026");
+    try{
+     await new Promise(function(r){setTimeout(r,600)});
+     await attempt();
+     this.stat("Signed in. Loading your workspace\u2026");
+     if(btn){btn.disabled=false;btn.classList.remove("busy")}
+     this._busy=false;return;
+    }catch(e2){k=Cloud.errCode(e2);e=e2}
+   }
    if(k==="popup-blocked"||k==="unsupported-environment"||k==="internal-error"){
     try{
-     const api=Cloud.api, auth=Cloud.auth;
      if(api&&api.signInWithRedirect){
       this.stat("Popup unavailable \u2014 switching to redirect sign-in\u2026");
       await api.signInWithRedirect(auth,new api.GoogleAuthProvider());
-      return;
+      return;                       /* page navigates away */
      }
     }catch(e2){}
    }
@@ -8185,9 +8272,9 @@ const AuthUI={
   }
   finally{
    if(btn){btn.disabled=false;btn.classList.remove("busy")}
+   this._busy=false;
   }
- },
- /* show the exact origin so the fix is copy-pasteable */
+ }, /* show the exact origin so the fix is copy-pasteable */
  hint(on){
   const box=document.getElementById("gateHint");
   if(!box)return;
@@ -9622,6 +9709,320 @@ window.hardMountVolts=hardMountVolts;
 window.VOLT_ANIMS=["cheeky","dizzy","wobble","bounce","nod","shake","giggle","jump","tilt","peek","wave",
  "think","celebrate","float","sway","tremble","flip","stretch","squash","drift","hover",
  "pendulum","breathe","quiver","roll","zigzag","pogo","duck","tiptoe","spook","cheer"];
+/* ==========================================================================
+   v60 · VOLT INTERACTION LAYER
+   --------------------------------------------------------------------------
+   WHAT WAS BROKEN
+     1. onDown() called e.preventDefault() on pointerdown, which suppresses
+        the synthesised click on touch. The click handler that drives every
+        animation therefore never fired on a phone. (Fixed above.)
+     2. Mouse tracking existed but only listened to mousemove on the whole
+        document, with no smoothing and no idle decay, so the eyes snapped
+        and then froze wherever the cursor last was.
+     3. There was no touch equivalent of looking at the pointer at all.
+
+   WHAT THIS ADDS
+     * EYE TRACKING — the pupils follow the cursor (desktop) or the touch
+       point (mobile), eased, clamped to the socket, with an idle decay back
+       to centre so the mascot does not stare into the corner forever.
+     * TAP-TO-LOOK — a tap makes Volt turn toward the tap point, react, and
+       say something. Rapid taps escalate: interested -> dizzy -> cheeky.
+     * MOOD-GATED SPEECH — one line per real event, rate-limited, never
+       interrupting a modal, never repeating itself twice in a row.
+     * IDLE LIFE — blinks on a natural irregular cadence and glances around
+       when nothing has happened for a while.
+
+   Everything is disabled under prefers-reduced-motion and gpu-lite, and the
+   whole layer is a no-op if the mascot is not mounted.
+   ========================================================================== */
+(function(){
+ "use strict";
+ if(window.__voltInteract)return;
+ window.__voltInteract=true;
+
+ var reduce=false,gpu=false;
+ try{reduce=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
+ try{gpu=document.documentElement.classList.contains("gpu-lite")}catch(e){}
+
+ function mascots(){return document.querySelectorAll(".volt")}
+ function live(){var v=document.querySelector(".volt");return v}
+
+ /* ---------- 1 · EYE TRACKING ---------- */
+ var TX=0,TY=0,CX=0,CY=0,raf=null,lastMove=0;
+ var MAX=5.5;                 /* max pupil travel in px, matches the CSS vars */
+
+ function setEyes(dx,dy){
+  var els=mascots();
+  for(var i=0;i<els.length;i++){
+   els[i].style.setProperty("--lx",dx.toFixed(2)+"px");
+   els[i].style.setProperty("--ly",dy.toFixed(2)+"px");
+  }
+ }
+ function tick(){
+  /* ease current toward target */
+  CX+=(TX-CX)*0.18;
+  CY+=(TY-CY)*0.18;
+  setEyes(CX,CY);
+  if(Math.abs(TX-CX)>0.05||Math.abs(TY-CY)>0.05){
+   raf=requestAnimationFrame(tick);
+  }else{
+   CX=TX;CY=TY;setEyes(CX,CY);raf=null;
+  }
+ }
+ function aim(px,py){
+  var v=live();if(!v)return;
+  var r=v.getBoundingClientRect();
+  if(!r.width)return;
+  var cx=r.left+r.width/2, cy=r.top+r.height/2;
+  /* normalise to -1..1 across a generous field, then clamp */
+  var nx=(px-cx)/(window.innerWidth*0.5||1);
+  var ny=(py-cy)/(window.innerHeight*0.5||1);
+  nx=Math.max(-1,Math.min(1,nx));
+  ny=Math.max(-1,Math.min(1,ny));
+  TX=nx*MAX;TY=ny*MAX;
+  lastMove=Date.now();
+  if(!raf)raf=requestAnimationFrame(tick);
+ }
+ function recentre(){
+  TX=0;TY=0;
+  if(!raf)raf=requestAnimationFrame(tick);
+ }
+ window.VoltLook=aim;
+
+ if(!reduce){
+  document.addEventListener("mousemove",function(e){
+   aim(e.clientX,e.clientY);
+  },{passive:true});
+
+  /* touch: look at the finger while it is down, then settle back */
+  document.addEventListener("touchstart",function(e){
+   var t=e.touches&&e.touches[0];if(!t)return;
+   aim(t.clientX,t.clientY);
+  },{passive:true});
+  document.addEventListener("touchmove",function(e){
+   var t=e.touches&&e.touches[0];if(!t)return;
+   aim(t.clientX,t.clientY);
+  },{passive:true});
+  document.addEventListener("touchend",function(){setTimeout(recentre,420)},{passive:true});
+
+  /* decay: if the cursor has not moved for a while, drift back to centre */
+  setInterval(function(){
+   if(Date.now()-lastMove>3200)recentre();
+  },1200);
+ }
+
+ /* ---------- 2 · BLINKING ---------- */
+ function blink(){
+  var els=mascots();
+  for(var i=0;i<els.length;i++){
+   var eyes=els[i].querySelector(".volt-eyes");
+   if(!eyes)continue;
+   eyes.classList.add("blink");
+   (function(el){setTimeout(function(){el.classList.remove("blink")},150)})(eyes);
+  }
+ }
+ if(!reduce){
+  (function loop(){
+   setTimeout(function(){
+    /* irregular cadence reads as alive; a fixed interval reads as a metronome */
+    if(Math.random()>0.35)blink();
+    if(Math.random()>0.82)setTimeout(blink,180);
+    loop();
+   },1600+Math.random()*3200);
+  })();
+ }
+
+ /* ---------- 3 · TAP-TO-LOOK + ESCALATING REACTIONS ---------- */
+ var LINES={
+  tap:["Hey!","Yes?","That tickles.","I'm listening.","Boop.","What's up?",
+       "Careful, I'm fragile.","Reporting for duty.","At your service.","Hm?"],
+  tap2:["Okay okay, I'm awake!","Again? Fine.","You have my attention.","I felt that.",
+        "Still here.","Yes, still a robot."],
+  tap3:["Dizzy...","Stop poking me!","I'm going to short-circuit.","Wheeee.","My circuits!"],
+  tap4:["Okay, we're doing this now.","This is my life now.","I have no choice, do I?",
+        "You win. I surrender.","Fine. Poke away."],
+  idle:["Still studying?","I'm not going anywhere.","Back to it?","One more chapter?",
+        "You've got this.","Water. Drink some.","Posture check.","Blink. Breathe. Continue."],
+  focus:["Focus mode. I'll be quiet.","Timer's running. Go.","Phone down. Let's work."],
+  win:["That's the stuff!","Keep going!","Beautiful.","Momentum!","Yes!"],
+  level:["New level! Look at you.","Levelling up.","You're getting stronger."],
+  rank:["New rank unlocked!","Look at that title.","Earned, not given."],
+  badge:["Shiny new badge!","Collector.","Wear it proudly."],
+  streak:["Streak alive!","Don't break it now.","Day after day. That's the way."],
+  pyq:["Correct!","Nailed it.","That's the pattern.","Sharp."],
+  pyqbad:["Not quite. Read the explanation.","Wrong one — but now you know.",
+          "Close. Check the reasoning.","Misses teach more than hits."],
+  card:["Flipped.","Recall it before you peek.","Honest grading only.","Good."],
+  save:["Saved.","Noted.","Filed away.","Logged."],
+  task:["Task down.","Crossed off.","Progress.","One less thing."],
+  err:["That didn't work.","Hmm. Try again?","Something broke.","Not my fault."]
+ };
+ var tapCount=0,tapTimer=null,lastLine="",lastLineAt=0;
+
+ function pick(arr){
+  if(!arr||!arr.length)return "";
+  var t=arr[Math.floor(Math.random()*arr.length)];
+  /* never repeat the same line back to back */
+  if(t===lastLine&&arr.length>1){
+   for(var i=0;i<4;i++){
+    var c=arr[Math.floor(Math.random()*arr.length)];
+    if(c!==lastLine){t=c;break}
+   }
+  }
+  lastLine=t;lastLineAt=Date.now();
+  return t;
+ }
+ function say(text,ic){
+  if(!text)return;
+  if(!window.voltBubble)return;
+  try{window.voltBubble(text,{ic:ic||"bolt"})}catch(e){}
+ }
+ window.VoltSay=pick;
+
+ function reactToTap(px,py){
+  var v=live();if(!v)return;
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){tapCount=0},2600);
+
+  /* turn toward the tap */
+  if(px!=null){
+   var r=v.getBoundingClientRect();
+   var cx=r.left+r.width/2;
+   var dir=(px<cx)?-1:1;
+   try{
+    v.style.setProperty("--ry",(dir*16)+"deg");
+    clearTimeout(v._turnT);
+    v._turnT=setTimeout(function(){v.style.setProperty("--ry","0deg")},900);
+   }catch(e){}
+   aim(px,py);
+  }
+
+  var anim,line;
+  if(tapCount>=6){anim="dizzy";line=pick(LINES.tap4)}
+  else if(tapCount>=4){anim="shake";line=pick(LINES.tap3)}
+  else if(tapCount>=2){anim="nod";line=pick(LINES.tap2)}
+  else{anim="bounce";line=pick(LINES.tap)}
+
+  if(!reduce&&window.VoltAnim)window.VoltAnim(anim,1200);
+  say(line,"bolt");
+ }
+ window.VoltTap=reactToTap;
+
+ /* one delegated handler: works for mouse and touch, and no longer gets
+    swallowed because we stopped calling preventDefault on pointerdown. */
+ document.addEventListener("click",function(e){
+  var v=e.target.closest&&e.target.closest(".volt");
+  if(!v)return;
+  var pt=e;
+  reactToTap(pt.clientX,pt.clientY);
+ });
+
+ /* ---------- 4 · EVENT REACTIONS (the app calls these) ---------- */
+ var gate={};
+ function once(key,ms){
+  var now=Date.now();
+  if(gate[key]&&now-gate[key]<(ms||4000))return false;
+  gate[key]=now;return true;
+ }
+ window.VoltReact=function(kind,opts){
+  opts=opts||{};
+  if(reduce&&!opts.force)return;
+  var map={
+   win:{a:"celebrate",l:LINES.win,i:"trophy",g:3000},
+   level:{a:"jump",l:LINES.level,i:"crown",g:5000},
+   rank:{a:"cheer",l:LINES.rank,i:"crown",g:6000},
+   badge:{a:"giggle",l:LINES.badge,i:"medal",g:5000},
+   streak:{a:"bounce",l:LINES.streak,i:"flame",g:8000},
+   pyq:{a:"nod",l:LINES.pyq,i:"target",g:2500},
+   pyqbad:{a:"wobble",l:LINES.pyqbad,i:"bulb",g:2500},
+   card:{a:"peek",l:LINES.card,i:"cards",g:3500},
+   save:{a:"nod",l:LINES.save,i:"check",g:3000},
+   task:{a:"bounce",l:LINES.task,i:"check",g:3000},
+   focus:{a:"breathe",l:LINES.focus,i:"clock",g:8000},
+   err:{a:"shake",l:LINES.err,i:"shield",g:2500},
+   idle:{a:"peek",l:LINES.idle,i:"bulb",g:60000}
+  };
+  var m=map[kind];if(!m)return;
+  if(!once(kind,m.g))return;
+  if(!reduce&&window.VoltAnim)window.VoltAnim(m.a,opts.ms||1600);
+  say(opts.text||pick(m.l),m.i);
+ };
+
+ /* ---------- 5 · IDLE LIFE ---------- */
+ if(!reduce){
+  var lastAct=Date.now();
+  document.addEventListener("pointerdown",function(){lastAct=Date.now()},{passive:true});
+  document.addEventListener("keydown",function(){lastAct=Date.now()},{passive:true});
+  setInterval(function(){
+   if(document.body.classList.contains("locked"))return;
+   if(document.querySelector(".ov:not(.hidden)"))return;
+   if(Date.now()-lastAct<75000)return;
+   lastAct=Date.now();
+   /* a glance, a blink, a quiet line */
+   if(window.VoltAnim)window.VoltAnim("peek",1800);
+   blink();
+   say(pick(LINES.idle),"bulb");
+  },25000);
+ }
+
+ /* ---------- 6 · WIRE INTO EXISTING APP EVENTS ---------- */
+ /* XP / level / rank */
+ (function(){
+  var _add=window.addXp;
+  if(typeof _add!=="function"||_add._voltWrapped)return;
+  var wrapped=function(n,e){
+   var before=(window.S&&window.S.xp)||0;
+   var r=_add.apply(this,arguments);
+   var after=(window.S&&window.S.xp)||0;
+   if(after>before){
+    var lvB=(window.lvOf?lvOf(before):1), lvA=(window.lvOf?lvOf(after):1);
+    if(lvA>lvB)window.VoltReact("level");
+    else if(after-before>=5)window.VoltReact("win");
+   }
+   return r;
+  };
+  wrapped._voltWrapped=true;
+  window.addXp=wrapped;
+ })();
+
+ /* badge unlock */
+ (function(){
+  var _b=window.badge;
+  if(typeof _b!=="function"||_b._voltWrapped)return;
+  var wrapped=function(){
+   var r=_b.apply(this,arguments);
+   window.VoltReact("badge");
+   return r;
+  };
+  wrapped._voltWrapped=true;
+  window.badge=wrapped;
+ })();
+
+ /* toast: mirror the important ones into speech, but not the chatter */
+ (function(){
+  var _t=window.toast;
+  if(typeof _t!=="function"||_t._voltWrapped)return;
+  var wrapped=function(m,ic){
+   var r=_t.apply(this,arguments);
+   try{
+    var s=String(m||"");
+    if(/level|rank up/i.test(s))window.VoltReact("level");
+    else if(/badge/i.test(s))window.VoltReact("badge");
+    else if(/streak/i.test(s))window.VoltReact("streak");
+    else if(/correct|solved/i.test(s))window.VoltReact("pyq");
+    else if(/mastered|complete/i.test(s))window.VoltReact("win");
+   }catch(e){}
+   return r;
+  };
+  wrapped._voltWrapped=true;
+  window.toast=wrapped;
+ })();
+
+ /* expose a couple of helpers other modules may want */
+ window.VoltBlink=blink;
+})();
+
 window.VoltAnim=function(name,ms){
  var v=document.querySelector(".volt");if(!v)return name;
  var list=window.VOLT_ANIMS;
@@ -9905,10 +10306,18 @@ function voltReset(){
      floating class, no inline left/top. The 2s long-press quip is kept as a
      harmless easter egg that does NOT move the mascot. */
   var v=volt(); if(!v)return;
-  /* v38 · the mascot is fixed to the corner and never animates on press;
-     all animation is driven by the click handler, which caps at 2s. */
+  /* v60 · THE CLICK-KILLER, REMOVED.
+     This used to call e.preventDefault() on every pointerdown over the
+     mascot. On touch devices that suppresses the synthesised click event
+     entirely, so the click handler that plays the animations NEVER RAN —
+     the mascot felt dead on a phone while working on a desktop mouse.
+     The mascot is fixed to the corner and never drags, so there is nothing
+     to prevent. We only stop text selection and the long-press callout. */
   dragging=false; lpFired=false;
-  e.preventDefault&&e.preventDefault();
+  try{
+   var sel=window.getSelection&&window.getSelection();
+   if(sel&&sel.removeAllRanges)sel.removeAllRanges();
+  }catch(x){}
  }
  function onMove(e){
   if(true)return; /* v35 · mascot locked — never follows the pointer */
@@ -9940,8 +10349,8 @@ function voltReset(){
  /* touch fallback */
  document.addEventListener("touchstart",function(e){
   var v=e.target.closest&&e.target.closest(".volt"); if(!v)return; onDown(e);
- },{passive:false});
- document.addEventListener("touchmove",onMove,{passive:false});
+ },{passive:true});
+ document.addEventListener("touchmove",onMove,{passive:true});
  document.addEventListener("touchend",onUp);
 
  /* easter eggs: rapid pokes, double-click, konami, idle */
@@ -11407,69 +11816,80 @@ function openHelp(){
    exactly as the spec requires. */
 function openSupport(){
  var p=uiPrefs();p.lastTab="support";uiPrefsSave(p);
+ var d=diagInfo();
+ var q=0;try{q=window.WriteQueue?WriteQueue.count().total:0}catch(e){}
+ var signedIn=false;try{signedIn=!!(window.Cloud&&Cloud.user)}catch(e){}
+ var online=(navigator.onLine!==false);
+ var host=Cloud.origin();
+ var rows=[
+  ["App version",APP_VERSION],
+  ["Sign-in",signedIn?"Signed in":"Not signed in"],
+  ["Network",online?"Online":"Offline"],
+  ["Sync state",d.syncState],
+  ["Queued writes",String(q)],
+  ["Theme / palette",d.theme+" / "+d.palette],
+  ["Viewport",d.viewport]
+ ];
  kognisModal({
-  title:"Support",sub:"Diagnostics, sync state and how to reach a human",
+  title:"Support",sub:"Fix the common problems yourself, then reach a human if you need one",
   body:
    '<h3>'+svg("info")+'Current status</h3>'+
-   '<div class="kmd-kv">'+
-    '<div class="r"><span class="k">App version</span><span class="v">'+esc(APP_VERSION)+'</span></div>'+
-    '<div class="r"><span class="k">Sync state</span><span class="v">'+esc(diagInfo().syncState)+'</span></div>'+
-    '<div class="r"><span class="k">Queued writes</span><span class="v">'+esc(String(diagInfo().queuedWrites))+'</span></div>'+
-    '<div class="r"><span class="k">Theme / palette</span><span class="v">'+esc(diagInfo().theme)+' / '+esc(diagInfo().palette)+'</span></div>'+
+   '<div class="kmd-kv">'+rows.map(function(r){
+     return '<div class="r"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>';
+   }).join("")+'</div>'+
+
+   '<h3>'+svg("shield")+'Sign-in problems</h3>'+
+   '<div class="kmd-steps">'+
+    '<div class="kmd-step"><span class="sn">1</span><span class="st"><b>Sign-in did nothing, or worked only on the second try</b>'+
+     'This was a real race in the app and is now fixed &mdash; the Google SDK is warmed up before the popup opens, and a failed attempt retries itself once. If it still misbehaves, allow pop-ups for this page and reload.</span></div>'+
+    '<div class="kmd-step"><span class="sn">2</span><span class="st"><b>"This origin is not authorised"</b>'+
+     'Add this exact string in Firebase &rarr; Authentication &rarr; Settings &rarr; Authorized domains: <code>'+esc(host)+'</code></span></div>'+
+    '<div class="kmd-step"><span class="sn">3</span><span class="st"><b>Sign-in is blocked entirely</b>'+
+     'Google refuses to run on <code>file://</code> and inside sandboxed preview frames. Serve the page over <code>https</code> or <code>http://localhost</code>.</span></div>'+
+    '<div class="kmd-step"><span class="sn">4</span><span class="st"><b>Signed in, but the screen stayed blank</b>'+
+     'Reload once. Queued writes drain on boot, and a stale local cache is replaced by the cloud copy automatically.</span></div>'+
    '</div>'+
-   '<h3>'+svg("help")+'Before you report</h3>'+
-   '<ul>'+
-    '<li><span class="kb">1</span><span><b>Refresh once.</b> Most sync hiccups clear on a reload because queued writes drain on boot.</span></li>'+
-    '<li><span class="kb">2</span><span><b>Check the sync dot</b> in the leaderboard header — green means everything is uploaded.</span></li>'+
-    '<li><span class="kb">3</span><span><b>Export a backup</b> from Settings → Data &amp; Cloud before anything destructive.</span></li>'+
-   '</ul>'+
+
+   '<h3>'+svg("cloud")+'Sync &amp; data</h3>'+
+   '<div class="kmd-steps">'+
+    '<div class="kmd-step"><span class="sn">1</span><span class="st"><b>Changes are not appearing on my other device</b>'+
+     'Edits are batched locally for 8 seconds, then written in one commit. Wait a moment, or press <b>Sync now</b> in Settings &rarr; Data &amp; Cloud to force it.</span></div>'+
+    '<div class="kmd-step"><span class="sn">2</span><span class="st"><b>I am offline</b>'+
+     'Keep working. Everything is queued durably on this device and uploads itself when the connection returns. Nothing is lost.</span></div>'+
+    '<div class="kmd-step"><span class="sn">3</span><span class="st"><b>I want a safety copy before anything risky</b>'+
+     'Settings &rarr; Data &amp; Cloud &rarr; <b>Copy</b> puts a full JSON backup on your clipboard. <b>Paste</b> restores it on any device.</span></div>'+
+   '</div>'+
+
+   '<h3>'+svg("list")+'Progress &amp; XP</h3>'+
+   '<div class="kmd-steps">'+
+    '<div class="kmd-step"><span class="sn">1</span><span class="st"><b>XP did not go up when I clicked again</b>'+
+     'Each action pays once per calendar day. Re-ticking the same stage tomorrow is what moves your rank.</span></div>'+
+    '<div class="kmd-step"><span class="sn">2</span><span class="st"><b>Readiness is stuck at 99%</b>'+
+     'It only reads 100% when every stage of every active subject is ticked. Anything less is capped at 99% on purpose.</span></div>'+
+    '<div class="kmd-step"><span class="sn">3</span><span class="st"><b>My flashcard deck shows 0 cards</b>'+
+     'Open the deck setup and choose a subject, then set the filter to <b>Everything</b>. A chapter filter left on an empty topic is the usual cause.</span></div>'+
+   '</div>'+
+
    stuckCallout("short")+
    '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">'+
     '<button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button>'+
     '<button class="pqbtn" id="kmdShowDiag" type="button">'+svg("list")+'Preview diagnostics</button>'+
+    '<button class="pqbtn" id="kmdCopyHost" type="button">'+svg("copy")+'Copy my origin</button>'+
    '</div>'+
    '<div class="kmd-note" id="kmdDiagBox" style="display:none">'+svg("info")+
     '<span><b>Diagnostic info</b><br><code style="font-family:var(--fm);font-size:11.5px;white-space:pre-wrap">'+esc(diagText())+'</code></span></div>'
  });
  setTimeout(function(){
   var c=byId("kmdCopyDiag");if(c)c.onclick=copyDiag;
-  var s=byId("kmdShowDiag");
-  if(s)s.onclick=function(){
-   var b=byId("kmdDiagBox");if(!b)return;
-   var open=b.style.display==="none";
-   b.style.display=open?"flex":"none";
-   s.innerHTML=svg("list")+(open?"Hide diagnostics":"Preview diagnostics");
+  var h=byId("kmdCopyHost");
+  if(h)h.onclick=function(){
+   var t=Cloud.origin();
+   try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t);
+    else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta)}
+    toastMsg("Origin copied: "+t,"check");
+   }catch(e){toastMsg("Copy failed \u2014 select it manually: "+t,"bulb")}
   };
- },40);
-}
-function openSupport(){
- var p=uiPrefs();p.lastTab="support";uiPrefsSave(p);
- kognisModal({
-  title:"Support",sub:"Diagnostics, sync state and how to reach a human",
-  body:
-   '<h3>'+svg("info")+'Current status</h3>'+
-   '<div class="kmd-kv">'+
-    '<div class="r"><span class="k">App version</span><span class="v">'+esc(APP_VERSION)+'</span></div>'+
-    '<div class="r"><span class="k">Sync state</span><span class="v">'+esc(diagInfo().syncState)+'</span></div>'+
-    '<div class="r"><span class="k">Queued writes</span><span class="v">'+esc(String(diagInfo().queuedWrites))+'</span></div>'+
-    '<div class="r"><span class="k">Theme / palette</span><span class="v">'+esc(diagInfo().theme)+' / '+esc(diagInfo().palette)+'</span></div>'+
-   '</div>'+
-   '<h3>'+svg("help")+'Before you report</h3>'+
-   '<ul>'+
-    '<li><span class="kb">1</span><span><b>Refresh once.</b> Most sync hiccups clear on a reload because queued writes drain on boot.</span></li>'+
-    '<li><span class="kb">2</span><span><b>Check the sync dot</b> in the leaderboard header — green means everything is uploaded.</span></li>'+
-    '<li><span class="kb">3</span><span><b>Export a backup</b> from Settings → Data &amp; Cloud before anything destructive.</span></li>'+
-   '</ul>'+
-   stuckCallout("short")+
-   '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">'+
-    '<button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button>'+
-    '<button class="pqbtn" id="kmdShowDiag" type="button">'+svg("list")+'Preview diagnostics</button>'+
-   '</div>'+
-   '<div class="kmd-note" id="kmdDiagBox" style="display:none">'+svg("info")+
-    '<span><b>Diagnostic info</b><br><code style="font-family:var(--fm);font-size:11.5px;white-space:pre-wrap">'+esc(diagText())+'</code></span></div>'
- });
- setTimeout(function(){
-  var c=byId("kmdCopyDiag");if(c)c.onclick=copyDiag;
   var s=byId("kmdShowDiag");
   if(s)s.onclick=function(){
    var b=byId("kmdDiagBox");if(!b)return;
