@@ -2477,12 +2477,17 @@ body[data-v="help"]  #v-help  .card{max-width:min(100%,1140px)}
 .brand{font-style:italic;font-weight:800;letter-spacing:-.01em}
 .brand .full{font-style:italic;font-weight:800;font-family:var(--fd)}
 .brand small{font-style:italic;font-weight:600}
-header .brand .logo{display:none!important}
-/* ===== v52 · KOGNIS WORDMARK (header, between fire chip and brand) ===== */
-.kognisMark{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
- padding:5px 11px;border-radius:999px;border:1px solid var(--border);
+/* v54: brand diamond restored on the right */
+header .brand .logo{display:grid!important}
+/* ===== v54 · KOGNIS WORDMARK — dot removed, text centred & enlarged =====
+   The v52 pill carried a gradient diamond (.km-dot) to the LEFT of the label.
+   That dot is removed here and the label is centred in the freed space and
+   set larger, so the pill reads as a clean wordmark. The diamond now lives
+   again on the right-hand brand tile. */
+.kognisMark{display:inline-flex;align-items:center;justify-content:center;gap:0;flex:0 0 auto;
+ padding:6px 16px;border-radius:999px;border:1px solid var(--border);
  background:color-mix(in srgb,var(--text) 3%,transparent);
- font-family:var(--fd);font-weight:700;font-size:0.75rem;letter-spacing:.12em;
+ font-family:var(--fd);font-weight:700;font-size:0.95rem;letter-spacing:.14em;
  color:var(--muted);white-space:nowrap;cursor:pointer;line-height:1;
  transition:color .2s var(--ease,ease),border-color .2s var(--ease,ease),
             background .2s var(--ease,ease),transform .2s var(--ease2,ease)}
@@ -2490,14 +2495,11 @@ header .brand .logo{display:none!important}
  background:color-mix(in srgb,var(--a) 9%,transparent);transform:translateY(-1px)}
 .kognisMark:focus-visible{outline:2px solid color-mix(in srgb,var(--a) 40%,transparent);outline-offset:2px}
 .kognisMark:active{transform:translateY(0)}
-.kognisMark .km-dot{width:7px;height:7px;border-radius:2px;flex:0 0 auto;
- background:linear-gradient(135deg,var(--a),var(--a2));transform:rotate(45deg);
- box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
-.kognisMark .km-tx{display:inline}
-@media(max-width:620px){.kognisMark{padding:4px 9px;font-size:0.7rem;letter-spacing:.1em;gap:6px}}
-@media(max-width:480px){.kognisMark{gap:5px;padding:4px 8px}}
-@media(max-width:360px){.kognisMark{padding:3px 7px;font-size:0.65rem;letter-spacing:.08em}
- .kognisMark .km-dot{width:6px;height:6px}}
+.kognisMark .km-dot{display:none!important}
+.kognisMark .km-tx{display:inline;text-align:center}
+@media(max-width:620px){.kognisMark{padding:5px 13px;font-size:0.85rem;letter-spacing:.11em}}
+@media(max-width:480px){.kognisMark{padding:5px 12px;font-size:0.8rem}}
+@media(max-width:360px){.kognisMark{padding:4px 10px;font-size:0.74rem;letter-spacing:.09em}}
 @media(prefers-reduced-motion:reduce){.kognisMark,.kognisMark:hover{transition:none!important;transform:none!important}}
 
 /* ===== v52 · IDENTITY PILL SIGN-OUT BUTTON ===== */
@@ -2760,8 +2762,8 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
   <div class="sp"></div>
   <div class="chip lv"><span class="rg"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"/><circle id="lvRing" cx="18" cy="18" r="15" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><b id="lvNum">1</b></span><span class="tx" id="lvXp">0 XP</span></div>
   <div class="chip fire" id="stChip"></div>
-  <button class="kognisMark" id="kognisMark" aria-label="Kognis Home" title="Kognis · Home"><span class="km-dot" aria-hidden="true"></span><span class="km-tx">KOGNIS</span></button>
-  <div class="brand"><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
+  <button class="kognisMark" id="kognisMark" aria-label="Kognis Home" title="Kognis · Home"><span class="km-tx">KOGNIS</span></button>
+  <div class="brand"><span class="logo">&#9670;</span><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
 </div></header>
 
 <div class="railScrim" id="railScrim"></div>
@@ -2775,6 +2777,8 @@ input.inp.nickOk{border-color:color-mix(in srgb,#16a34a 50%,var(--border))!impor
     <div class="railitems" id="nav"></div>
     <div class="railSec">Account</div>
     <div class="railitems railAcct" id="navAcct"></div>
+    <div class="railSec railSecMore">More</div>
+    <div class="railitems railMore" id="navMore"></div>
   </div>
   <div class="railFoot">
     <div class="railUser" id="railUser"></div>
@@ -3680,7 +3684,7 @@ const BADGES=[
 const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
 const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 /* v51 · Help + About live in their own group pinned to the very bottom of the rail */
-const NAV_MORE=[];
+const NAV_MORE=[["help","help","Help"],["about","info","About"],["support","heart","Support"]];
 const QUOTES=[
  ["The secret of getting ahead is getting started.","Mark Twain"],
  ["It always seems impossible until it's done.","Nelson Mandela"],
@@ -4321,6 +4325,30 @@ $$("#nav .nb").forEach(function(b){b.onclick=function(){setView(b.dataset.v);clo
   setView("profile");closeRail();
  }});
 })();
+/* v55 · the rail "More" group (Help / About / Support).
+   NAV_MORE was declared but no container was ever built for it, so the three
+   buttons never appeared and syncRail() had nothing to toggle. This renders
+   the group into #navMore and routes each item: Help and About are real views
+   (setView), Support opens the Kognis support modal (KognisUI.support). */
+(function(){
+ const box=$("#navMore");
+ if(!box)return;
+ box.innerHTML=NAV_MORE.map(navBtn).join("");
+ $$("#navMore .nb").forEach(function(b){b.onclick=function(){
+  const v=b.dataset.v;
+  if(v==="support"){
+   closeRail();
+   try{
+    if(window.KognisUI&&typeof KognisUI.support==="function")KognisUI.support();
+    else if(typeof openSupport==="function")openSupport();
+    else toast("Support is unavailable right now","bulb");
+   }catch(e){toast("Support is unavailable right now","bulb")}
+   return;
+  }
+  setView(v);closeRail();
+ }});
+ try{railScrollSync()}catch(e){}
+})();
 /* ===== v39 · RAIL SCROLL AFFORDANCE =====================================
    The Menu + Account list is the rail's only scroll region. This adds two
    purely visual signals so a clipped list never looks like a rendering bug:
@@ -4375,6 +4403,7 @@ function setView(v){
  const el=$("#v-"+v);if(el)el.classList.remove("hidden");
  $$("#nav .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
  $$("#navAcct .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
+ $$("#navMore .nb").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
  if(v==="profile")safe(function(){renderProfile()},"profile view");
  if(v==="an")safe(function(){anRender()},"an view");
  if(v==="rw")renderRewards();
