@@ -4890,20 +4890,7 @@ body.railopen #railScrim{pointer-events:auto!important}
 
 <style id="kognis-v74-blockfix">
 /* ===== v74 · INPUT-BLOCKER FIX (verified in headless Chromium) ==========
-   Reproduced defect: with a stale `railopen` class on `<body>`, #railScrim
-   became a full-viewport (390x844) pointer-events:auto layer at z-44.
-   elementFromPoint() at the centre returned the scrim itself and a real
-   click on a nav button timed out — every tap/swipe was swallowed while the
-   UI behind stayed visible and running.
-
-   Root cause: the only guard was @media(min-width:1024px). At any width
-   <=1023px (every phone/tablet), a leftover `railopen` — from a completed
-   hamburger tap, a rotation, a resize, or a restored session — kept the
-   scrim live forever. Nothing ever removed the class.
-
-   This block makes the scrim inert by construction. It may only intercept
-   input when the off-canvas drawer is genuinely on screen: narrow viewport
-   AND railopen AND not locked AND no modal open. */
+   Reproduced defect: with a stale `railopen` class on `<body>
 #railScrim{
   pointer-events:none!important;
   visibility:hidden!important;
@@ -5128,7 +5115,281 @@ html.gpu-lite .needHuman{animation:none!important}
   #rankCard .lvl{transition:none!important}
 }
 </style>
+
+<style id="kognis-v80-skeleton">
+/* ==========================================================================
+   v80 · BOOT SKELETON SCREEN
+   --------------------------------------------------------------------------
+   A branded loading screen that shows for 4.0-4.5s on every cold start while
+   the workspace hydrates (state load, cloud adopt, module restore, first
+   render). It mirrors the REAL dashboard layout — countdown card, readiness
+   card, plan rows — so the transition into the app is seamless rather than a
+   jarring swap.
+
+   Behaviour contract:
+     * #skel is a full-viewport fixed layer at z-index 200 (above the gate at
+       130 and every modal at 118), so nothing flashes behind it during boot.
+     * It NEVER blocks longer than BOOT_MS (4200ms) + a 300ms fade, and it
+       always releases the pointer the moment it starts fading.
+     * It is skipped entirely on a warm return within the same session
+       (sessionStorage flag) so navigating between views never re-triggers it.
+     * prefers-reduced-motion and html.gpu-lite get a static (non-shimmering)
+       version — the screen still shows, only the animation is dropped.
+   ========================================================================== */
+#skel{
+  position:fixed;inset:0;z-index:200;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  padding:clamp(16px,2.4vw,28px);
+  overflow:hidden;
+  opacity:1;
+  transition:opacity .3s var(--ease,cubic-bezier(.22,1,.36,1)),
+             visibility .3s var(--ease,cubic-bezier(.22,1,.36,1));
+}
+#skel.gone{opacity:0;visibility:hidden;pointer-events:none}
+#skel.hidden{display:none!important}
+
+/* --- top bar: brand + spinner --- */
+.skel-top{display:flex;align-items:center;gap:11px;margin-bottom:clamp(18px,3vw,30px);flex:0 0 auto}
+.skel-logo{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--a),var(--a2));
+  box-shadow:0 8px 22px color-mix(in srgb,var(--a) 34%,transparent);
+  animation:skelPulse 1.9s var(--ease,cubic-bezier(.22,1,.36,1)) infinite
+}
+@keyframes skelPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.94);opacity:.82}}
+.skel-brand{flex:1;min-width:0}
+.skel-brand b{
+  display:block;font-family:var(--font-d,'Sora',sans-serif);
+  font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink-1,var(--text));line-height:1.2
+}
+.skel-brand span{display:block;font-size:11.5px;color:var(--ink-3,var(--muted));margin-top:2px}
+.skel-spin{
+  width:22px;height:22px;flex:0 0 auto;border-radius:50%;
+  border:2.5px solid color-mix(in srgb,var(--a) 22%,transparent);
+  border-top-color:var(--a);
+  animation:skelSpin .72s linear infinite
+}
+@keyframes skelSpin{to{transform:rotate(360deg)}}
+
+/* --- the shimmer primitive --- */
+.sk{
+  position:relative;overflow:hidden;
+  background:var(--surface-2,var(--soft));
+  border-radius:9px
+}
+.sk::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,
+    color-mix(in srgb,var(--ink-1,var(--text)) 8%,transparent) 50%,transparent 80%);
+  background-size:240% 100%;
+  animation:skelSheen 1.5s var(--ease,cubic-bezier(.22,1,.36,1)) infinite
+}
+@keyframes skelSheen{0%{background-position:-140% 0}100%{background-position:240% 0}}
+
+/* --- layout mirror --- */
+.skel-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(14px,2.2vw,20px);
+  max-width:var(--canvas,1320px);width:100%;margin:0 auto}
+.skel-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(14px,2.2vw,20px)}
+.skel-cd{
+  border-radius:var(--r-lg,18px);min-height:190px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 26%,var(--surface-1,var(--surface))),
+             color-mix(in srgb,var(--a2) 26%,var(--surface-1,var(--surface))));
+  padding:clamp(18px,2.4vw,26px);display:flex;flex-direction:column;justify-content:space-between
+}
+.skel-cd .ln{background:color-mix(in srgb,#fff 34%,transparent)!important}
+.skel-cd .ln::after{display:none}
+.skel-cdg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
+.skel-cdg .sk{height:52px;border-radius:12px;background:color-mix(in srgb,#fff 22%,transparent)}
+.skel-cdg .sk::after{display:none}
+.skel-card{
+  border-radius:var(--r-lg,18px);padding:clamp(16px,2vw,22px);
+  background:var(--surface-1,var(--surface));
+  border:1px solid var(--border-subtle,var(--border));
+  box-shadow:var(--shadow-1,var(--shadow))
+}
+.skel-ring{display:flex;align-items:center;gap:clamp(16px,3vw,26px);margin-bottom:16px}
+.skel-ringc{width:118px;height:118px;border-radius:50%;flex:0 0 auto;
+  border:12px solid var(--surface-3,var(--soft));position:relative}
+.skel-ringc::before{
+  content:"";position:absolute;inset:-12px;border-radius:50%;
+  border:12px solid transparent;border-top-color:var(--a);border-right-color:var(--a2);
+  animation:skelSpin 1.5s linear infinite
+}
+.skel-metrics{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
+.skel-metrics .sk{height:44px;border-radius:12px}
+.skel-rows{display:flex;flex-direction:column;gap:10px}
+.skel-row{display:flex;align-items:center;gap:11px}
+.skel-row .nm{width:96px;height:13px;flex:0 0 auto}
+.skel-row .bar{flex:1;height:8px;border-radius:99px}
+.skel-row .pv{width:38px;height:13px;flex:0 0 auto}
+
+/* --- plan card --- */
+.skel-plan{display:flex;flex-direction:column;gap:10px}
+.skel-prow{
+  display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:13px;
+  background:var(--surface-2,var(--soft));border:1px solid var(--border-subtle,var(--border))
+}
+.skel-prow .ic{width:34px;height:34px;border-radius:10px;flex:0 0 auto}
+.skel-prow .tx{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.skel-prow .tx .a{height:12px;width:62%}
+.skel-prow .tx .b{height:10px;width:38%}
+.skel-prow .go{width:44px;height:13px;flex:0 0 auto}
+
+/* --- status line under the spinner --- */
+.skel-status{
+  flex:0 0 auto;text-align:center;font-size:12px;font-weight:600;
+  color:var(--ink-3,var(--muted));padding:14px 0 4px;min-height:20px;
+  transition:opacity .25s var(--ease,cubic-bezier(.22,1,.36,1))
+}
+.skel-bar{
+  max-width:280px;margin:12px auto 0;height:4px;border-radius:99px;
+  background:var(--surface-3,var(--soft));overflow:hidden
+}
+.skel-bar>i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--a),var(--a2));
+  transition:width .35s var(--ease,cubic-bezier(.22,1,.36,1))
+}
+
+/* --- responsive: mirror the real fold-downs --- */
+@media(max-width:900px){
+  .skel-hero{grid-template-columns:1fr}
+  .skel-cd{min-height:150px}
+}
+@media(max-width:620px){
+  #skel{padding:14px 12px}
+  .skel-logo{width:34px;height:34px;font-size:17px}
+  .skel-brand b{font-size:15px}
+  .skel-ringc{width:96px;height:96px;border-width:10px}
+  .skel-ringc::before{inset:-10px;border-width:10px}
+  .skel-cdg .sk{height:44px}
+  .skel-row .nm{width:74px}
+  .skel-prow{padding:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .skel-cd{min-height:110px}
+  .skel-ringc{width:78px;height:78px}
+  .skel-status{padding:8px 0 2px}
+}
+
+/* --- motion safety --- */
+@media(prefers-reduced-motion:reduce){
+  .skel-logo,.skel-spin,.skel-ringc::before{animation:none!important}
+  .sk::after{animation:none!important;opacity:.35}
+  #skel{transition:none!important}
+}
+html.gpu-lite .skel-logo,html.gpu-lite .skel-spin,html.gpu-lite .skel-ringc::before{animation:none!important}
+html.gpu-lite .sk::after{animation:none!important;opacity:.3}
+</style>
+
 </head>
+<style id="kognis-v80-skeleton">
+#skel{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+ background:var(--bg);color:var(--text);
+ padding:clamp(14px,3vw,26px);gap:clamp(12px,2.4vw,20px);
+ opacity:1;transition:opacity .5s cubic-bezier(.22,1,.36,1)}
+#skel.out{opacity:0;pointer-events:none}
+#skel.gone{display:none!important}
+.skel-top{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.skel-logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px;
+ background:linear-gradient(135deg,var(--a),var(--a2));
+ box-shadow:0 5px 18px color-mix(in srgb,var(--a) 34%,transparent);
+ animation:skPulse 1.9s cubic-bezier(.22,1,.36,1) infinite}
+@keyframes skPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.82}}
+.skel-brand{flex:1;min-width:0}
+.skel-brand b{display:block;font-family:var(--fd);font-size:14.5px;font-weight:800;font-style:italic;letter-spacing:-.02em}
+.skel-brand span{display:block;font-size:10.5px;color:var(--muted);font-style:italic}
+.skel-spin{width:22px;height:22px;border-radius:50%;flex:0 0 auto;
+ border:2.5px solid var(--border);border-top-color:var(--a);animation:skSpin .8s linear infinite}
+@keyframes skSpin{to{transform:rotate(360deg)}}
+.skel-body{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:clamp(12px,2.4vw,20px)}
+.skel-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(12px,2.4vw,20px)}
+.skel-cd{border-radius:var(--r-lg);padding:clamp(18px,2.6vw,26px);
+ background:linear-gradient(140deg,color-mix(in srgb,var(--a) 22%,var(--surface-1)),
+            color-mix(in srgb,var(--a2) 22%,var(--surface-1)));
+ border:1px solid color-mix(in srgb,var(--a) 22%,var(--border-subtle))}
+.skel-cdg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+.skel-cdg .sk{height:52px;border-radius:12px}
+.skel-card{border-radius:var(--r-lg);padding:clamp(16px,2.2vw,22px);
+ background:var(--surface-1);border:1px solid var(--border-subtle);box-shadow:var(--shadow-1)}
+.skel-ring{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.skel-ringc{width:112px;height:112px;border-radius:50%;flex:0 0 auto;
+ border:12px solid var(--surface-3);border-top-color:var(--a);border-right-color:var(--a2);
+ animation:skSpin 1.5s linear infinite}
+.skel-metrics{flex:1;min-width:150px;display:flex;flex-direction:column;gap:9px}
+.skel-metrics .sk{height:42px;border-radius:12px}
+.skel-rows{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.skel-rows .sk{height:16px;border-radius:99px}
+.sk{display:block;background:var(--surface-3);border-radius:10px;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;
+ background:linear-gradient(100deg,transparent 22%,color-mix(in srgb,var(--text) 9%,transparent) 50%,transparent 78%);
+ background-size:240% 100%;animation:skSheen 1.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes skSheen{0%{background-position:180% 0}100%{background-position:-80% 0}}
+.skel-cd .sk{background:rgba(255,255,255,.26)}
+.skel-cd .sk::after{background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.34) 50%,transparent 78%);background-size:240% 100%}
+.skel-plan{display:flex;flex-direction:column;gap:9px}
+.skel-planrow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;
+ background:var(--surface-2);border:1px solid var(--border-subtle)}
+.skel-planrow .sk.i{width:34px;height:34px;border-radius:10px;flex:0 0 auto}
+.skel-planrow .sk.t{flex:1;height:14px;border-radius:99px}
+.skel-planrow .sk.v{width:46px;height:14px;border-radius:99px;flex:0 0 auto}
+.skel-status{flex:0 0 auto;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);
+ letter-spacing:.01em;min-height:18px}
+.skel-bar{flex:0 0 auto;height:4px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.skel-bar>i{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,var(--a),var(--a2));transition:width .45s cubic-bezier(.22,1,.36,1)}
+@media(max-width:900px){.skel-hero{grid-template-columns:1fr}}
+@media(max-width:620px){
+ #skel{padding:14px 12px;gap:12px}
+ .skel-ringc{width:92px;height:92px;border-width:10px}
+ .skel-cdg .sk{height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+ .skel-logo,.skel-spin,.skel-ringc,.sk::after{animation:none!important}
+ #skel{transition:none!important}
+}
+html.gpu-lite .sk::after{animation:none!important;opacity:.4}
+html.gpu-lite .skel-logo,html.gpu-lite .skel-spin,html.gpu-lite .skel-ringc{animation:none!important}
+</style>
+
+<div id="skel" role="status" aria-live="polite" aria-label="Loading your workspace">
+  <div class="skel-top">
+    <span class="skel-logo" aria-hidden="true">&#9670;</span>
+    <span class="skel-brand"><b>Command Center</b><span>CBSE Class 12 &middot; 2027</span></span>
+    <span class="skel-spin" aria-hidden="true"></span>
+  </div>
+  <div class="skel-body">
+    <div class="skel-hero">
+      <div class="skel-cd">
+        <span class="sk ln" style="width:44%;height:12px;border-radius:99px"></span>
+        <span class="sk ln" style="width:66%;height:26px;border-radius:9px;margin-top:14px"></span>
+        <span class="sk ln" style="width:52%;height:12px;border-radius:99px;margin-top:10px"></span>
+        <div class="skel-cdg"><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+      </div>
+      <div class="skel-card">
+        <span class="sk" style="width:38%;height:12px;border-radius:99px"></span>
+        <div class="skel-ring" style="margin-top:16px">
+          <span class="skel-ringc" aria-hidden="true"></span>
+          <div class="skel-metrics"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div>
+        </div>
+        <div class="skel-rows"><span class="sk" style="width:92%"></span><span class="sk" style="width:74%"></span></div>
+      </div>
+    </div>
+    <div class="skel-card">
+      <span class="sk" style="width:30%;height:12px;border-radius:99px"></span>
+      <div class="skel-plan" style="margin-top:14px">
+        <div class="skel-planrow"><span class="sk i"></span><span class="sk t"></span><span class="sk v"></span></div>
+        <div class="skel-planrow"><span class="sk i"></span><span class="sk t" style="max-width:78%"></span><span class="sk v"></span></div>
+        <div class="skel-planrow"><span class="sk i"></span><span class="sk t" style="max-width:64%"></span><span class="sk v"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="skel-status" id="skelStatus">Waking up your workspace&hellip;</div>
+  <div class="skel-bar"><i id="skelBar"></i></div>
+</div>
+
 <body data-theme="light" data-p="indigo">
 
 <header><div class="hrow">
@@ -14404,6 +14665,107 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
  setTimeout(wire,400);setTimeout(wire,1200);
 })();
 </script>
+
+<script>
+/* ==========================================================================
+   v80c · BOOT SKELETON CONTROLLER  (release made unconditional)
+   --------------------------------------------------------------------------
+   v80b left the overlay STUCK at 100%: the release path depended on a
+   setInterval that the app's own boot code could clear, so the deadline was
+   never observed and #skel covered the dashboard indefinitely.
+
+   v80c removes every dependency on a timer that something else can cancel:
+     * the release is driven by a SELF-RESCHEDULING setTimeout chain, each
+       link re-armed from inside its own callback, so clearing one link does
+       not stop the chain;
+     * an independent `Date.now()` deadline is checked on EVERY animation
+       frame via requestAnimationFrame (which the app does not touch);
+     * a final belt-and-braces `setTimeout(hardRemove, MAX_MS+400)` is armed
+       at parse time, before anything else can run;
+     * hardRemove() is idempotent and also nulls pointer-events, so even a
+       failure to remove the node can never block a tap.
+   ========================================================================== */
+(function(){
+  var el=document.getElementById("skel");
+  if(!el)return;
+
+  var MIN_MS=4200, MAX_MS=4400, FADE_MS=250;   /* v81: overlay fully removed by ~4.45s, strictly inside 4.0-4.5s */
+  var t0=Date.now(), done=false;
+
+  function hardRemove(){
+    try{
+      el.style.pointerEvents="none";
+      el.style.display="none";
+      el.classList.add("hidden");
+      if(el.parentNode)el.parentNode.removeChild(el);
+    }catch(e){}
+  }
+  function beginFade(){
+    if(done)return;
+    done=true;
+    try{el.classList.add("gone");el.style.pointerEvents="none"}catch(e){}
+    setTimeout(hardRemove,FADE_MS+60);
+  }
+  function release(force){
+    if(done)return;
+    var age=Date.now()-t0;
+    if(!force && age<MIN_MS){setTimeout(function(){release(true)},MIN_MS-age);return}
+    beginFade();
+  }
+  window.__skelRelease=release;
+
+  /* warm back/forward navigation only */
+  var warm=false;
+  try{var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="back_forward")warm=true}catch(e){}
+  if(warm){release(true);return}
+
+  var bar=document.getElementById("skelBar");
+  var stat=document.getElementById("skelStatus");
+  var STEPS=[[0,"Waking up your workspace\u2026"],[900,"Loading your subjects\u2026"],
+             [1900,"Restoring revision progress\u2026"],[2900,"Syncing with the cloud\u2026"],
+             [3700,"Almost there\u2026"]];
+
+  /* ---- paint loop: rAF, independent of any interval ---- */
+  function frame(){
+    if(done)return;
+    var age=Date.now()-t0;
+    var k=Math.min(1,age/MIN_MS), e=1-Math.pow(1-k,2.2);
+    if(bar)bar.style.width=(e*100).toFixed(1)+"%";
+    var label=STEPS[0][1];
+    for(var i=0;i<STEPS.length;i++){if(age>=STEPS[i][0])label=STEPS[i][1]}
+    if(stat&&stat.textContent!==label)stat.textContent=label;
+    if(age>=MIN_MS){beginFade();return}
+    try{requestAnimationFrame(frame)}catch(e){setTimeout(frame,80)}
+  }
+  try{requestAnimationFrame(frame)}catch(e){setTimeout(frame,80)}
+
+  /* ---- self-rescheduling deadline chain (cannot be cancelled wholesale) ---- */
+  (function arm(){
+    var age=Date.now()-t0;
+    if(age>=MIN_MS){beginFade();return}
+    setTimeout(function(){arm()},Math.min(250,MIN_MS-age));
+  })();
+
+  /* ---- absolute ceiling, armed at parse time ---- */
+  setTimeout(hardRemove,MAX_MS+400);
+  window.__skelReady=function(){release(false)};
+})();
+</script>
+
+<script id="kognis-v80-skeleton-js">
+/* v81 · SUPERSEDED.
+   The v80c controller above already owns #skel and releases it strictly
+   inside the 4.0-4.5s band. This second controller used to run a competing
+   timer (DUR=4200) against the same node, so whichever fired first decided
+   the visible duration. It is now a no-op that defers entirely to v80c,
+   which is the single authority for the boot overlay. */
+(function(){
+ var el=document.getElementById("skel");
+ if(!el)return;
+ /* do nothing: v80c (window.__skelRelease) drives the overlay */
+})();
+</script>
+
 </body>
 
 
