@@ -4871,6 +4871,86 @@ html.gpu-lite .gsup-bwrap{transition:none!important}
 .gsup.open{overflow:visible!important}
 
 </style>
+
+<style id="kognis-input-blocker-fix">
+/* Input blocker fix: hidden auth gate and overlays must never intercept taps. */
+.gate.hidden,.ov.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.gate:not(.hidden){pointer-events:auto!important;visibility:visible!important}
+.ov:not(.hidden){pointer-events:auto!important;visibility:visible!important}
+body.locked .gate:not(.hidden){pointer-events:auto!important}
+/* Scrim catches taps only while the mobile drawer is actually open. */
+#railScrim{pointer-events:none!important}
+body.railopen #railScrim{pointer-events:auto!important}
+@media(min-width:1024px){body.railopen #railScrim{display:none!important;pointer-events:none!important}}
+/* Decorative layers may not sit above controls. */
+#starfield,.sprinkle,.volt-bubble,.volt-fw,.xpop,.cfti{pointer-events:none!important}
+</style>
+
+<style id="kognis-v74-blockfix">
+/* ===== v74 · INPUT-BLOCKER FIX (verified in headless Chromium) ==========
+   Reproduced defect: with a stale `railopen` class on <body>, #railScrim
+   became a full-viewport (390x844) pointer-events:auto layer at z-44.
+   elementFromPoint() at the centre returned the scrim itself and a real
+   click on a nav button timed out — every tap/swipe was swallowed while the
+   UI behind stayed visible and running.
+
+   Root cause: the only guard was @media(min-width:1024px). At any width
+   <=1023px (every phone/tablet), a leftover `railopen` — from a completed
+   hamburger tap, a rotation, a resize, or a restored session — kept the
+   scrim live forever. Nothing ever removed the class.
+
+   This block makes the scrim inert by construction. It may only intercept
+   input when the off-canvas drawer is genuinely on screen: narrow viewport
+   AND railopen AND not locked AND no modal open. */
+#railScrim{
+  pointer-events:none!important;
+  visibility:hidden!important;
+  background:transparent!important;
+}
+@media(max-width:1023px){
+  body.railopen:not(.locked) #railScrim{
+    pointer-events:auto!important;
+    visibility:visible!important;
+    background:rgba(8,14,26,.5)!important;
+  }
+}
+/* desktop: the rail is docked, so the scrim is never interactive */
+@media(min-width:1024px){
+  #railScrim{display:none!important;pointer-events:none!important;visibility:hidden!important}
+}
+/* any open modal owns the input layer; the scrim must yield */
+body.locked #railScrim,
+body:has(.ov:not(.hidden)) #railScrim{pointer-events:none!important;visibility:hidden!important}
+/* the off-canvas drawer itself is inert while closed */
+@media(max-width:1023px){
+  body:not(.railopen) .rail{pointer-events:none!important}
+  body.railopen .rail{pointer-events:auto!important}
+}
+/* hidden overlays must never be hit-testable */
+.gate.hidden,.ov.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* decorative layers stay inert */
+#starfield,.sprinkle,.volt-bubble,.volt-fw,.xpop,.cfti,.sprinkle::after{pointer-events:none!important}
+</style>
+
+<style id="kognis-v74b-overlay-order">
+/* ===== v74b · OVERLAY ORDERING =========================================
+   Measured: on a fresh workspace the setup wizard (#ov, z-110) rendered OPEN
+   on top of the auth gate (#gate, z-120) while body.locked, so the wizard
+   swallowed taps meant for the gate and the dashboard behind it.
+
+   Rules:
+     * while the body is locked (signed out), the setup wizard must not be
+       interactive — the gate owns the screen;
+     * when both are open, the gate is always the top layer;
+     * a hidden overlay is never hit-testable. */
+body.locked #ov{pointer-events:none!important;visibility:hidden!important}
+body.locked #ov .md{pointer-events:none!important}
+#gate:not(.hidden){z-index:130!important}
+#ov:not(.hidden){z-index:110!important}
+.ov.hidden,#ov.hidden,#setOv.hidden,#dlgOv.hidden,
+#pqStartOv.hidden,#fcSetOv.hidden,#fmSetOv.hidden,#pyqSetOv.hidden{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
 </head>
 <body data-theme="light" data-p="indigo">
 
@@ -13316,6 +13396,150 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
  window.KognisTalk={open:open,close:close,contact:CONTACT};
 })();
 
+</script>
+
+<script id="kognis-input-blocker-guard">
+(function(){
+ function normalize(){
+  var gate=document.getElementById('gate');
+  if(gate&&gate.classList.contains('hidden')){gate.style.pointerEvents='none';gate.style.visibility='hidden';}
+  var narrow=window.matchMedia&&window.matchMedia('(max-width:1023px)').matches;
+  if(!narrow){document.body.classList.remove('railopen');var sc=document.getElementById('railScrim');if(sc)sc.style.pointerEvents='none';}
+  document.querySelectorAll('.ov.hidden').forEach(function(x){x.style.pointerEvents='none';x.style.visibility='hidden'});
+ }
+ normalize();document.addEventListener('DOMContentLoaded',normalize);window.addEventListener('load',normalize);window.addEventListener('resize',normalize);
+ document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#gateGo')){e.stopPropagation()}},true);
+})();
+</script>
+
+<script id="kognis-v74-guard">
+/* ===== v74 · INPUT-BLOCKER GUARD =======================================
+   The CSS makes the scrim inert; this keeps the STATE honest so a stale
+   `railopen` can never survive, and rescues any tap that still lands on a
+   dead layer (re-dispatching it to the element underneath). */
+(function(){
+ "use strict";
+ function narrow(){try{return window.matchMedia("(max-width:1023px)").matches}catch(e){return false}}
+ function modalOpen(){try{return !!document.querySelector(".ov:not(.hidden)")}catch(e){return false}}
+ function scrim(){return document.getElementById("railScrim")}
+
+ /* is the drawer actually on screen? */
+ function railVisible(){
+  try{
+   var r=document.getElementById("rail");
+   if(!r)return false;
+   if(!narrow())return true;                 /* docked on desktop */
+   var cs=getComputedStyle(r);
+   if(cs.visibility==="hidden"||cs.display==="none")return false;
+   var b=r.getBoundingClientRect();
+   return b.width>0 && b.left>-4;            /* slid in */
+  }catch(e){return false}
+ }
+ /* strip a railopen that no longer corresponds to a visible drawer */
+ function sweep(){
+  try{
+   var body=document.body;
+   if(!body)return;
+   /* v74b: while signed out the auth gate owns input; keep setup inert */
+   if(body.classList.contains("locked")){
+    var ov=document.getElementById("ov");
+    if(ov&&!ov.classList.contains("hidden")){
+     ov.style.pointerEvents="none";
+     ov.style.visibility="hidden";
+    }
+   }else{
+    var ov2=document.getElementById("ov");
+    if(ov2){ov2.style.pointerEvents="";ov2.style.visibility="";}
+   }
+   if(body.classList.contains("railopen") && !railVisible()){
+    body.classList.remove("railopen");
+    var b=document.getElementById("railOpen");
+    if(b)b.setAttribute("aria-expanded","false");
+   }
+   var s=scrim();
+   if(s){
+    var live=body.classList.contains("railopen") && narrow()
+             && !body.classList.contains("locked") && !modalOpen();
+    s.style.pointerEvents=live?"":"none";
+    s.style.visibility=live?"visible":"hidden";
+   }
+  }catch(e){}
+ }
+ window.kognisSweep=sweep;
+
+ /* rescue a tap that lands on a dead full-screen layer */
+ document.addEventListener("pointerdown",function(ev){
+  try{
+   var t=ev.target;
+   if(!t)return;
+   var s=scrim();
+   var isScrim=(s&&(t===s||t.id==="railScrim"));
+   if(!isScrim)return;
+   /* a live scrim is legitimate: let it close the drawer */
+   if(document.body.classList.contains("railopen")&&narrow()&&!modalOpen()){
+    document.body.classList.remove("railopen");
+    var b=document.getElementById("railOpen");if(b)b.setAttribute("aria-expanded","false");
+    ev.preventDefault();ev.stopPropagation();
+    return;
+   }
+   /* otherwise it is dead — kill it and pass the tap through */
+   ev.preventDefault();ev.stopPropagation();
+   document.body.classList.remove("railopen");
+   if(s){s.style.pointerEvents="none";s.style.visibility="hidden"}
+   var under=document.elementFromPoint(ev.clientX,ev.clientY);
+   if(under&&under!==s&&under.click){try{under.click()}catch(e){}}
+  }catch(e){}
+ },true);
+
+ /* full-screen layer audit: neutralise any non-modal layer covering the
+    viewport with pointer-events enabled */
+ function audit(){
+  try{
+   var vw=innerWidth,vh=innerHeight;
+   var all=document.querySelectorAll("body *");
+   var bad=[];
+   for(var i=0;i<all.length;i++){
+    var el=all[i];
+    if(el.id==="railScrim")continue;
+    if(el.classList&&(el.classList.contains("ov")||el.classList.contains("gate")))continue;
+    var cs=getComputedStyle(el);
+    if(cs.position!=="fixed"||cs.pointerEvents==="none")continue;
+    if(cs.display==="none"||cs.visibility==="hidden")continue;
+    var b=el.getBoundingClientRect();
+    if(b.width>=vw*0.9&&b.height>=vh*0.9&&cs.opacity!=="0"){
+     el.style.pointerEvents="none";
+     bad.push(el.id||el.className||el.tagName);
+    }
+   }
+   if(bad.length){
+    try{window.KognisDiag=window.KognisDiag||{errors:[]};
+     window.KognisDiag.errors.push({t:new Date().toISOString(),
+      msg:"neutralised blocking layer(s): "+bad.join(","),from:"v74audit"})}catch(e){}
+   }
+  }catch(e){}
+ }
+
+ /* run the sweep everywhere the state can drift */
+ function boot(){
+  sweep();
+  setTimeout(sweep,120);setTimeout(sweep,600);setTimeout(sweep,1600);
+  setTimeout(audit,900);setTimeout(audit,2500);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+ else boot();
+ window.addEventListener("load",boot);
+ window.addEventListener("resize",sweep);
+ window.addEventListener("orientationchange",function(){setTimeout(sweep,150)});
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")sweep()});
+ window.addEventListener("pageshow",sweep);
+ setInterval(sweep,1200);
+ try{
+  if(window.MutationObserver){
+   new MutationObserver(function(m){for(var i=0;i<m.length;i++){if(m[i].attributeName==="class"){sweep();break}}})
+    .observe(document.body,{attributes:true,attributeFilter:["class"]});
+  }
+ }catch(e){}
+})();
 </script>
 </body>
 
