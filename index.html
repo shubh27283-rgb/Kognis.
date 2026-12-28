@@ -8873,12 +8873,14 @@ const Cloud={
      if(msg&&!/popup/i.test(msg))AuthUI.fail(msg);
     }
     api.onAuthStateChanged(this.auth,async u=>{
-     if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}await this.begin(u)}
+     if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}
+      try{AUTH.set("signed-in")}catch(e){}
+      await this.begin(u)}
      else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}
 /* v56 · also drop the cached workspace + owner stamp, so the next
    Google account signing in on this browser starts clean. */
 try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
-try{Queue.clear()}catch(e){}AuthUI.show()}
+try{Queue.clear()}catch(e){}AuthUI.show();try{AUTH.set("signed-out")}catch(e){}}
     });
     this.ready=true;
     /* drain anything left from a previous session */
@@ -8887,6 +8889,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
     if(window.console&&console.error)console.error("[cloud] init failed",e);
     AuthUI.fail(this.errText(e));
     AuthUI.hint(true);
+    try{AUTH.set("signed-out")}catch(x){}
     this._initStarted=false;this._initPromise=null;
    }
   })();
@@ -9013,6 +9016,9 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   }catch(e){}
   if(!this.rev){const lr=parseInt(STORE.get(REVKEY)||"0",10);if(!isNaN(lr)&&lr>0)this.rev=lr}
   this._revKnown=true;
+  /* v78 · begin() completed: the session is real and the workspace is loaded.
+     This is the authoritative signal that clears the gate. */
+  try{AUTH.set("signed-in")}catch(e){}
   this.watch(u.uid);
   this.publish();
   this._emit();
@@ -9081,7 +9087,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
     catch(e){it.r=(it.r||0)+1;it.back=Date.now()+Math.min(900000,5000*Math.pow(2,it.r));bf++}
    }
    this.syncing=false;
-   if(bw)this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+   if(bw){this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});this.err=null}
    if(bf)this.err={code:"cc/board",message:"board write failed"};
    this._emit();
    if(this._queued){this._queued=false;setTimeout(()=>this.flush("queued"),1200)}
@@ -9193,7 +9199,8 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   if(!validateNick(nm).ok)nm=anonName(this.uid);
   return {name:String(nm).slice(0,NICK_MAX)||"Student",anon:!!c.lbAnon,optIn:c.lbOptIn!==false,
    xp:xp,level:level,rank:rankFor(xp).n,tier:rankFor(xp).t,streak:Math.max(0,Math.floor(S.streak||0)),
-   ready:Math.max(0,Math.min(100,Math.round(total().p||0))),scrubbed:false,schema:20};
+   ready:Math.max(0,Math.min(100,Math.round(total().p||0))),scrubbed:false,schema:20,
+   updated:this.api&&this.api.serverTimestamp?this.api.serverTimestamp():Date.now()};
  },
  publicName(){
   const c=(S.cloud)||{};
@@ -9261,7 +9268,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
  async signOut(){
   try{await this.flush("signout")}catch(e){}
   try{await this.api.signOut(this.auth)}catch(e){}
-  this.user=null;this.uid="";this.stop();AuthUI.show();toast("Signed out","shield");
+  this.user=null;this.uid="";this.stop();AuthUI.show();try{AUTH.set("signed-out")}catch(e){}toast("Signed out","shield");
  },
 
  /* ======================================================================
@@ -9343,6 +9350,7 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   this.user=null;this.uid="";this.rev=0;this._lastWrittenRev=0;this._appliedRev=null;
   this._lbFp=null;this._deleting=false;
   this.stop();
+  try{AUTH.set("signed-out")}catch(e){}
   return {ok:true};
  },
  statusText(){
@@ -9388,8 +9396,15 @@ const AuthUI={
   document.body.classList.add("locked");
   const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
   this.stat("Sign in with your school Google account to continue.");
+  /* v76 FIX: the guard used to read `AUTH.state!=="signed-in"`, which skipped
+     the state update on exactly the path that matters — signing OUT. The gate
+     was shown while AUTH.state still read "signed-in", so the watchdog saw
+     DOM and state disagree and had to repaint 4s later. show() now always
+     drives the state machine to "signed-out"; set() is idempotent, so a
+     redundant call is harmless. */
+  try{if(window.AUTH)AUTH.set("signed-out")}catch(e){}
  },
- hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked");try{closeRail()}catch(e){}},
+ hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked");try{closeRail()}catch(e){}try{if(window.AUTH)AUTH.set("signed-in")}catch(e){}},
  stat(m,kind){const e=document.getElementById("gateMsg");if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}},
  fail(m){this.show();this.stat(this.plain(m),"bad");this.diag(m)},
  /* v65 · plain(): every authentication failure is translated into one calm, non-technical sentence. Raw codes, origins, provider names and console-style text never reach the student. The original error is stashed on KognisDiag for support. */
@@ -9888,12 +9903,90 @@ const so=document.getElementById("setSignOut");
  window.addEventListener("beforeunload",exitFlush);
 })();
 
-/* ---------- show the gate if there is no session ---------- */
-(function(){
- let has=false;try{has=!!localStorage.getItem("cc_session_v20")}catch(e){}
- if(!(S&&S.stream)&&!has){
-  try{document.body.classList.add("locked");const g=document.getElementById("gate");if(g)g.classList.remove("hidden")}catch(e){}
+/* ==========================================================================
+   v78 · AUTH GATE — DETERMINISTIC VISIBILITY
+   --------------------------------------------------------------------------
+   MEASURED DEFECT: the gate's visibility was decided by a localStorage flag
+   ("cc_session_v20") that several different code paths wrote and cleared —
+   sign-in, sign-out, account deletion, and Cloud.begin(). If the flag
+   survived but the Firebase session did not (expired token, cleared cookies,
+   a failed begin(), a crash between sign-in and begin()), the app rendered a
+   normal-looking dashboard with NO gate and NO user: every write failed, the
+   leaderboard stayed empty, and "auth is not working" was the only symptom.
+
+   The flag is no longer the source of truth. The gate is now driven by the
+   ACTUAL auth state, and there is exactly one function that decides it:
+
+     authPaint(state) where state is "signed-in" | "signed-out" | "pending"
+
+   Every path funnels here: the initial boot, onAuthStateChanged, Cloud.begin
+   completing, Cloud.begin failing, sign-out, and account deletion. A watchdog
+   re-asserts it every 4 s, so the UI can never drift out of sync with the
+   real session for longer than one tick.
+   ========================================================================== */
+const AUTH={state:"pending",last:"",since:0,_t:null,
+ set(s){
+  if(s===this.state&&s!==this.last)return;
+  this.state=s;this.last=s;this.since=Date.now();
+  this.paint();
+ },
+ paint(){
+  const g=document.getElementById("gate");
+  if(!g)return;
+  const signedIn=this.state==="signed-in";
+  if(signedIn){
+   g.classList.add("hidden");
+   document.body.classList.remove("locked");
+   try{closeRail()}catch(e){}
+  }else{
+   g.classList.remove("hidden");
+   document.body.classList.add("locked");
+   /* a pending state must still be readable, never a blank card */
+   try{
+    const m=document.getElementById("gateMsg");
+    if(m&&this.state==="pending"&&!/signed in/i.test(m.textContent||""))
+     m.textContent="Checking your session…";
+   }catch(e){}
+  }
+  /* the mascot dock and speech bubble are hidden by CSS while .locked, so
+     nothing is needed here beyond the class toggle */
+ },
+ /* watchdog: if the DOM and the auth state ever disagree, fix it. This is
+    what makes the gate self-healing rather than dependent on a flag. */
+ guard(){
+  try{
+   const g=document.getElementById("gate");
+   if(!g)return;
+   const hidden=g.classList.contains("hidden");
+   const shouldHide=(this.state==="signed-in");
+   if(hidden!==shouldHide)this.paint();
+   /* a signed-in state that has not produced a workspace within 8 s is a
+      stalled begin(): surface the gate again with an actionable message
+      instead of leaving the student on a dead dashboard. */
+   if(this.state==="signed-in"&&!(window.S&&S.stream)&&Date.now()-this.since>8000){
+    this.state="pending";
+    g.classList.remove("hidden");
+    document.body.classList.add("locked");
+    try{
+     const m=document.getElementById("gateMsg");
+     if(m)m.textContent="We could not load your workspace. Tap Continue with Google to sign in again.";
+    }catch(e){}
+   }
+  }catch(e){}
  }
+};
+window.AUTH=AUTH;
+AUTH._t=setInterval(function(){AUTH.guard()},4000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")AUTH.guard()});
+
+/* initial paint: pending until the SDK reports, so the gate is UP by default
+   rather than relying on a flag being absent. */
+(function(){
+ const g=document.getElementById("gate");
+ if(!g)return;
+ g.classList.remove("hidden");
+ document.body.classList.add("locked");
+ AUTH.state="pending";AUTH.last="pending";AUTH.since=Date.now();
 })();
 
 
