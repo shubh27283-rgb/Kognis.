@@ -13424,6 +13424,7 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
  function scrim(){return document.getElementById("railScrim")}
 
  /* is the drawer actually on screen? */
+ var _railOpenedAt=0;
  function railVisible(){
   try{
    var r=document.getElementById("rail");
@@ -13432,9 +13433,16 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
    var cs=getComputedStyle(r);
    if(cs.visibility==="hidden"||cs.display==="none")return false;
    var b=r.getBoundingClientRect();
-   return b.width>0 && b.left>-4;            /* slid in */
+   if(b.width<=0)return false;
+   /* v74c FIX: the drawer slides in over ~200ms, so immediately after a
+      legitimate open the rail is still at left<0. Treat a recent open as
+      visible for a grace period, otherwise sweep() cancels the very open
+      the user just triggered. */
+   if(Date.now()-_railOpenedAt<900)return true;
+   return b.left>-4;                         /* settled: slid in */
   }catch(e){return false}
  }
+ window.kognisRailOpened=function(){_railOpenedAt=Date.now()};
  /* strip a railopen that no longer corresponds to a visible drawer */
  function sweep(){
   try{
@@ -13451,10 +13459,13 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
     var ov2=document.getElementById("ov");
     if(ov2){ov2.style.pointerEvents="";ov2.style.visibility="";}
    }
-   if(body.classList.contains("railopen") && !railVisible()){
-    body.classList.remove("railopen");
-    var b=document.getElementById("railOpen");
-    if(b)b.setAttribute("aria-expanded","false");
+   if(body.classList.contains("railopen")){
+    /* v74c: only strip when the drawer has SETTLED closed, never mid-animation */
+    if(!railVisible() && Date.now()-_railOpenedAt>900){
+     body.classList.remove("railopen");
+     var b=document.getElementById("railOpen");
+     if(b)b.setAttribute("aria-expanded","false");
+    }
    }
    var s=scrim();
    if(s){
@@ -13466,6 +13477,15 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
   }catch(e){}
  }
  window.kognisSweep=sweep;
+ /* v74c: stamp the grace period whenever the drawer is legitimately opened */
+ (function(){
+  function stamp(){try{window.kognisRailOpened&&window.kognisRailOpened()}catch(e){}}
+  var b=document.getElementById("railOpen");
+  if(b){b.addEventListener("click",stamp,true)}
+  document.addEventListener("click",function(e){
+   try{ if(e.target&&e.target.closest&&e.target.closest("#railOpen"))stamp(); }catch(x){}
+  },true);
+ })();
 
  /* rescue a tap that lands on a dead full-screen layer */
  document.addEventListener("pointerdown",function(ev){
