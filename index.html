@@ -2467,6 +2467,85 @@ body[data-v="help"]  #v-help  .card{max-width:min(100%,1140px)}
 }
 
 
+
+/* ==========================================================================
+   v67 · SUPPORT / GATE CLUTTER FIX
+   --------------------------------------------------------------------------
+   Three measured defects from the sign-in gate and the in-app Support modal:
+
+   1. GATE TROUBLESHOOTING HEADER WRAPPED.
+      The heading read "Trouble signing in? Open this" and the toggle read
+      "4 quick fixes", each breaking onto a second line, with the caret
+      stranded beside the wrapped text. The row is now a single non-wrapping
+      line: label on the left, count + caret pinned right.
+
+   2. GATE SUPPORT BLOCK SAID THE SAME THING TWICE.
+      It rendered a "Need a human?" heading AND a "Stuck on something this
+      page does not answer? Send a message..." sentence, then crammed the
+      Instagram button and Copy Diagnostic Info into one row. It is now one
+      short line plus two full-width stacked buttons.
+
+   3. SUPPORT MODAL DOUBLE-HEADED.
+      The Instagram card and the Anubhav "SUPPORT DUTY" callout both opened
+      with "Need a human?". They are merged: the banter now sits UNDER the
+      Instagram redirect button as a footnote, so there is one heading,
+      one CTA, one explanation.
+   ====================================================================== */
+
+/* ---- 1 · gate troubleshooting header: one line, never wrapping ---- */
+.gsup-h{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.gsup-h .gsup-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;font-size:12.5px;font-weight:800;letter-spacing:.01em}
+.gsup-h .gsup-c{flex:0 0 auto;white-space:nowrap;margin-left:0}
+.gsup-h .gsup-cv{flex:0 0 auto}
+@media(max-width:360px){
+ .gsup-h .gsup-t{font-size:11.5px}
+ .gsup-h .gsup-c{display:none}
+}
+
+/* ---- 2 · gate support block: one line + stacked full-width buttons ---- */
+.needHuman.nh-slim{display:flex;flex-direction:column;gap:10px;align-items:stretch;
+ margin-top:14px;padding:13px 14px}
+.needHuman.nh-slim .nh-ic{display:none}
+.needHuman.nh-slim .nh-tx{display:flex;flex-direction:column;gap:10px;min-width:0}
+.needHuman.nh-slim .nh-tx>b{font-size:13px;font-weight:700;line-height:1.4;color:var(--text)}
+.needHuman.nh-slim .nh-act{display:flex;flex-direction:column;gap:8px;width:100%}
+.needHuman.nh-slim .nh-act .nh-btn{width:100%;justify-content:center;padding:11px 14px;
+ border-radius:11px;font-size:13px;font-weight:700}
+.needHuman.nh-slim .nh-badge{align-self:flex-start}
+/* the duplicate Instagram card was removed from the gate, so the block above
+   is now the only support CTA on the sign-in screen */
+#gate .gsup-ig{display:none!important}
+
+/* ---- 3 · Support modal: banter reads as a footnote under the IG button ---- */
+.kmd .kmd-ig{flex-direction:column;gap:0;padding:14px}
+.kmd .kmd-ig-ic{width:34px;height:34px;border-radius:11px;margin-bottom:10px}
+.kmd .kmd-ig-tx{display:flex;flex-direction:column;gap:9px;width:100%}
+.kmd .kmd-ig-tx b{font-size:13.5px}
+.kmd .kmd-ig-btn{align-self:flex-start;margin-top:2px}
+/* the Anubhav banter, now an inline footnote rather than a second card */
+.kst-under{display:block;margin-top:12px;padding-top:11px;
+ border-top:1px dashed var(--border-strong,var(--border));
+ font-size:12px;line-height:1.6;color:var(--muted)}
+.kst-inline{display:block}
+.kst-under .kst-n{font-weight:800;font-style:italic;color:var(--a)}
+.kst-under .kst-strong{color:var(--text);font-weight:700}
+.kst-under .kst-wait{display:inline-flex;align-items:center;gap:5px;font-size:11px;
+ font-weight:700;color:var(--a);letter-spacing:.02em;vertical-align:-1px}
+.kst-under .kst-wait i{width:5px;height:5px;border-radius:50%;background:var(--a);
+ animation:kstBlip 1.5s ease-in-out infinite}
+.kst-under .kst-wait i:nth-child(2){animation-delay:.25s}
+.kst-under .kst-wait i:nth-child(3){animation-delay:.5s}
+@media(prefers-reduced-motion:reduce){.kst-under .kst-wait i{animation:none!important}}
+html.gpu-lite .kst-under .kst-wait i{animation:none!important}
+/* the short callout no longer renders as its own card in the Support modal */
+.kmd .kmd-stuck+.kmd-stuck{display:none!important}
+@media(max-width:620px){
+ .kmd .kmd-ig{padding:12px}
+ .kmd .kmd-ig-btn{width:100%;justify-content:center}
+ .kst-under{font-size:11.5px}
+}
+
 /* ===== v66 · GATE MASCOT CLEARANCE =====================================
    The floating Volt dock is position:fixed bottom-right. On the sign-in gate
    its ~63x75px box sat over the final support CTA ("Still stuck? DM me
@@ -6062,12 +6141,22 @@ function setupGuard(){
    _setupGuardOpen=false;
    return false;
   }
+  /* v67 · RETURNING-USER GUARD.
+     The old guard called openSetup() unconditionally, and openSetup() always
+     re-renders the stream list and jumps to step 2 whenever S.stream exists.
+     So every sign-in of an already-set-up student re-opened the stream
+     picker. Now the guard only opens the panel when setup is genuinely
+     incomplete, and the panel is only ever forced open ONCE per session. */
+  const miss=setupMissing();
+  if(!miss.length){_setupGuardOpen=false;return false}
   if(_setupGuardOpen)return true;
+  /* a returning student with a valid stream but a stale/empty subject list
+     gets the subject step, never the stream step */
+  const fresh=!(S&&S.stream&&DB.streams[S.stream]);
   _setupGuardOpen=true;
   setupWire();
   openSetup();
-  const miss=setupMissing();
-  if(miss.indexOf("stream")>=0){
+  if(fresh||miss.indexOf("stream")>=0){
    step(1);
    setupMsg("Choose your stream to finish setting up your workspace.");
   }else{
@@ -10822,13 +10911,13 @@ window.addEventListener("load",function(){
     <div class="gsup" id="gateSup">
       <button class="gsup-h" id="gateSupH" aria-expanded="false" aria-controls="gateSupB">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 015.2.9c0 1.8-2.6 2.2-2.6 3.9"/><path d="M12 17.3h.01"/></svg>
-        <span>Trouble signing in? Open this</span>
+        <span class="gsup-t">Trouble signing in?</span>
         <span class="gsup-c">4 quick fixes</span>
         <span class="gsup-cv">&#9654;</span>
       </button>
       <div class="gsup-b" id="gateSupB">
 
-        <div class="needHuman" id="gateHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Need a human?</b><span>Stuck on something this page does not answer? Send a message &mdash; bug reports, feature ideas and honest feedback all get a reply.</span><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span><span class="nh-badge">Support</span></div>
+        <div class="needHuman nh-slim" id="gateHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Still stuck? Message me directly.</b><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span></div>
 
         <p class="gsup-intro">Nine times out of ten it is one of these four things. Try them in order &mdash; each one takes under a minute.</p>
 
@@ -10858,11 +10947,7 @@ window.addEventListener("load",function(){
           <a href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Message me on Instagram</a>
         </div>
 
-        <div class="gsup-ig">
-          <span class="gsup-ig-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
-          <span class="gsup-ig-tx"><b>Still stuck? DM me directly.</b>
-            <a href="https://instagram.com/shubham_29051" target="_blank" rel="noopener">@shubham_29051</a> &mdash; send a screenshot of this screen and I will sort it out.</span>
-        </div>
+        
 
       </div>
     </div>
@@ -12171,6 +12256,9 @@ function fallback(txt,done){
    The name is wrapped in .kst-n, which is coloured with var(--a) so it
    adapts to Amber / Forest / Violet automatically.
    -------------------------------------------------------------------------- */
+function stuckBanter(){return '<span class="kst-inline">We paged <span class="kst-n">Anubhav</span> '+
+ 'for support duty \u2014 <span class="kst-wait"><i></i><i></i><i></i>still waiting on a reply</span>. '+
+ 'Hit <span class="kst-strong">Copy Diagnostic Info</span> underneath so it\u2019s ready when he shows up.</span>';}
 function stuckCallout(variant){
  var name='<span class="kst-n">Anubhav</span>';
  if(variant==="short"){
@@ -12307,9 +12395,9 @@ function openSupport(){
      '<span class="kmd-ig-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>'+
      '<span class="kmd-ig-tx"><b>Message me on Instagram</b>'+
       'Bugs, questions, feature ideas or just stuck &mdash; send a DM and I will get back to you.'+
-      '<a class="kmd-ig-btn" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener">@shubham_29051 &rarr;</a></span>'+
+      '<a class="kmd-ig-btn" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener">@shubham_29051 &rarr;</a>'+
+      '<span class="kst-under">'+stuckBanter()+'</span>'+'</span>'+
    '</div>'+
-   stuckCallout("short")+
    '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">'+
     '<button class="kmd-copy" id="kmdCopyDiag" type="button">'+svg("copy")+'Copy Diagnostic Info</button>'+
     '<button class="pqbtn" id="kmdShowDiag" type="button">'+svg("list")+'Preview diagnostics</button>'+
