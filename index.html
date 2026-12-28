@@ -13773,7 +13773,13 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
   document.querySelectorAll('.ov.hidden').forEach(function(x){x.style.pointerEvents='none';x.style.visibility='hidden'});
  }
  normalize();document.addEventListener('DOMContentLoaded',normalize);window.addEventListener('load',normalize);window.addEventListener('resize',normalize);
- document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#gateGo')){e.stopPropagation()}},true);
+ /* v77 FIX — THE GOOGLE BUTTON WAS DEAD.
+    A capture-phase listener on document called e.stopPropagation() for any
+    click on #gateGo. Capture runs BEFORE the bubble-phase listener that
+    calls AuthUI.google(), so sign-in never started: measured 0 invocations
+    of AuthUI.google() on a real click. The capture listener is removed;
+    AuthUI.google() already carries its own _busy re-entrancy guard, so
+    double-fire is prevented there instead. */
 })();
 </script>
 
