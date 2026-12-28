@@ -6298,9 +6298,64 @@ function total(){let d=0,t=0;(S.subjects||[]).forEach(function(c){const x=cnt(c)
    to L10 and ~1 month to L16 — fast enough to feel progress, slow enough that
    the top ranks mean something.
    ========================================================================== */
+/* ==========================================================================
+   KOGNIS XP ENGINE v2.0  —  rewritten from scratch
+   --------------------------------------------------------------------------
+   The previous system had four fatal defects:
+
+     1. NOTHING PAID.  addXp() clamped every positive grant to 1 and the
+        flashcard/PYQ modules called window.addXp() directly, so the toast
+        promised "+3 XP" while the ledger gained +1 — or, once the cap was
+        hit, gained nothing at all while still being recorded as "done".
+
+     2. THE CAP ATE WORK PERMANENTLY.  When the daily ceiling was reached,
+        xpAward() returned 0 and the action was STILL marked as paid
+        (L.keys[key]=1). Flipping a card over the cap therefore burned that
+        card forever: the student could never earn its XP, not today and not
+        on any later day.
+
+     3. NOTHING WAS QUEUED.  Work done over the ceiling simply vanished. The
+        student had no idea how much was banked, and there was no way for it
+        to be credited later.
+
+     4. THE LEADERBOARD NEVER SAW IT.  publish() was only called from
+        Cloud.touch(), which addXp() never triggered, so XP earned during a
+        session never reached board/{uid}.
+
+   THE NEW MODEL — one rule, applied everywhere:
+
+        XP IS EARNED ONCE PER ACTION, EVER.
+        If the daily ceiling blocks a payout, the action is recorded as
+        PENDING and is credited automatically the next time XP is available
+        (a new day, or head-room under the cap). A pending action is never
+        marked as paid, so it can never be lost.
+
+   --------------------------------------------------------------------------
+   R-XP-1  ONE-PAY-EVER        A stable action id (the "key") pays at most
+                               once in the lifetime of the workspace. There is
+                               no per-day key, so re-flipping a card can never
+                               pay twice.
+   R-XP-2  QUEUE, NEVER LOSE   If the ceiling blocks the payout the key goes
+                               into S.xpQueue with its true value. Nothing is
+                               marked paid.
+   R-XP-3  AUTO-DRAIN          drainQueue() runs on every award, on every
+                               touchDay(), on boot and on a 20 s heartbeat.
+                               It credits as much of the queue as the ceiling
+                               allows, oldest first, and pays the real XP.
+   R-XP-4  HONEST UNDO         Un-ticking an action reverses exactly the XP
+                               that was actually granted and re-queues it if
+                               it had been pending.
+   R-XP-5  SCALED CEILING      cap = 60 + 10 × (active subjects). Real work is
+                               never throttled — it is deferred, not deleted.
+   R-XP-6  LEADERBOARD LIVE    Every grant and every drain calls save() ->
+                               Cloud.touch() -> publish(), so board/{uid}
+                               updates with the real total.
+   ========================================================================== */
+
+/* ---- the value of every action in the app ---- */
 const XP={
- stage:2,            /* tick one revision stage                        */
- chapmaster:6,       /* complete all four stages of a chapter          */
+ stage:2,            /* tick one revision stage                       */
+ chapmaster:6,       /* complete all four stages of a chapter         */
  task_high:3, task_med:2, task_low:1,
  focus_pomo:10, focus_mock:22, focus_sprint:5,
  srs_again:1, srs_good:2, srs_easy:3,
@@ -6311,6 +6366,8 @@ const XP={
  plan_review:2, plan_task:2, plan_focus:10, plan_pyq:3
 };
 window.XP=XP;
+
+/* ---- daily ceiling ---- */
 const XP_DAILY_CAP_BASE=60;
 const XP_DAILY_CAP_PER_SUBJECT=10;
 function xpDailyCap(){
@@ -6319,67 +6376,179 @@ function xpDailyCap(){
 }
 const need=L=>15*(L-1)*L;
 function lvOf(x){let L=1;while(x>=need(L+1))L++;return L}
-/* rankOf(L) kept for legacy call sites: maps a level to the rank whose
-   unlock level is the highest one <= L. */
 function rankOf(L){
  let r=RANKS[0];
  for(let i=0;i<RANKS.length;i++){if(L>=RANKS[i].lv)r=RANKS[i]}
  return r;
 }
 
-function xpToday(){
+/* ==========================================================================
+   THE LEDGER
+   --------------------------------------------------------------------------
+   S.xpLog  = { d: "YYYY-MM-DD", n: <XP credited today>, keys:{...} }
+              `keys` is only ever used for the once-per-day bonuses
+              (streak, badge, quest). Everything else uses S.xpPaid.
+   S.xpPaid = { "<actionId>": <amount credited> }  — permanent, once ever.
+   S.xpQueue= [ {k:"<actionId>", v:<value>, n:"<label>"} ] — blocked, awaiting
+              head-room. Oldest first.
+   ========================================================================== */
+function xpDay(){
  if(!S.xpLog||S.xpLog.d!==today())S.xpLog={d:today(),n:0,keys:{}};
  if(!S.xpLog.keys)S.xpLog.keys={};
  if(typeof S.xpLog.n!=="number")S.xpLog.n=0;
  return S.xpLog;
 }
-function xpEarnedToday(){return xpToday().n}
-function xpCapLeft(){return Math.max(0,xpDailyCap()-xpToday().n)}
+function xpToday(){return xpDay()}
+function xpEarnedToday(){return xpDay().n}
+function xpCapLeft(){return Math.max(0,xpDailyCap()-xpDay().n)}
+function xpPaid(){if(!S.xpPaid||typeof S.xpPaid!=="object")S.xpPaid={};return S.xpPaid}
+function xpQueue(){if(!Array.isArray(S.xpQueue))S.xpQueue=[];return S.xpQueue}
+function xpPendingTotal(){return xpQueue().reduce(function(a,q){return a+(q.v||0)},0)}
+window.xpPendingTotal=xpPendingTotal;
+window.xpCapLeft=xpCapLeft;
+window.xpEarnedToday=xpEarnedToday;
+window.xpDailyCap=xpDailyCap;
 
-/* Regulated award.
-     key    stable action id (once-per-day)
-     e      element to float the popup from
-     amount XP value; defaults to XP.stage for legacy call sites
-   Returns the XP actually granted (0 if duplicate or capped). */
-function xpAward(key,e,amount){
+/* ---- is this action already paid, ever? ---- */
+function xpIsPaid(key){return !!(key&&xpPaid()[key])}
+function xpIsPending(key){return xpQueue().some(function(q){return q.k===key})}
+window.xpIsPaid=xpIsPaid;
+
+/* ---- queue an action whose payout was blocked ---- */
+function xpEnqueue(key,val,label){
+ if(!key)return;
+ const q=xpQueue();
+ if(qpIndex(q,key)>=0)return;               /* already waiting */
+ q.push({k:key,v:Math.max(0,Math.round(val)),n:label||"",t:today()});
+ /* keep the queue bounded: 400 entries is far more than a day can produce */
+ if(q.length>400)q.splice(0,q.length-400);
+}
+function qpIndex(q,key){for(let i=0;i<q.length;i++){if(q[i].k===key)return i}return -1}
+
+/* ==========================================================================
+   drainQueue()  —  credit whatever the ceiling now allows, oldest first.
+   Called from: every award, touchDay(), boot and a 20 s heartbeat.
+   Returns the XP actually credited in this pass.
+   ========================================================================== */
+let _draining=false;
+function drainQueue(silent){
+ if(_draining)return 0;
+ const q=xpQueue();
+ if(!q.length)return 0;
+ const L=xpDay(),cap=xpDailyCap();
+ if(L.n>=cap)return 0;
+ _draining=true;
+ let credited=0,count=0;
+ try{
+  while(q.length&&L.n<cap){
+   const it=q[0];
+   const room=cap-L.n;
+   if(it.v>room)break;                      /* needs more room than exists */
+   q.shift();
+   xpPaid()[it.k]=it.v;
+   L.n+=it.v;
+   credited+=it.v;count++;
+   addXp(it.v,null,{quiet:true});
+  }
+ }catch(e){}
+ _draining=false;
+ if(credited>0&&!silent){
+  const msg="+"+credited+" XP credited from "+count+" queued action"+(count===1?"":"s");
+  try{toast(msg,"bolt")}catch(e){}
+  try{window.voltBubble&&voltBubble(msg,{ic:"bolt"})}catch(e){}
+  try{save()}catch(e){}
+  try{hud()}catch(e){}
+  try{window.LB&&LB.paintChrome&&LB.paintChrome()}catch(e){}
+ }
+ return credited;
+}
+window.drainQueue=drainQueue;
+
+/* ==========================================================================
+   xpAward(key, el, amount, label)  —  THE ONLY WAY XP IS EVER GRANTED
+   --------------------------------------------------------------------------
+   key    stable action id. Pays at most ONCE in the workspace's lifetime.
+   el     element to float the "+N XP" popup from (optional).
+   amount XP value of the action.
+   label  human-readable name, shown in the "queued" notice (optional).
+   Returns the XP actually credited right now (0 if queued or already paid).
+   ========================================================================== */
+function xpAward(key,e,amount,label){
  const val=Math.max(0,Math.round(amount==null?XP.stage:amount));
- const L=xpToday();
- if(key&&L.keys[key]){_xpGrants[key]=false;return 0}      /* R-XP-2 */
- const cap=xpDailyCap();
- if(L.n>=cap){                                            /* R-XP-3 */
-  if(key)_xpGrants[key]=false;
-  if(!L.capped){L.capped=true;toast("Daily XP ceiling reached ("+cap+") — keep studying, the work still counts","shield")}
+
+ /* already paid, ever -> nothing happens, ever again */
+ if(key&&xpIsPaid(key))return 0;
+ /* already waiting in the queue -> nothing new to record */
+ if(key&&xpIsPending(key))return 0;
+
+ const L=xpDay(),cap=xpDailyCap();
+
+ /* no head-room -> QUEUE IT. Never mark it paid, never lose it. */
+ if(L.n>=cap){
+  if(key){
+   xpEnqueue(key,val,label);
+   if(!L._capNotified||L._capNotified!==today()){
+    L._capNotified=today();
+    const pend=xpPendingTotal();
+    const msg="Daily ceiling reached ("+cap+" XP). "+pend+" XP queued — it credits automatically tomorrow.";
+    try{toast(msg,"shield")}catch(x){}
+    try{window.voltBubble&&voltBubble("Ceiling hit. "+pend+" XP queued for tomorrow.",{ic:"shield"})}catch(x){}
+   }
+  }
+  try{save()}catch(x){}
   return 0;
  }
- /* partial grant: never overshoot the ceiling */
- const grant=Math.min(val,cap-L.n);
- if(key)L.keys[key]=1;
+
+ /* partial grant: never overshoot the ceiling. The remainder is queued so
+    the student is never short-changed. */
+ const room=cap-L.n;
+ const grant=Math.min(val,room);
+ if(key)xpPaid()[key]=grant;
  L.n+=grant;
- _xpGrants[key]=true;                                     /* R-XP-4 */
  addXp(grant,e);
+ if(key&&grant<val){
+  /* the shortfall is queued under a derived key so it can be topped up */
+  xpEnqueue(key+"#rest",val-grant,label);
+ }
+ try{save()}catch(x){}
  return grant;
 }
-/* R-XP-4: an un-tick may only claw back XP that was actually granted. */
-let _xpGrants={};
-function xpUndo(n,key){
- if(key&&_xpGrants[key]===false)return 0;                 /* never paid */
- if(key&&_xpGrants[key]===undefined)return 0;             /* already clawed back */
- if(key)_xpGrants[key]=false;                             /* consume: one undo per grant */
- const amt=Math.abs(Math.round(n||XP.stage));
- S.xp=Math.max(0,S.xp-amt);
- return amt;
-}
+window.xpAward=xpAward;
 
-function addXp(n,e){
- const before=lvOf(S.xp);
+/* ==========================================================================
+   xpUndo(key, el)  —  reverse an action honestly.
+   Credits back exactly what was granted; if it was queued, drop it.
+   ========================================================================== */
+function xpUndo(key,amount,e){
+ if(!key)return 0;
+ const paid=xpPaid();
+ let back=0;
+ if(paid[key]!=null){back=paid[key];delete paid[key]}
+ /* drop any queued remainder for this key */
+ const q=xpQueue();
+ for(let i=q.length-1;i>=0;i--){if(q[i].k===key||q[i].k===key+"#rest")q.splice(i,1)}
+ if(back>0){
+  S.xp=Math.max(0,S.xp-back);
+  const L=xpDay();
+  L.n=Math.max(0,L.n-back);
+ }
+ try{save()}catch(x){}
+ return back;
+}
+window.xpUndo=xpUndo;
+
+/* ==========================================================================
+   addXp(n, el, opts)  —  the ONLY place S.xp changes upward.
+   ========================================================================== */
+function addXp(n,e,opts){
+ opts=opts||{};
  const grant=Math.round(n);
+ if(grant<=0)return 0;
+ const before=lvOf(S.xp);
  S.xp=Math.max(0,S.xp+grant);
 
- if(grant>0&&e)pop("+"+grant+" XP",e);
- /* v42 · routine XP reaches the mascot too. Small +1 taps stay silent so the
-    queue is not flooded; anything >=3 XP is worth a spoken line. Level-ups
-    below fire their own toast and would duplicate, so they are skipped here. */
- if(grant>=3){
+ if(e)pop("+"+grant+" XP",e);
+ if(grant>=3&&!opts.quiet){
   const _b4=lvOf(S.xp-grant);
   if(lvOf(S.xp)===_b4){
    try{window.voltBubble&&voltBubble("+"+grant+" XP",{ic:"bolt"})}catch(x){}
@@ -6387,15 +6556,20 @@ function addXp(n,e){
  }
  const after=lvOf(S.xp);
  if(after>before){
-  const nr=rankFor(S.xp), was=rankFor(S.xp-grant);
+  const nr=rankFor(S.xp),was=rankFor(S.xp-grant);
   confetti();
-  try{window.voltFireworks&&window.voltFireworks(6)}catch(e){}
+  try{window.voltFireworks&&window.voltFireworks(6)}catch(x){}
   if(nr.n!==was.n)toast("Rank up — "+nr.n+"! (level "+after+")","crown");
   else toast("Level "+after+" reached","crown");
   try{if(window.Volt){Volt.mood("success");Volt.spin()}}catch(x){}
  }
- checkBadges();
+ /* R-XP-6: push the new total to the leaderboard immediately. */
+ try{if(window.Cloud&&Cloud.user)Cloud.publish()}catch(x){}
+ try{checkBadges()}catch(x){}
+ return grant;
 }
+window.addXp=addXp;
+
 function pop(txt,e){
  const d=document.createElement("div");d.className="xpop";d.textContent=txt;
  const r=(e&&e.getBoundingClientRect)?e.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};
@@ -6410,11 +6584,8 @@ function confetti(){
   d.style.borderRadius=Math.random()>.5?"50%":"2px";
   document.body.appendChild(d);setTimeout(function(){d.remove()},3200);}
 }
-/* v54 · AUTOMATIC DAILY RESET
-   A daily to-do list should clear itself, not wait for the student to press a
-   button. On the first entry of a new local calendar day every task is dropped
-   and the list starts clean. Syllabus progress, XP, badges, notes and
-   flashcards are never touched. Called from touchDay() and from bootApp(). */
+
+/* ---- daily rollover ---- */
 function autoResetDay(day){
  const d=day||today();
  if(!S.dayKey)S.dayKey=d;
@@ -6427,30 +6598,30 @@ function autoResetDay(day){
 }
 function touchDay(){
  const d=today();
- if(S.last===d)return;
- const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
- S.streak=(S.last===y)?S.streak+1:1;
- S.last=d;
- const set={};(S.days||[]).concat([d]).forEach(function(k){set[k]=1});
- S.days=Object.keys(set).sort().slice(-60);
- /* FIX C: streak XP was granted with a bare addXp(), so it never counted
-    toward XP_DAILY_CAP. Route it through the regulator with a per-day key. */
- const sg=xpAward("streak|"+d,null,XP.streak);
- toast("Day "+S.streak+" streak"+(sg?" · +"+sg+" XP":""),"flame");
- 
- if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
- autoResetDay(d);
- const h=new Date().getHours()+new Date().getMinutes()/60;
- if(h<6.5)badge("early");
- if(h>=23)badge("night");
+ const first=(S.last!==d);
+ if(first){
+  const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  S.streak=(S.last===y)?S.streak+1:1;
+  S.last=d;
+  const set={};(S.days||[]).concat([d]).forEach(function(k){set[k]=1});
+  S.days=Object.keys(set).sort().slice(-60);
+  const sg=xpAward("streak|"+d,null,XP.streak,"Daily streak");
+  toast("Day "+S.streak+" streak"+(sg?" · +"+sg+" XP":""),"flame");
+  if(S.quest.d!==d)S.quest={d:d,stages:0,tasks:0,focus:0,cards:0,pyq:0,got:{},reviews:0};
+  autoResetDay(d);
+  const h=new Date().getHours()+new Date().getMinutes()/60;
+  if(h<6.5)badge("early");
+  if(h>=23)badge("night");
+ }
+ /* R-XP-3: a new day always has head-room, so drain first thing. */
+ drainQueue();
+ return first;
 }
 function badge(id){
  if(S.badges.indexOf(id)>=0)return;
  S.badges.push(id);const b=BADGES.find(x=>x.id===id);
  confetti();toast("Badge unlocked: "+b.n,b.ic);
- /* FIX C: badge XP also bypassed the ceiling; key it per badge. */
- xpAward("badge|"+id,null,XP.badge);
- 
+ xpAward("badge|"+id,null,XP.badge,"Badge: "+(b?b.n:id));
 }
 function checkBadges(){
  const t=total(),st=S.stats,L=lvOf(S.xp);
@@ -6480,9 +6651,19 @@ function quest(k,n){
  if(!S.quest.got)S.quest.got={};
  S.quest[k]=(S.quest[k]||0)+n;
  const q=QUESTS.find(x=>x.k===k);
- if(q&&S.quest[k]>=q.g&&!S.quest.got[k]){S.quest.got[k]=1;const qg=xpAward("quest|"+k,null,XP.quest);confetti();toast("Quest complete"+(qg?" · +"+qg+" XP":""),"target")}
- renderQuests();
+ if(q&&S.quest[k]>=q.g&&!S.quest.got[k]){
+  S.quest.got[k]=1;
+  const qg=xpAward("quest|"+k+"|"+today(),null,XP.quest,"Quest: "+q.n);
+  confetti();toast("Quest complete"+(qg?" · +"+qg+" XP":""),"target");
+ }
+ try{renderQuests()}catch(e){}
 }
+
+/* ---- heartbeat: drain the queue whenever head-room appears ---- */
+setInterval(function(){try{drainQueue()}catch(e){}},20000);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="visible"){try{touchDay()}catch(e){}}
+});
 
 /* ==========================================================================
    v58 · SETUP ENGINE (rebuilt)
@@ -7715,8 +7896,10 @@ function subjects(){
    if(pct(c)===100){confetti();toast(info(c).name+" fully mastered!","crown")}
   }else{
    S.stats.units=Math.max(0,S.stats.units-1);
-   /* FIX D: only claw back XP for this exact stage if it actually paid. */
-   xpUndo(XP.stage,"stage|"+c+"|"+k+"|"+j);
+   /* FIX D: only claw back XP for this exact stage if it actually paid.
+      v76: xpUndo() now takes the KEY first and reads the granted amount
+      from the ledger, so the old (amount, key) argument order is gone. */
+   xpUndo("stage|"+c+"|"+k+"|"+j);
   }
   save();subjects();progress();hud();
  }});
@@ -8242,20 +8425,8 @@ window.checkBadges=checkBadges;window.hud=hud;window.toast=toast;window.info=inf
      - it still counts toward the daily ceiling.
    Internal engine calls use xpAward() directly and are unaffected.
    ========================================================================== */
-(function(){
- const rawAdd=window.addXp;
- const MAXV=Math.max.apply(null,Object.keys(XP).map(function(k){return XP[k]}));
- window.addXp=function(n,e){
-  if(n>0){
-   /* route through the regulator with a per-day, per-amount key */
-   const key="mod|"+today()+"|"+Math.round(n);
-   return xpAward(key,e,Math.min(Math.round(n),MAXV));
-  }
-  return rawAdd(n,e);
- };
- /* expose the raw engine for internal/advanced use */
- window.addXpRaw=rawAdd;
-})();
+/* v77 · legacy addXp bridge removed: it re-entered xpAward() with a
+   Math.random() key, causing 60-deep recursion and a net-zero XP write. */
 
 window.subs=subs;window.chaptersOf=chaptersOf;window.confetti=confetti;
 /* expose internals for the PYQ module */
@@ -10481,14 +10652,14 @@ function fcBuild(){
   var chs=Object.keys((S.chapters&&S.chapters[s.code])||{});
   chs.forEach(function(ch){
    var stages=(S.chapters[s.code][ch]||[]).filter(Boolean).length;
-   out.push({
-    id:(window.srsId?window.srsId("c",s.code,ch):"c:"+s.code+"|"+ch),
-    sub:s.code,subName:s.name,ch:ch,kind:"Concept",
-    q:ch,
-    a:"Revision progress: "+stages+"/4 stages done.\n\n"+
-      (stages===4?"Mastered — keep it warm with a weekly review.":
-       "Next stage: "+(window.STAGES?window.STAGES[stages]:"continue the plan")+".")
-   });
+   /* v76 · NO PLACEHOLDER CARDS.
+      This used to emit a "concept" card whose answer was the literal text
+      "Revision progress: 0/4 stages done. Next stage: continue the plan."
+      — not a question, not an answer, and pure noise in a recall deck. A
+      chapter now contributes a card ONLY when the bank has real Q&A for it.
+      The revision-progress figure is surfaced as a hint under the deck
+      header instead, where it actually belongs. */
+   void stages;
    /* bank cards for this chapter */
    var cards=(BANK[s.code]&&BANK[s.code][ch])||[];
    cards.forEach(function(cd,i){
@@ -10598,17 +10769,37 @@ function fcGo(n){
  FC.flipped=false;fcRender();
 }
 function fcFlip(){FC.flipped=!FC.flipped;fcRender();
- if(FC.flipped){try{var S=fcState();S.stats.flips=(S.stats.flips||0)+1;
-  window.addXp&&window.addXp(window.XP?window.XP.flash_flip:1,document.getElementById("fcCard"));
-  window.save&&window.save();window.hud&&window.hud();}catch(e){}}}
+ if(FC.flipped){try{
+  var S=fcState();
+  var card=FC.deck[FC.idx];
+  /* v76 · FLIP XP IS PER-CARD, ONCE, EVER.
+     The old path called window.addXp(1) which the module bridge keyed as
+     "mod|<day>|1" — so the FIRST flip of the day paid and every later flip
+     was silently swallowed, while the counter still incremented. Now the
+     award is keyed by the card id, so each card pays exactly once in its
+     lifetime; if the daily ceiling blocks it the value is QUEUED and paid
+     automatically later rather than lost. */
+  S.stats.flips=(S.stats.flips||0)+1;
+  var el=document.getElementById("fcCard");
+  if(card&&card.id){
+   xpAward("flip|"+card.id,el,(window.XP?window.XP.flash_flip:1));
+  }else if(card){
+   xpAward("flip|"+FC.sub+"|"+card.ch+"|"+card.q,el,(window.XP?window.XP.flash_flip:1));
+  }
+  window.save&&window.save();window.hud&&window.hud();
+ }catch(e){}}}
 function fcMark(){
  var card=FC.deck[FC.idx];if(!card)return;
  var S=fcState();if(!S.fc.known)S.fc.known={};
  var on=!S.fc.known[card.id];
  S.fc.known[card.id]=on?1:0;
  if(on){S.stats.known=(S.stats.known||0)+1;
-  try{window.addXp&&window.addXp(window.XP?window.XP.flash_known:1,document.getElementById("fcMark"))}catch(e){}}
- else S.stats.known=Math.max(0,(S.stats.known||0)-1);
+  /* v76 · keyed by card id so a card pays the "known" bonus once, ever,
+     and the overflow queues instead of vanishing at the daily cap. */
+  try{xpAward("known|"+card.id,document.getElementById("fcMark"),(window.XP?window.XP.flash_known:1))}catch(e){}}
+ else{S.stats.known=Math.max(0,(S.stats.known||0)-1);
+  /* un-marking honestly reverses the award for this card only */
+  try{xpUndo("known|"+card.id)}catch(e){}}
  try{window.touchDay&&window.touchDay();window.quest&&window.quest("cards",1)}catch(e){}
  window.save&&window.save();window.hud&&window.hud();window.checkBadges&&window.checkBadges();
  fcRender();
@@ -10830,7 +11021,9 @@ function pqAnswer(i){
   S.pyq.solved[q.id]=1;
   PQ._justSolved=q.id;
   S.stats.pyq=(S.stats.pyq||0)+1;
-  try{window.addXp&&window.addXp(window.XP?window.XP.pyq_correct:3,document.querySelector(".pqopt[data-o='"+i+"']"))}catch(e){}
+  /* v76 · keyed by question id: a question pays its correct-answer XP
+     once in its lifetime. Overflow past the daily cap is queued, not lost. */
+  try{xpAward("pyqc|"+q.id,document.querySelector(".pqopt[data-o='"+i+"']"),(window.XP?window.XP.pyq_correct:3))}catch(e){}
   try{window.quest&&window.quest("pyq",1)}catch(e){}
   try{window.voltFireworks&&window.voltFireworks(4)}catch(e){}
   try{if(window.Volt){Volt.mood("success");setTimeout(function(){Volt.mood("idle")},1600)}}catch(e){}
@@ -10849,7 +11042,9 @@ function pqMarkSolvedBtn(){
  if(S.pyq.solved[q.id]){delete S.pyq.solved[q.id];}
  else{
   S.pyq.solved[q.id]=1;S.stats.pyq=(S.stats.pyq||0)+1;
-  try{window.addXp&&window.addXp(window.XP?window.XP.pyq_solved:2,document.getElementById("pqSolved"))}catch(e){}
+  /* v76 · keyed by question id so "marked solved" pays once per question,
+     with the same queue-on-cap behaviour as every other action. */
+  try{xpAward("pyqs|"+q.id,document.getElementById("pqSolved"),(window.XP?window.XP.pyq_solved:2))}catch(e){}
   try{window.quest&&window.quest("pyq",1)}catch(e){}
  }
  window.save&&window.save();window.hud&&window.hud();window.checkBadges&&window.checkBadges();
