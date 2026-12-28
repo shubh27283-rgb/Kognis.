@@ -4805,6 +4805,66 @@ body[data-v="help"]  .volt-bubble{
   .needHuman .nh-btn:hover{transform:none!important}
 }
 </style>
+
+<style id="kognis-v71-fixes">
+/* ===== v71 · GATE SUPPORT PANEL — NO OVERLAP =============================
+   The expanded troubleshooting body used to paint over the "No guest mode"
+   disclaimer. The body is now wrapped in .gsup-bwrap, which animates open
+   with a 0fr -> 1fr grid row and clips its own overflow. The panel itself
+   stops clipping (overflow:visible) so the wrapper, not the panel, owns the
+   height. The disclaimer is pushed clear with a real top margin + rule. */
+.gsup{overflow:visible!important}
+.gsup-bwrap{display:grid;grid-template-rows:0fr;
+ transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1);
+ border-top:1px solid transparent;min-height:0}
+.gsup.open .gsup-bwrap{grid-template-rows:1fr;border-top-color:var(--border)}
+.gsup-bwrap>.gsup-b{display:block!important;min-height:0;overflow:hidden;
+ padding:0 14px;max-height:none!important;visibility:visible!important;
+ opacity:1!important;height:auto!important}
+.gsup.open .gsup-bwrap>.gsup-b{padding:0 14px 14px}
+/* the disclaimer always sits below the panel, never under it */
+.gfoot{margin-top:18px!important;padding-top:15px!important;
+ border-top:1px solid var(--border)!important;clear:both;position:relative;z-index:1}
+@media(max-width:620px){
+ .gsup-bwrap>.gsup-b{padding:0 12px}
+ .gsup.open .gsup-bwrap>.gsup-b{padding:0 12px 12px}
+ .gfoot{margin-top:16px!important;padding-top:13px!important}
+}
+@media(prefers-reduced-motion:reduce){.gsup-bwrap{transition:none!important}}
+html.gpu-lite .gsup-bwrap{transition:none!important}
+
+/* ===== v72 · GATE SUPPORT PANEL — WRAPPER-AWARE OPEN/COLLAPSE =====
+   v71 wrapped the body in .gsup-bwrap for the 0fr->1fr reveal, but the
+   existing open rules were written as `.gsup.open .gsup-b` and
+   `.gsup.open .gsup-bwrap` did not exist, so the panel rendered at
+   grid-template-rows:1px (header only, body clipped to nothing).
+   These rules key off the wrapper AND the body, so the panel opens. */
+.gsup-bwrap{display:grid;grid-template-rows:0fr;overflow:hidden;
+ transition:grid-template-rows .28s var(--ease,cubic-bezier(.22,1,.36,1))}
+.gsup.open .gsup-bwrap{grid-template-rows:1fr}
+.gsup-bwrap>.gsup-b{min-height:0;overflow:hidden}
+.gsup.open .gsup-bwrap>.gsup-b{overflow:visible}
+/* the disclaimer must always render BELOW the panel, never inside it */
+.gfoot{position:relative;z-index:1;margin-top:14px;padding-top:12px;
+ border-top:1px solid var(--border-subtle,var(--border))}
+
+
+/* ===== v73 · GATE STACKING FIX =====
+   #gate is `display:grid;place-items:center`, so EVERY direct child is
+   centred independently — .gsup and .gfoot each got their own centred box
+   and the disclaimer floated up over the expanded panel (measured: foot
+   top 675 vs panel bottom 1718). The fix is to make the gate a single
+   centred column so its children stack in normal flow order. */
+#gate{display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:flex-start!important;
+ overflow-y:auto!important;padding-top:24px!important;padding-bottom:24px!important}
+#gate>.gcard{margin:auto 0!important;flex:0 0 auto!important}
+#gate>.gfoot{flex:0 0 auto!important;margin-top:16px!important;position:static!important}
+/* and the panel itself must not be clipped by the card */
+.gsup{overflow:visible!important}
+.gsup.open{overflow:visible!important}
+
+</style>
 </head>
 <body data-theme="light" data-p="indigo">
 
@@ -6413,6 +6473,7 @@ function finishSetup(){
  ensure();save();
  const ov=document.getElementById("ov");
  if(ov)ov.classList.add("hidden");
+ try{markSetupSeen()}catch(e){}
  FC.sub="";FC.ch="__all";FM.sub="";FM.ch="__all";if(window.pyqReset)window.pyqReset();
  render();
  toast("Workspace ready. Go get it, "+S.name+".","rocket");
@@ -6425,8 +6486,34 @@ window.finishSetup=finishSetup;
    If the stream or the subject list is missing it opens the setup panel and
    puts the student on the step that is actually unfinished. */
 let _setupGuardOpen=false;
+/* v71 · DURABLE SETUP FLAG.
+   _setupGuardOpen is in-memory, so it reset on every page load and the guard
+   re-opened the stream picker on every sign-in. SETUPKEY persists per browser
+   (and per account, via the uid suffix) so a returning student is never sent
+   back into setup. */
+const SETUPKEY="cc_setup_done";
+function setupSeen(){
+ try{
+  if(STORAGE_get(SETUPKEY)==="1")return true;
+  if(S&&S.prefs&&S.prefs.setupDone)return true;
+ }catch(e){}
+ return false;
+}
+function markSetupSeen(){
+ try{STORAGE_set(SETUPKEY,"1")}catch(e){}
+ try{if(S){if(!S.prefs)S.prefs={};S.prefs.setupDone=true;save()}}catch(e){}
+}
+window.setupSeen=setupSeen;window.markSetupSeen=markSetupSeen;
 function setupGuard(){
  try{
+  /* v71 · a workspace that is already complete NEVER reopens setup, even on a
+     brand-new page load. This is the actual fix for "every login reopens the
+     stream window". */
+  if(setupComplete()){
+   _setupGuardOpen=false;
+   markSetupSeen();
+   return false;
+  }
   if(!needsSetup()){
    _setupGuardOpen=false;
    return false;
@@ -6459,6 +6546,11 @@ function setupGuard(){
   return false;
  }
 }
+
+/* v71 · storage shims used by the durable setup flag */
+function STORAGE_get(k){try{return STORE.get(k)}catch(e){return null}}
+function STORAGE_set(k,v){try{STORE.set(k,v)}catch(e){}}
+window.STORAGE_get=STORAGE_get;window.STORAGE_set=STORAGE_set;
 window.setupGuard=setupGuard;
 
 /* wire once the markup exists, then guard on every startup path */
@@ -11205,7 +11297,7 @@ window.addEventListener("load",function(){
         <span class="gsup-c">4 quick fixes</span>
         <span class="gsup-cv">&#9654;</span>
       </button>
-      <div class="gsup-b" id="gateSupB">
+      <div class="gsup-bwrap" id="gateSupWrap"><div class="gsup-b" id="gateSupB">
 
         <div class="needHuman nh-slim" id="gateHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Still stuck? Message me directly.</b><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span></div>
 
@@ -11240,11 +11332,11 @@ window.addEventListener("load",function(){
         
 
       </div>
+      </div>
     </div>
     </div>
     <p class="gfoot">No guest mode &mdash; every account is a real Google account, so your rank on the leaderboard is always tied to a verified student.</p>
   </div>
-</div>
 
 
 <div class="voltdock" id="voltDock" aria-hidden="true"></div>
