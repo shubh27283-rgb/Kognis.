@@ -1591,7 +1591,7 @@ html.gpu-lite .pqautobadge,html.gpu-lite .pqopt.pick,html.gpu-lite .pqitem.done 
    Drag handlers are removed in JS; these rules make the position immovable
    even if a stray inline style or class is applied. */
 .volt{cursor:default;touch-action:auto}
-.voltdock{position:fixed!important;right:18px!important;bottom:26px!important;left:auto!important;top:auto!important;
+.voltdock{position:fixed!important;right:18px!important;bottom:12px!important;left:auto!important;top:auto!important;
  transform:none!important;z-index:60}
 .voltdock.is-floating{right:18px!important;bottom:26px!important;left:auto!important;top:auto!important}
 .voltdock .volt-body{animation:none!important}
@@ -2616,7 +2616,8 @@ body.railcol .railUser .ru-div,body.railcol .railUser .ru-x{display:none}
 .planrow .pday{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;
  background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 9px;flex:0 0 auto}
 .planrow .pday.fresh{color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,var(--border))}
-.planreset{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+.planreset{display:none!important}
+.planreset-old{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
  padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
  color:var(--muted);transition:.18s var(--ease2,ease)}
 .planreset:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
@@ -4019,7 +4020,7 @@ input.inp.nickOk{border-color:color-mix(in srgb,var(--ok) 48%,var(--border-subtl
 /* ==========================================================================
    14 · VOLT MASCOT + SPEECH BUBBLE
    ========================================================================== */
-.voltdock{right:20px;bottom:24px;z-index:130;max-width:none}
+.voltdock{right:20px;bottom:12px;z-index:130;max-width:none}
 .volt-bubble{
   right:calc(20px + 66px);bottom:30px;max-width:min(226px,calc(100vw - 124px));
   background:var(--surface-1);color:var(--ink-1);border:1px solid var(--border-subtle);
@@ -4040,7 +4041,7 @@ input.inp.nickOk{border-color:color-mix(in srgb,var(--ok) 48%,var(--border-subtl
 .volt-rod{background:var(--ink-2)}
 .volt-ear{background:var(--surface-1);border-color:var(--ink-2)}
 @media(max-width:620px){
-  .voltdock{right:12px;bottom:78px}
+  .voltdock{right:12px;bottom:64px}
   .volt-bubble{right:12px;bottom:150px;max-width:min(200px,calc(100vw - 24px));font-size:11px}
  
 }
@@ -4703,7 +4704,7 @@ html.gpu-lite .railTalk .rt-dot{animation:none!important}
    ========================================================================== */
 
 /* ---- FIX 1 · bubble anchored to the mascot's head ---- */
-:root{--vb-lift:52px}
+:root{--vb-lift:40px}
 .volt-bubble{
   right:calc(18px + 74px + 8px)!important;
   bottom:var(--vb-lift)!important;
@@ -4713,7 +4714,7 @@ html.gpu-lite .railTalk .rt-dot{animation:none!important}
 }
 /* the dock is 74px wide at right:18px, so the bubble starts 8px to its left */
 @media(max-width:620px){
-  :root{--vb-lift:56px}
+  :root{--vb-lift:46px}
   .volt-bubble{
     right:calc(12px + 63px + 8px)!important;
     bottom:var(--vb-lift)!important;
@@ -4737,8 +4738,9 @@ body[data-v="help"]  .volt-bubble{
   }
 }
 /* the dock's own bottom offset is normalised so the head band is predictable */
-.voltdock{right:18px!important;bottom:22px!important}
-@media(max-width:620px){.voltdock{right:12px!important;bottom:74px!important}}
+/* v75 · mascot lowered a touch so it sits comfortably in the corner */
+.voltdock{right:18px!important;bottom:10px!important}
+@media(max-width:620px){.voltdock{right:12px!important;bottom:62px!important}}
 
 /* ---- FIX 2 · no overlap between the hero and the support card ---- */
 #v-about .card.abhero,
@@ -4951,13 +4953,43 @@ body.locked #ov .md{pointer-events:none!important}
 #pqStartOv.hidden,#fcSetOv.hidden,#fmSetOv.hidden,#pyqSetOv.hidden{
   display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
+
+/* ===== v75 · HEADER LEVEL CHIP IS A BUTTON ==============================
+   The level ring + XP pill in the header now opens the Achievements view.
+   It sits immediately beside the streak chip, so the two read as one cluster
+   of live status. Styling is inherited from .chip; only the interactive
+   affordances are added here, plus a reset of the default button chrome. */
+button.chip.lv{
+  font:inherit;font-weight:700;cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .18s var(--ease,ease),background .18s var(--ease,ease),
+             transform .18s var(--ease2,ease),box-shadow .18s var(--ease,ease)
+}
+button.chip.lv:hover{
+  border-color:color-mix(in srgb,var(--a) 45%,var(--border));
+  background:color-mix(in srgb,var(--a) 8%,var(--soft));
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px color-mix(in srgb,var(--a) 18%,transparent)
+}
+button.chip.lv:active{transform:translateY(0)}
+button.chip.lv:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--a) 55%,transparent);outline-offset:2px
+}
+button.chip.lv .tx{pointer-events:none}
+@media(max-width:620px){
+  button.chip.lv{padding:4px}
+  button.chip.lv .tx{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  button.chip.lv,button.chip.lv:hover{transition:none!important;transform:none!important}
+}
 </head>
 <body data-theme="light" data-p="indigo">
 
 <header><div class="hrow">
   <button class="ib railOpen" id="railOpen" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span></button>
   <div class="sp"></div>
-  <div class="chip lv"><span class="rg"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"/><circle id="lvRing" cx="18" cy="18" r="15" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><b id="lvNum">1</b></span><span class="tx" id="lvXp">0 XP</span></div>
+  <button class="chip lv" id="lvChip" type="button" aria-label="Open Achievements" title="Achievements &middot; level, rank, badges" aria-haspopup="false"><span class="rg"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"/><circle id="lvRing" cx="18" cy="18" r="15" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><b id="lvNum">1</b></span><span class="tx" id="lvXp">0 XP</span></button>
   <div class="chip fire" id="stChip"></div>
   <button class="kognisMark" id="kognisMark" aria-label="Kognis Home" title="Kognis · Home"><span class="km-tx">KOGNIS</span></button>
   <div class="brand"><span class="logo">&#9670;</span><div><span class="full">Command Center</span><small>CBSE Class 12 · 2027</small></div></div>
@@ -5408,7 +5440,7 @@ body.locked #ov .md{pointer-events:none!important}
     </div>
     <div class="abnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.6 8.2-8 9-4.4-.8-8-4-8-9V6z"/></svg><span><b>Daily ceiling:</b> you can bank <b>60 + 10 &times; (number of subjects)</b> XP per day &mdash; so four subjects gives you 100 XP/day, six gives 120. Hitting the ceiling never stops your progress; it only pauses the XP counter until tomorrow.</span></div>
     <div class="abnote warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg><span><b>Honest undo:</b> un-ticking something only takes back XP that was actually granted. You can never ratchet your total down by accident.</span></div>
-    <p style="margin-top:12px">Levels follow a simple curve &mdash; <b>need(L) = 15 &times; (L&minus;1) &times; L</b>. Level 2 costs 30 XP, level 5 costs 300, level 10 costs 1,350. The rank ladder on the <b>Rewards</b> page shows exactly how far the next rank is.</p>
+    <p style="margin-top:12px">Levels follow a simple curve &mdash; <b>need(L) = 15 &times; (L&minus;1) &times; L</b>. Level 2 costs 30 XP, level 5 costs 300, level 10 costs 1,350. The rank ladder on the <b>Achievements</b> page shows exactly how far the next rank is.</p>
   </div>
 
   <div class="card abcard absec" id="helpSrs">
@@ -5603,7 +5635,7 @@ body.locked #ov .md{pointer-events:none!important}
       </div>
       <div class="setgrp">
         <div class="setgl">Start-up</div>
-        <div class="setrow"><div><b>Opening view</b><span>Which page loads first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="an">Analytics</option><option value="rw">Rewards</option><option value="lb">Leaderboard</option><option value="help">Help</option><option value="about">About</option></select></div>
+        <div class="setrow"><div><b>Opening view</b><span>Which page loads first</span></div><select id="setView"><option value="home">Overview</option><option value="syl">Syllabus</option><option value="fc">Flashcards</option><option value="fm">Formulas</option><option value="pyq">PYQ Zone</option><option value="todo">Tasks</option><option value="focus">Focus</option><option value="an">Analytics</option><option value="rw">Achievements</option><option value="lb">Leaderboard</option><option value="help">Help</option><option value="about">About</option></select></div>
       </div>
     </section>
 
@@ -5915,7 +5947,7 @@ const BADGES=[
  {id:"pyq20",ic:"target",n:"PYQ Hunter",d:"Solve 20 PYQ MCQs"},
  {id:"all",ic:"trophy",n:"Board Ready",d:"100% readiness"}
 ];
-const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Rewards"],["lb","crown","Leaderboard"]];
+const NAV=[["home","grid","Overview"],["syl","list","Syllabus"],["fc","cards","Flashcards"],["fm","sigma2","Formulas"],["pyq","target","PYQ Zone"],["todo","check","Tasks"],["focus","clock","Focus"],["an","chart","Analytics"],["rw","trophy","Achievements"],["lb","crown","Leaderboard"]];
 const NAV_ACCT=[["profile","users","Profile"],["settings","shield","Settings"]];
 /* v51 · Help + About live in their own group pinned to the very bottom of the rail */
 const NAV_MORE=[["help","help","Help"],["about","info","About"],["support","shield","Support"]];
@@ -7578,7 +7610,13 @@ function todos(){
  }).join("");
  $$("#tdList input").forEach(function(c){c.onchange=function(){
   const i=+c.dataset.i;S.todos[i].done=c.checked;
-  if(c.checked){touchDay();S.stats.tasks++;const tv=S.todos[i].pri==="High"?XP.task_high:(S.todos[i].pri==="Low"?XP.task_low:XP.task_med);xpAward("task|"+i+"|"+S.todos[i].text,c.closest(".td"),tv);quest("tasks",1);
+  if(c.checked){touchDay();S.stats.tasks++;const tv=S.todos[i].pri==="High"?XP.task_high:(S.todos[i].pri==="Low"?XP.task_low:XP.task_med);/* v75 FIX: key the award by the task TEXT (stable), not the array index.
+       Index-keyed awards collided after any add/remove/reorder, so a
+       genuinely new task could be silently treated as already-paid. */
+   const gained=xpAward("task|"+S.todos[i].text,c.closest(".td"),tv);
+   if(!gained)toast("Task done — XP for this one was already banked today","check");
+   else toast("Task done · +"+gained+" XP","check");
+   quest("tasks",1);
    }
   save();todos();hud();
  }});
@@ -7684,7 +7722,7 @@ $("#fsBtn").onclick=function(){
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#tcard").classList.remove("fs")});
 document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)$("#tcard").classList.remove("fs")});
 
-/* ===== REWARDS + RANK LADDER ===== */
+/* ===== ACHIEVEMENTS + RANK LADDER ===== */
 function renderRewards(){
  const L=lvOf(S.xp),a=need(L),b=need(L+1),f=(S.xp-a)/(b-a)*100;
  $("#rLv").textContent=L;
@@ -8103,7 +8141,7 @@ window.fcRestore=window.fcRestore||function(){try{if(window.fcInit)window.fcInit
  });
  function shortcutSheet(){
   const rows=[
-   ["1 – 9","Jump to a view (Overview → Rewards)"],
+   ["1 – 9","Jump to a view (Overview → Achievements)"],
    ["T","Go to Tasks and start typing"],
    ["\\","Collapse / expand the left rail (or just press any key outside a field)"],
    ["?","This shortcut sheet"],
@@ -8847,6 +8885,12 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   if(!this.user){return}
   /* durable first: queue the whole state as an upsert */
   try{Queue.put("users",this.uid,{__state:1},'merge')}catch(e){}
+  /* v75 FIX: the leaderboard row was only ever written on sign-in and on
+     explicit opt-in/nickname changes, so XP earned during a session never
+     reached the board. publish() is fingerprint-guarded, so calling it here
+     costs nothing when nothing changed and queues one board upsert when it
+     did. Wrapped so a board failure can never block a local save. */
+  try{this.publish()}catch(e){}
   this._armWindow();
  },
 
@@ -12242,7 +12286,10 @@ window.planRolloverCheck=planRolloverCheck;
 function decoratePlan(){
  var head=document.getElementById("planHead");
  var box=document.getElementById("planList");
- if(head&&!head.querySelector(".planreset")){
+ /* v75 · the "Reset today" button was removed by request. The plan still
+    rolls over automatically at midnight (planRolloverCheck), so the manual
+    control is no longer needed. */
+ if(false&&head&&!head.querySelector(".planreset")){
   var b=document.createElement("button");
   b.type="button";b.className="planreset";b.id="planReset";
   b.title="Clear today's plan and rebuild it";
@@ -13559,6 +13606,45 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
     .observe(document.body,{attributes:true,attributeFilter:["class"]});
   }
  }catch(e){}
+})();
+</script>
+
+<script id="kognis-lvchip-wire">
+/* ===== v75 · LEVEL CHIP -> ACHIEVEMENTS ================================
+   Opens the Achievements view (the rank/badge page). If it is already the
+   active view the click scrolls to the top instead, so the control always
+   does something visible. Guarded so a missing setView can never throw. */
+(function(){
+ function open(){
+  try{
+   var cur=(window.S&&S.view)||"home";
+   if(cur==="rw"){
+    try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}
+    return;
+   }
+   if(window.setView)setView("rw");
+   else{
+    /* last-resort fallback: toggle the view classes directly */
+    var all=document.querySelectorAll(".view");
+    for(var i=0;i<all.length;i++)all[i].classList.add("hidden");
+    var t=document.getElementById("v-rw");if(t)t.classList.remove("hidden");
+    var nb=document.querySelectorAll("#nav .nb");
+    for(var j=0;j<nb.length;j++)nb[j].classList.toggle("on",nb[j].dataset.v==="rw");
+   }
+   try{window.voltBubble&&voltBubble("Your rank, badges and streak.","trophy")}catch(e){}
+  }catch(e){}
+ }
+ function wire(){
+  var b=document.getElementById("lvChip");
+  if(!b||b._lvwired)return;
+  b._lvwired=1;
+  b.onclick=open;
+  b.setAttribute("aria-label","Open Achievements \u2014 level, rank and badges");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);
+ else wire();
+ window.addEventListener("load",wire);
+ setTimeout(wire,400);setTimeout(wire,1200);
 })();
 </script>
 </body>
