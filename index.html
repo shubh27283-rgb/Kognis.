@@ -4890,7 +4890,7 @@ body.railopen #railScrim{pointer-events:auto!important}
 
 <style id="kognis-v74-blockfix">
 /* ===== v74 · INPUT-BLOCKER FIX (verified in headless Chromium) ==========
-   Reproduced defect: with a stale `railopen` class on <body>, #railScrim
+   Reproduced defect: with a stale `railopen` class on `<body>`, #railScrim
    became a full-viewport (390x844) pointer-events:auto layer at z-44.
    elementFromPoint() at the centre returned the scrim itself and a real
    click on a nav button timed out — every tap/swipe was swallowed while the
@@ -4954,6 +4954,7 @@ body.locked #ov .md{pointer-events:none!important}
   display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
+<style id="kognis-v75-lvchip">
 /* ===== v75 · HEADER LEVEL CHIP IS A BUTTON ==============================
    The level ring + XP pill in the header now opens the Achievements view.
    It sits immediately beside the streak chip, so the two read as one cluster
@@ -4983,6 +4984,150 @@ button.chip.lv .tx{pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   button.chip.lv,button.chip.lv:hover{transition:none!important;transform:none!important}
 }
+</style>
+
+<style id="kognis-v65">
+/* ==========================================================================
+   v65 · AUTH GATE — SCROLLABLE + HUMAN SUPPORT ON EVERY SUPPORT SURFACE
+   --------------------------------------------------------------------------
+   DEFECT (measured on a 390x844 phone render):
+     The sign-in card grew past the viewport once the troubleshooting panel
+     was expanded. `.gate` is `display:grid;place-items:center` with no
+     scroll container and `.gcard` had no max-height, so the card's top and
+     bottom were clipped by the viewport and the "Need a human?" block at
+     the end of the panel was unreachable — the panel was not scrollable.
+
+   FIX:
+     1. `.gate` scrolls (it is the backdrop) and `.gcard` is capped to the
+        viewport with its own scrollbar, so every control inside the card is
+        reachable on any screen height.
+     2. A "Need a human?" block is now the FIRST thing inside every support
+        surface — the gate panel, the Help view, the About view and the
+        Support modal — so the escape hatch is never buried under text.
+     3. `.kst-*` (the Anubhav support-duty note) is reused for the block, so
+        it themes with every palette automatically.
+   ========================================================================== */
+.gate{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ align-content:center}
+.gcard{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.gcard::-webkit-scrollbar{width:8px}
+.gcard::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
+@supports not (height:100dvh){.gcard{max-height:calc(100vh - 36px)}}
+@media(max-width:620px){
+ /* v65b · the card must STILL be capped and scrollable on a phone. The previous pass set max-height:none here, which let the card grow past the viewport again and pushed the last controls out of reach. It is now capped to the viewport with its own scrollbar, and the backdrop scrolls as a second safety net. */
+ .gate{padding:10px;align-items:start;align-content:start}
+ .gcard{max-height:calc(100dvh - 20px);margin:0 auto}
+}
+@supports not (height:100dvh){@media(max-width:620px){.gcard{max-height:calc(100vh - 20px)}}}
+/* v65b · FIX: the nested scroll cap on the expanded body made the last
+   control unreachable. Measured at 390x844: with max-height:52vh the body
+   became its own scroll region, so the outer card's scrollHeight did not
+   include the panel contents and .gsup-ig sat ~800px below the card bottom
+   even at maxScroll. The body now flows into the card's single scroll
+   container instead of creating a second one. */
+.gsup-b{max-height:none;overflow:visible}
+@media(max-width:620px){.gsup.open .gsup-b{max-height:none;overflow:visible;padding-right:0}}
+
+/* ---- v65 · "NEED A HUMAN?" — one block, every support surface ---- */
+.needHuman{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-radius:13px;
+ margin:0 0 14px;font-size:12.5px;line-height:1.6;color:var(--muted);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--a) 10%,var(--soft)),
+            color-mix(in srgb,var(--a2) 10%,var(--soft)));
+ border:1px solid color-mix(in srgb,var(--a) 32%,var(--border));
+ animation:nhIn .4s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
+@keyframes nhIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.needHuman .nh-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+ color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));
+ box-shadow:0 5px 15px color-mix(in srgb,var(--a) 30%,transparent)}
+.needHuman .nh-ic svg{width:17px;height:17px}
+.needHuman .nh-tx{min-width:0;flex:1}
+.needHuman .nh-tx b{display:block;font-family:var(--font-d,var(--fd));font-size:13px;font-weight:800;
+ color:var(--ink-1,var(--text));margin-bottom:3px;letter-spacing:-.01em}
+.needHuman .nh-tx span{display:block}
+.needHuman .nh-act{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.needHuman .nh-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+ font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--border);
+ background:var(--surface-1,var(--surface));color:var(--ink-1,var(--text));transition:var(--t-fast,.16s)}
+.needHuman .nh-btn:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
+.needHuman .nh-btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border-color:transparent}
+.needHuman .nh-btn.ig:hover{color:#fff;box-shadow:0 8px 20px rgba(221,42,123,.32)}
+.needHuman .nh-btn svg{width:13px;height:13px}
+.needHuman .nh-badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.07em;
+ text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--a);
+ background:color-mix(in srgb,var(--a) 13%,transparent);
+ border:1px solid color-mix(in srgb,var(--a) 34%,transparent)}
+@media(max-width:620px){
+ .needHuman{padding:12px;gap:10px}
+ .needHuman .nh-act{width:100%}
+ .needHuman .nh-btn{flex:1 1 auto;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.needHuman{animation:none!important}}
+html.gpu-lite .needHuman{animation:none!important}
+
+/* ==========================================================================
+   v65 · SILENT ERROR HANDLING
+   --------------------------------------------------------------------------
+   Firebase / network / Firestore failures are an operator concern, not a
+   student concern. Everything below hides raw diagnostics from the UI while
+   keeping them available on `window.KognisDiag` for support.
+     * AuthUI.fail()  -> friendly sentence, never a code or a stack
+     * the origin / domain / provider detail is moved behind the panel
+     * toasts are scrubbed of firebase jargon
+   ========================================================================== */
+.gmsg.bad{color:var(--err,#dc2626);font-weight:600}
+.gmsg.soft{color:var(--muted);font-weight:500}
+/* the technical detail row is only shown when the student asks for it */
+.gsup-tech{display:none;margin-top:10px;padding:10px 12px;border-radius:11px;
+ background:var(--surface-1,var(--surface));border:1px dashed var(--border);
+ font-family:var(--font-m,var(--fm));font-size:11px;line-height:1.6;color:var(--muted);
+ word-break:break-word;white-space:pre-wrap}
+.gsup-tech.on{display:block}
+</style>
+
+<style id="kognis-v75-rank-center">
+/* ==========================================================================
+   v75 · PROGRESS & RANK — CENTRED RING BLOCK
+   --------------------------------------------------------------------------
+   The ring + level card sat as a left-aligned flex row inside .lvl, so on a
+   wide card the whole cluster hugged the left edge and the card read as
+   off-centre — the same defect that was previously fixed on the Board
+   Readiness card. This block applies the same treatment here.
+
+   The ring and the level card are now ONE centred group with a bounded
+   width, so they stay optically centred at every viewport without the ring
+   detaching from the text beside it.
+   ========================================================================== */
+#rankCard .lvl{
+  display:flex;
+  align-items:center;
+  justify-content:center;      /* centre the whole cluster horizontally */
+  gap:clamp(18px,3vw,34px);
+  flex-wrap:wrap;
+  max-width:720px;             /* bounded so it centres against the card, */
+  margin-left:auto;            /* not against the viewport               */
+  margin-right:auto;
+  width:100%;
+}
+#rankCard .ring{margin:0 auto;flex:0 0 auto}
+#rankCard .lvcard{
+  flex:0 1 360px;
+  min-width:230px;
+  max-width:400px;
+  margin:0 auto;
+}
+/* the progress bar and its scale labels stay inside the same centred column */
+#rankCard .lvcard .bar,
+#rankCard .lvcard .mks{max-width:100%}
+/* stack on narrow screens, still centred */
+@media(max-width:900px){
+  #rankCard .lvl{flex-direction:column;gap:16px}
+  #rankCard .lvcard{flex:1 1 auto;max-width:none;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #rankCard .lvl{transition:none!important}
+}
+</style>
 </head>
 <body data-theme="light" data-p="indigo">
 
@@ -5264,7 +5409,7 @@ button.chip.lv .tx{pointer-events:none}
 </section>
 
 <section id="v-rw" class="view hidden">
-  <div class="card">
+  <div class="card" id="rankCard">
     <h2 id="h-lv">Progress &amp; rank</h2>
     <div class="lvl">
       <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="rRing" cx="60" cy="60" r="52" fill="none" stroke="url(#gR)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s"/><defs><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><div class="ctr"><b id="rLv">1</b><span>level</span></div></div>
@@ -13649,104 +13794,6 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
 </script>
 </body>
 
-<style id="kognis-v65">
-/* ==========================================================================
-   v65 · AUTH GATE — SCROLLABLE + HUMAN SUPPORT ON EVERY SUPPORT SURFACE
-   --------------------------------------------------------------------------
-   DEFECT (measured on a 390x844 phone render):
-     The sign-in card grew past the viewport once the troubleshooting panel
-     was expanded. `.gate` is `display:grid;place-items:center` with no
-     scroll container and `.gcard` had no max-height, so the card's top and
-     bottom were clipped by the viewport and the "Need a human?" block at
-     the end of the panel was unreachable — the panel was not scrollable.
-
-   FIX:
-     1. `.gate` scrolls (it is the backdrop) and `.gcard` is capped to the
-        viewport with its own scrollbar, so every control inside the card is
-        reachable on any screen height.
-     2. A "Need a human?" block is now the FIRST thing inside every support
-        surface — the gate panel, the Help view, the About view and the
-        Support modal — so the escape hatch is never buried under text.
-     3. `.kst-*` (the Anubhav support-duty note) is reused for the block, so
-        it themes with every palette automatically.
-   ========================================================================== */
-.gate{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
- align-content:center}
-.gcard{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;
- -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
-.gcard::-webkit-scrollbar{width:8px}
-.gcard::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
-@supports not (height:100dvh){.gcard{max-height:calc(100vh - 36px)}}
-@media(max-width:620px){
- /* v65b · the card must STILL be capped and scrollable on a phone. The previous pass set max-height:none here, which let the card grow past the viewport again and pushed the last controls out of reach. It is now capped to the viewport with its own scrollbar, and the backdrop scrolls as a second safety net. */
- .gate{padding:10px;align-items:start;align-content:start}
- .gcard{max-height:calc(100dvh - 20px);margin:0 auto}
-}
-@supports not (height:100dvh){@media(max-width:620px){.gcard{max-height:calc(100vh - 20px)}}}
-/* v65b · FIX: the nested scroll cap on the expanded body made the last
-   control unreachable. Measured at 390x844: with max-height:52vh the body
-   became its own scroll region, so the outer card's scrollHeight did not
-   include the panel contents and .gsup-ig sat ~800px below the card bottom
-   even at maxScroll. The body now flows into the card's single scroll
-   container instead of creating a second one. */
-.gsup-b{max-height:none;overflow:visible}
-@media(max-width:620px){.gsup.open .gsup-b{max-height:none;overflow:visible;padding-right:0}}
-
-/* ---- v65 · "NEED A HUMAN?" — one block, every support surface ---- */
-.needHuman{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-radius:13px;
- margin:0 0 14px;font-size:12.5px;line-height:1.6;color:var(--muted);
- background:linear-gradient(135deg,color-mix(in srgb,var(--a) 10%,var(--soft)),
-            color-mix(in srgb,var(--a2) 10%,var(--soft)));
- border:1px solid color-mix(in srgb,var(--a) 32%,var(--border));
- animation:nhIn .4s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
-@keyframes nhIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.needHuman .nh-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
- color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));
- box-shadow:0 5px 15px color-mix(in srgb,var(--a) 30%,transparent)}
-.needHuman .nh-ic svg{width:17px;height:17px}
-.needHuman .nh-tx{min-width:0;flex:1}
-.needHuman .nh-tx b{display:block;font-family:var(--font-d,var(--fd));font-size:13px;font-weight:800;
- color:var(--ink-1,var(--text));margin-bottom:3px;letter-spacing:-.01em}
-.needHuman .nh-tx span{display:block}
-.needHuman .nh-act{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.needHuman .nh-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
- font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--border);
- background:var(--surface-1,var(--surface));color:var(--ink-1,var(--text));transition:var(--t-fast,.16s)}
-.needHuman .nh-btn:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
-.needHuman .nh-btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border-color:transparent}
-.needHuman .nh-btn.ig:hover{color:#fff;box-shadow:0 8px 20px rgba(221,42,123,.32)}
-.needHuman .nh-btn svg{width:13px;height:13px}
-.needHuman .nh-badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.07em;
- text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--a);
- background:color-mix(in srgb,var(--a) 13%,transparent);
- border:1px solid color-mix(in srgb,var(--a) 34%,transparent)}
-@media(max-width:620px){
- .needHuman{padding:12px;gap:10px}
- .needHuman .nh-act{width:100%}
- .needHuman .nh-btn{flex:1 1 auto;justify-content:center}
-}
-@media(prefers-reduced-motion:reduce){.needHuman{animation:none!important}}
-html.gpu-lite .needHuman{animation:none!important}
-
-/* ==========================================================================
-   v65 · SILENT ERROR HANDLING
-   --------------------------------------------------------------------------
-   Firebase / network / Firestore failures are an operator concern, not a
-   student concern. Everything below hides raw diagnostics from the UI while
-   keeping them available on `window.KognisDiag` for support.
-     * AuthUI.fail()  -> friendly sentence, never a code or a stack
-     * the origin / domain / provider detail is moved behind the panel
-     * toasts are scrubbed of firebase jargon
-   ========================================================================== */
-.gmsg.bad{color:var(--err,#dc2626);font-weight:600}
-.gmsg.soft{color:var(--muted);font-weight:500}
-/* the technical detail row is only shown when the student asks for it */
-.gsup-tech{display:none;margin-top:10px;padding:10px 12px;border-radius:11px;
- background:var(--surface-1,var(--surface));border:1px dashed var(--border);
- font-family:var(--font-m,var(--fm));font-size:11px;line-height:1.6;color:var(--muted);
- word-break:break-word;white-space:pre-wrap}
-.gsup-tech.on{display:block}
-</style>
 
 <script id="kognis-v65-wire">
 /* ==========================================================================
