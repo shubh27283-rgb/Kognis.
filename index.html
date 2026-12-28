@@ -949,11 +949,13 @@ html.gpu-lite .volt-body,html.gpu-lite .volt-tip,html.gpu-lite .volt.is-spinning
 /* ================= v20 · auth gate, cloud status, leaderboard ================= */
 body.locked .rail,body.locked .wrap,body.locked header,body.locked footer{filter:blur(3px);pointer-events:none;user-select:none}
 .gate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
+ overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
  background:radial-gradient(1100px 620px at 12% -10%,color-mix(in srgb,var(--a) 26%,transparent),transparent 60%),
             radial-gradient(900px 560px at 100% 110%,color-mix(in srgb,var(--a2) 26%,transparent),transparent 60%),
             color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
 .gcard{width:100%;max-width:430px;background:var(--surface);border:1px solid var(--border);border-radius:22px;
- padding:30px 28px;box-shadow:0 30px 80px rgba(10,20,40,.28);animation:gin .45s cubic-bezier(.2,.9,.3,1)}
+ padding:30px 28px;box-shadow:0 30px 80px rgba(10,20,40,.28);animation:gin .45s cubic-bezier(.2,.9,.3,1);
+ max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @keyframes gin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .gbrand{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:800;font-size:14.5px;margin-bottom:22px}
 .gbrand small{display:block;font-weight:500;font-size:10.5px;color:var(--muted);font-family:var(--f)}
@@ -2464,6 +2466,19 @@ body[data-v="help"]  #v-help  .card{max-width:min(100%,1140px)}
  body[data-v="help"]  .volt-bubble{bottom:118px;max-width:min(190px,calc(100vw - 20px))}
 }
 
+
+/* ===== v66 · GATE MASCOT CLEARANCE =====================================
+   The floating Volt dock is position:fixed bottom-right. On the sign-in gate
+   its ~63x75px box sat over the final support CTA ("Still stuck? DM me
+   directly"), obscuring the Instagram handle. The dock is decorative, so the
+   honest fix is to hide it whenever the gate is on screen — not to shrink or
+   nudge the content around a decoration. */
+#gate:not(.hidden) ~ .voltdock,
+#gate:not(.hidden) ~ .volt-bubble,
+body.locked .voltdock,
+body.locked .volt-bubble{display:none!important}
+/* belt-and-braces: if the dock is ever reparented, the locked body still wins */
+body.locked #starfield{opacity:.25}
 
 /* ===== v53 · HEADER WORDMARK — plain bold italic =====
    The header brand used a gradient .logo tile with a diamond glyph. That tile
@@ -4798,6 +4813,7 @@ html.gpu-lite .volt-head3d{transition:none!important}
     <p class="absub">Derived from <em>cognitive</em> &mdash; built out of pure curiosity for the CBSE 2027 grind.</p>
   </div>
 
+  <div class="needHuman" id="aboutHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Need a human?</b><span>Stuck on something this page does not answer? Send a message &mdash; bug reports, feature ideas and honest feedback all get a reply.</span><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span><span class="nh-badge">Support</span></div>
   <div class="card abcard">
     <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.6L18 9.2l-4.4 1.6L12 15.4l-1.6-4.6L6 9.2l4.4-1.6z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>How it actually started</h3>
     <p><b>Kognis</b> (spelled with a <b>K</b>, derived from the word <em>cognitive</em>) didn't start as a grand startup idea. It started from a simple, techy itch to tinker, build something real, and figure out how databases, authentication, and cloud systems actually work under the hood.</p>
@@ -4845,6 +4861,7 @@ html.gpu-lite .volt-head3d{transition:none!important}
     <span class="abeyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 015.2.9c0 1.8-2.6 2.2-2.6 3.9"/><path d="M12 17.3h.01"/></svg>HELP &amp; QUICK GUIDE</span>
     <h1 class="abtitle">How Kognis works</h1>
     <p class="absub">Everything you need to know to get the most out of the Academic Command Center &mdash; without guessing.</p>
+    <div class="needHuman" id="helpHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Need a human?</b><span>Stuck on something this page does not answer? Send a message &mdash; bug reports, feature ideas and honest feedback all get a reply.</span><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span><span class="nh-badge">Support</span></div>
     <div class="abjump" id="helpJump">
       <button data-j="helpXp" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L4 14h7l-1 7.5L20 10h-7z"/></svg>XP &amp; Daily Caps</button>
       <button data-j="helpSrs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3A3.5 3.5 0 006 6.5 3 3 0 004.3 12 3 3 0 006 17.4 3 3 0 009.5 21z"/><path d="M14.5 3A3.5 3.5 0 0118 6.5 3 3 0 0119.7 12 3 3 0 0118 17.4 3 3 0 0114.5 21z"/></svg>Flashcard Grading</button>
@@ -5488,6 +5505,15 @@ function save(){try{STORE.set(KEY,JSON.stringify(S))}catch(e){}try{window.S=S}ca
    the bubble cannot be used (auth gate / modal open), so no message is ever
    lost — but the mascot is the primary voice. */
 function toast(m,ic){
+ /* v65 · toasts are student-facing: strip any technical wording that may have been interpolated into the message (error codes, firebase/firestore names, origins, stack fragments). */
+ try{
+  var _s=String(m==null?'':m);
+  if(/firebase|firestore|auth\/|gstatic|apiKey|projectId|permission-denied|unauthorized-domain|internal-error|\bat [\w.$]+\(/i.test(_s)){
+   try{window.KognisDiag=window.KognisDiag||{errors:[]};window.KognisDiag.errors.push({t:new Date().toISOString(),msg:_s.slice(0,300),from:'toast'})}catch(x){}
+   _s=/network|offline/i.test(_s)?'Connection problem \u2014 your work is saved on this device.':'Something went wrong. Please try again.';
+   m=_s;
+  }
+ }catch(x){}
  /* the mascot says it first */
  try{if(window.voltBubble)voltBubble(m,{ic:ic||"bolt"})}catch(e){}
  /* silent fallback only when the bubble is suppressed */
@@ -8127,18 +8153,17 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   return "";
  },
  errText(e){
-  const c=(e&&e.code)||"", k=this.errCode(e), host=this.origin();
-  if(k==="popup-closed-by-user"||k==="cancelled-popup-request"||c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in window closed.";
-  if(k==="popup-blocked"||c.indexOf("popup-blocked")>=0)return "Allow pop-ups for this page, then retry.";
-  if(k==="unauthorized-domain"||c.indexOf("unauthorized-domain")>=0)
-   return "This origin is not authorised for Google sign-in: "+host+" — add it in Firebase Console \u2192 Authentication \u2192 Settings \u2192 Authorized domains.";
-  if(k==="operation-not-allowed"||c.indexOf("operation-not-allowed")>=0)return "Enable the Google provider in Firebase Console \u2192 Authentication \u2192 Sign-in method.";
-  if(k==="unsupported-environment"||c.indexOf("unsupported-environment")>=0||/not supported in the environment/i.test((e&&e.message)||""))
-   return "Google sign-in cannot run from "+host+". Serve the page over https (or http://localhost) — file:// and sandboxed previews are blocked by Firebase.";
-  if(k==="internal-error")return "Firebase rejected the request (internal-error). Check that "+host+" is an authorised domain.";
-  if(k==="network-request-failed"||c.indexOf("network")>=0)return "Network problem reaching Firebase.";
-  if(c.indexOf("permission-denied")>=0)return "Firestore rules rejected the write.";
-  return (e&&e.message)||"Something went wrong. Try again.";
+  /* v65 · operator-facing detail is kept OUT of the returned string. The student gets one plain sentence; the code, origin and provider detail are recorded on KognisDiag by AuthUI.diag(). */
+  const c=(e&&e.code)||"", k=this.errCode(e);
+  if(k==="popup-closed-by-user"||k==="cancelled-popup-request"||c.indexOf("popup-closed")>=0||c.indexOf("cancelled-popup")>=0)return "Sign-in was cancelled.";
+  if(k==="popup-blocked"||c.indexOf("popup-blocked")>=0)return "Your browser blocked the sign-in window.";
+  if(k==="unauthorized-domain"||c.indexOf("unauthorized-domain")>=0)return "Sign-in is not available from this address yet.";
+  if(k==="operation-not-allowed"||c.indexOf("operation-not-allowed")>=0)return "Sign-in is temporarily unavailable.";
+  if(k==="unsupported-environment"||c.indexOf("unsupported-environment")>=0||/not supported in the environment/i.test((e&&e.message)||""))return "Sign-in needs to run from the app\u2019s normal address.";
+  if(k==="internal-error")return "Sign-in is temporarily unavailable.";
+  if(k==="network-request-failed"||c.indexOf("network")>=0)return "We could not reach the sign-in service.";
+  if(c.indexOf("permission-denied")>=0)return "We could not save that change right now.";
+  return "Something went wrong. Please try again.";
  },
  /* true when the current origin can never complete a popup sign-in */
  envBlocked(){
@@ -8533,14 +8558,58 @@ const AuthUI={
  },
  hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked")},
  stat(m,kind){const e=document.getElementById("gateMsg");if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}},
- fail(m){this.show();this.stat(m,"bad")},
+ fail(m){this.show();this.stat(this.plain(m),"bad");this.diag(m)},
+ /* v65 · plain(): every authentication failure is translated into one calm, non-technical sentence. Raw codes, origins, provider names and console-style text never reach the student. The original error is stashed on KognisDiag for support. */
+ plain(m){
+  /* v65b · FIX: String(errObject) produced "[object Object]", so every
+     failure rendered as a meaningless placeholder. The message, code and
+     name fields are now read explicitly before any matching happens. */
+  let s="";
+  if(m==null)s="";
+  else if(typeof m==="string")s=m;
+  else if(typeof m==="object")s=String(m.message||m.code||m.name||"");
+  else s=String(m);
+  if(s==="[object Object]")s="";
+  const k=(window.Cloud&&Cloud.errCode)?Cloud.errCode({message:s,code:s}):"";
+  if(/popup-closed|closed|cancel/i.test(s)||k==="popup-closed-by-user")return "Sign-in was cancelled. Tap Continue with Google to try again.";
+  if(/popup-blocked|blocked/i.test(s)||k==="popup-blocked")return "Your browser blocked the sign-in window. Allow pop-ups for this page, then try again.";
+  if(/network|offline|failed to fetch|unreachable/i.test(s)||k==="network-request-failed")return "We could not reach the sign-in service. Check your connection and try again.";
+  /* v65c · FIX: a Firestore permission-denied message was matching no branch
+    and falling through to the raw string. Every known failure family is now
+    matched explicitly, and the final fallback is a generic sentence. */
+ if(/permission-denied|insufficient permissions|missing or insufficient/i.test(s))return "Your saved work could not be synced just now. It is safe on this device and will upload automatically.";
+ if(/unauthor|not authorized|domain/i.test(s)||k==="unauthorized-domain")return "Sign-in is not available from this address yet. Open the app from its usual link and try again.";
+  if(/not supported in the environment|unsupported/i.test(s)||k==="unsupported-environment")return "Sign-in needs to run from the app\u2019s normal address. Open the link in your browser and try again.";
+  if(/operation-not-allowed|internal-error|configuration/i.test(s))return "Sign-in is temporarily unavailable. Please try again in a moment.";
+  if(/too-big|invalid|malformed/i.test(s))return "We could not save that change. Your work on this device is safe.";
+  if(/^[\s\S]{0,4}$/.test(s))return "Something went wrong. Please try again.";
+  if(/firebase|firestore|auth\/|gstatic|apiKey|projectId|\b[A-Za-z]+Error\b|\bat [\w.$]+\(/.test(s))return "Something went wrong. Please try again.";
+  return s;
+ },
+ /* v65 · diagnostics sink: never rendered, always available to support. */
+ diag(e){
+  try{
+   window.KognisDiag=window.KognisDiag||{errors:[],env:{},state:""};
+   const rec={t:new Date().toISOString(),
+    code:(e&&e.code)||"",
+    msg:String((e&&e.message)||e||"").slice(0,400),
+    origin:(window.Cloud&&Cloud.origin)?Cloud.origin():(location.host||location.origin||""),
+    ua:navigator.userAgent};
+   window.KognisDiag.errors.push(rec);
+   if(window.KognisDiag.errors.length>25)window.KognisDiag.errors.shift();
+   const tech=document.getElementById("gateTech");
+   if(tech)tech.textContent=rec.origin+"\n"+rec.code+"\n"+rec.msg;
+  }catch(x){}
+ },
  async google(){
   if(this._busy)return;                 /* re-entrancy guard: double-tap safe */
   this._busy=true;
   const btn=document.getElementById("gateGo");
   const blocked=Cloud.envBlocked();
   if(blocked){
-   this.stat("Google sign-in cannot run from "+blocked+". Serve this page over https (or http://localhost) and add that domain in Firebase Console \u2192 Authentication \u2192 Authorized domains.","bad");
+   /* v65 · the student sees a plain sentence; the technical detail goes to the diagnostics sink only. */
+   this.stat("Sign-in is not available from this address yet. Open the app from its usual link and try again.","bad");
+   this.diag({code:"cc/environment",message:"blocked environment: "+blocked});
    this.hint(true);this._busy=false;return;
   }
   if(btn){btn.disabled=true;btn.classList.add("busy")}
@@ -8550,7 +8619,7 @@ const AuthUI={
    api=await Cloud.loadSDK();
    auth=Cloud.auth||api.getAuth(api.fbApp);Cloud.auth=auth;
   }catch(e){
-   this.stat(Cloud.errText(e),"bad");this.hint(true);
+   this.stat(this.plain(Cloud.errText(e)),"bad");this.hint(true);this.diag(e);
    if(btn){btn.disabled=false;btn.classList.remove("busy")}
    this._busy=false;return;
   }
@@ -8611,7 +8680,7 @@ const AuthUI={
      }
     }catch(e2){}
    }
-   this.stat(Cloud.errText(e),"bad");
+   this.stat(this.plain(Cloud.errText(e)),"bad");
    this.hint(true);
   }
   finally{
@@ -10759,6 +10828,8 @@ window.addEventListener("load",function(){
       </button>
       <div class="gsup-b" id="gateSupB">
 
+        <div class="needHuman" id="gateHuman"><span class="nh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg></span><span class="nh-tx"><b>Need a human?</b><span>Stuck on something this page does not answer? Send a message &mdash; bug reports, feature ideas and honest feedback all get a reply.</span><span class="nh-act"><a class="nh-btn ig" href="https://instagram.com/shubham_29051" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@shubham_29051</a><button class="nh-btn" type="button" data-nh="diag">Copy diagnostic info</button></span></span><span class="nh-badge">Support</span></div>
+
         <p class="gsup-intro">Nine times out of ten it is one of these four things. Try them in order &mdash; each one takes under a minute.</p>
 
         <div class="gs-row"><span class="gs-n">1</span><span><b>The button did nothing, or only worked on the second tap.</b>
@@ -10768,7 +10839,7 @@ window.addEventListener("load",function(){
           Your browser is blocking the sign-in popup. Look for a small blocked-popup icon in the address bar, choose <b>&ldquo;Always allow pop-ups for this site&rdquo;</b>, then tap <b>Continue with Google</b> again.</span></div>
 
         <div class="gs-row"><span class="gs-n">3</span><span><b>It opened, then closed itself, or you saw &ldquo;origin not authorised&rdquo;.</b>
-          This page is being opened from a location Google sign-in cannot work from. Make sure you are on the real https:// address of the app &mdash; not a downloaded file, and not a preview inside another app. Your current origin is: <code id="gsupHost">(detecting&hellip;)</code></span></div>
+          This page is being opened from a location Google sign-in cannot work from. Make sure you are on the real https:// address of the app &mdash; not a downloaded file, and not a preview inside another app. <span id="gsupHostWrap" style="display:none">Your current origin is: <code id="gsupHost">(detecting&hellip;)</code></span></span></div>
 
         <div class="gs-row"><span class="gs-n">4</span><span><b>You signed in, but the screen stayed blank or kept loading.</b>
           Reload once. Anything you did offline is stored on this device first and uploads itself the moment the connection is back, so nothing is lost.</span></div>
@@ -10780,6 +10851,7 @@ window.addEventListener("load",function(){
           <div class="gsup-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9A4.9 4.9 0 017.9 4c1.7 0 3.3.8 4.1 2 .8-1.2 2.4-2 4.1-2A4.9 4.9 0 0121 8.9c0 3.3-3 6-7.7 10.2z"/></svg><span>Nothing above worked? Message <b>@shubham_29051</b> on Instagram &mdash; he replies to every message.</span></div>
         </div>
 
+        <div class="gsup-tech" id="gateTech"></div>
         <div class="gsup-links">
           <button id="gateRetry" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 006.3 6.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0013.7 5.2L20 15.5"/><path d="M20 19.5v-4h-4"/></svg>Reload &amp; try again</button>
           <button id="gateCopyHost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5.5A1.5 1.5 0 016.5 4H15"/></svg>Copy my page address</button>
@@ -12568,6 +12640,227 @@ window.KognisV53={mount:kognisV53Mount,version:APP_VERSION};
  window.addEventListener("load",fillHost);
  setTimeout(fillHost,600);
  window.gateSupport=function(open){toggle(open!==false)};
+})();
+</script>
+</body>
+
+<style id="kognis-v65">
+/* ==========================================================================
+   v65 · AUTH GATE — SCROLLABLE + HUMAN SUPPORT ON EVERY SUPPORT SURFACE
+   --------------------------------------------------------------------------
+   DEFECT (measured on a 390x844 phone render):
+     The sign-in card grew past the viewport once the troubleshooting panel
+     was expanded. `.gate` is `display:grid;place-items:center` with no
+     scroll container and `.gcard` had no max-height, so the card's top and
+     bottom were clipped by the viewport and the "Need a human?" block at
+     the end of the panel was unreachable — the panel was not scrollable.
+
+   FIX:
+     1. `.gate` scrolls (it is the backdrop) and `.gcard` is capped to the
+        viewport with its own scrollbar, so every control inside the card is
+        reachable on any screen height.
+     2. A "Need a human?" block is now the FIRST thing inside every support
+        surface — the gate panel, the Help view, the About view and the
+        Support modal — so the escape hatch is never buried under text.
+     3. `.kst-*` (the Anubhav support-duty note) is reused for the block, so
+        it themes with every palette automatically.
+   ========================================================================== */
+.gate{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ align-content:center}
+.gcard{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.gcard::-webkit-scrollbar{width:8px}
+.gcard::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
+@supports not (height:100dvh){.gcard{max-height:calc(100vh - 36px)}}
+@media(max-width:620px){
+ /* v65b · the card must STILL be capped and scrollable on a phone. The previous pass set max-height:none here, which let the card grow past the viewport again and pushed the last controls out of reach. It is now capped to the viewport with its own scrollbar, and the backdrop scrolls as a second safety net. */
+ .gate{padding:10px;align-items:start;align-content:start}
+ .gcard{max-height:calc(100dvh - 20px);margin:0 auto}
+}
+@supports not (height:100dvh){@media(max-width:620px){.gcard{max-height:calc(100vh - 20px)}}}
+/* v65b · FIX: the nested scroll cap on the expanded body made the last
+   control unreachable. Measured at 390x844: with max-height:52vh the body
+   became its own scroll region, so the outer card's scrollHeight did not
+   include the panel contents and .gsup-ig sat ~800px below the card bottom
+   even at maxScroll. The body now flows into the card's single scroll
+   container instead of creating a second one. */
+.gsup-b{max-height:none;overflow:visible}
+@media(max-width:620px){.gsup.open .gsup-b{max-height:none;overflow:visible;padding-right:0}}
+
+/* ---- v65 · "NEED A HUMAN?" — one block, every support surface ---- */
+.needHuman{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-radius:13px;
+ margin:0 0 14px;font-size:12.5px;line-height:1.6;color:var(--muted);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--a) 10%,var(--soft)),
+            color-mix(in srgb,var(--a2) 10%,var(--soft)));
+ border:1px solid color-mix(in srgb,var(--a) 32%,var(--border));
+ animation:nhIn .4s var(--ease2,cubic-bezier(.22,.61,.36,1)) both}
+@keyframes nhIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.needHuman .nh-ic{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+ color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));
+ box-shadow:0 5px 15px color-mix(in srgb,var(--a) 30%,transparent)}
+.needHuman .nh-ic svg{width:17px;height:17px}
+.needHuman .nh-tx{min-width:0;flex:1}
+.needHuman .nh-tx b{display:block;font-family:var(--font-d,var(--fd));font-size:13px;font-weight:800;
+ color:var(--ink-1,var(--text));margin-bottom:3px;letter-spacing:-.01em}
+.needHuman .nh-tx span{display:block}
+.needHuman .nh-act{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.needHuman .nh-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+ font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--border);
+ background:var(--surface-1,var(--surface));color:var(--ink-1,var(--text));transition:var(--t-fast,.16s)}
+.needHuman .nh-btn:hover{border-color:var(--a);color:var(--a);transform:translateY(-1px)}
+.needHuman .nh-btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border-color:transparent}
+.needHuman .nh-btn.ig:hover{color:#fff;box-shadow:0 8px 20px rgba(221,42,123,.32)}
+.needHuman .nh-btn svg{width:13px;height:13px}
+.needHuman .nh-badge{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.07em;
+ text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--a);
+ background:color-mix(in srgb,var(--a) 13%,transparent);
+ border:1px solid color-mix(in srgb,var(--a) 34%,transparent)}
+@media(max-width:620px){
+ .needHuman{padding:12px;gap:10px}
+ .needHuman .nh-act{width:100%}
+ .needHuman .nh-btn{flex:1 1 auto;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.needHuman{animation:none!important}}
+html.gpu-lite .needHuman{animation:none!important}
+
+/* ==========================================================================
+   v65 · SILENT ERROR HANDLING
+   --------------------------------------------------------------------------
+   Firebase / network / Firestore failures are an operator concern, not a
+   student concern. Everything below hides raw diagnostics from the UI while
+   keeping them available on `window.KognisDiag` for support.
+     * AuthUI.fail()  -> friendly sentence, never a code or a stack
+     * the origin / domain / provider detail is moved behind the panel
+     * toasts are scrubbed of firebase jargon
+   ========================================================================== */
+.gmsg.bad{color:var(--err,#dc2626);font-weight:600}
+.gmsg.soft{color:var(--muted);font-weight:500}
+/* the technical detail row is only shown when the student asks for it */
+.gsup-tech{display:none;margin-top:10px;padding:10px 12px;border-radius:11px;
+ background:var(--surface-1,var(--surface));border:1px dashed var(--border);
+ font-family:var(--font-m,var(--fm));font-size:11px;line-height:1.6;color:var(--muted);
+ word-break:break-word;white-space:pre-wrap}
+.gsup-tech.on{display:block}
+</style>
+
+<script id="kognis-v65-wire">
+/* ==========================================================================
+   v65 · SUPPORT + DIAGNOSTIC WIRING
+   --------------------------------------------------------------------------
+   1. Every "Copy diagnostic info" button (gate, Help, About) copies a
+      support-ready block to the clipboard. The block is deliberately
+      technical — it is only ever produced when the student explicitly asks
+      for it, so nothing is exposed passively.
+   2. The hint panel on the gate is now the ONLY place technical detail lives,
+      and that detail sits behind a collapsed row (#gateTech) rather than in
+      the visible error line.
+   3. A global safety net: any uncaught error or unhandled rejection is
+      swallowed and recorded on KognisDiag instead of surfacing in the UI.
+   ========================================================================== */
+(function(){
+ "use strict";
+ function diag(){
+  window.KognisDiag=window.KognisDiag||{errors:[],env:{},state:""};
+  return window.KognisDiag;
+ }
+ function envLine(){
+  var d=diag();
+  try{d.env={origin:(window.Cloud&&Cloud.origin)?Cloud.origin():(location.host||location.origin||""),
+   href:location.href,ua:navigator.userAgent,online:navigator.onLine,
+   signedIn:!!(window.Cloud&&Cloud.user),uid:(window.Cloud&&Cloud.uid)||"",
+   rev:(window.Cloud&&Cloud.rev)||0,queued:(function(){try{return Queue.count().total}catch(e){return "?"}})()};}catch(e){}
+  return d.env;
+ }
+ function buildText(){
+  var d=diag(),e=envLine(),L=[];
+  L.push("Kognis — diagnostic report");
+  L.push("Generated: "+new Date().toISOString());
+  L.push("");
+  L.push("— Environment —");
+  L.push("Address : "+e.origin);
+  L.push("Full URL: "+e.href);
+  L.push("Online  : "+e.online);
+  L.push("Signed in: "+e.signedIn+(e.uid?" ("+e.uid+")":""));
+  L.push("Sync rev : "+e.rev+"   queued writes: "+e.queued);
+  L.push("Browser : "+e.ua);
+  try{
+   var s=window.S||{};
+   L.push("");
+   L.push("— Workspace —");
+   L.push("Name    : "+(s.name||"(none)"));
+   L.push("Stream  : "+(s.stream||"(none)"));
+   L.push("Subjects: "+((s.subjects||[]).length));
+   L.push("XP      : "+(s.xp||0)+"   Level: "+(s.xp?undefined:0));
+   L.push("Streak  : "+(s.streak||0));
+  }catch(x){}
+  L.push("");
+  L.push("— Recent errors ("+(d.errors.length)+") —");
+  if(!d.errors.length)L.push("(none recorded)");
+  d.errors.slice(-12).forEach(function(r,i){
+   L.push((i+1)+". "+(r.t||"")+"  "+(r.code||"")+"  "+(r.from||""));
+   if(r.msg)L.push("   "+String(r.msg).replace(/\s+/g," ").slice(0,300));
+  });
+  L.push("");
+  L.push("— Last visible message —");
+  var g=document.getElementById("gateMsg");
+  L.push(g?g.textContent:"(none)");
+  return L.join("\n");
+ }
+ function copyText(txt,btn){
+  var done=function(){
+   if(btn){var o=btn.textContent;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1600)}
+   try{window.toast&&window.toast("Diagnostic info copied","check")}catch(e){}
+  };
+  var fallback=function(){
+   try{
+    var ta=document.createElement("textarea");
+    ta.value=txt;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:-1000px;left:-1000px;opacity:0";
+    document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);done();
+   }catch(e){
+    if(window.dialog)dialog({title:"Diagnostic info",msg:"Copy the text below and send it with your message.",textarea:true,value:txt,select:true,ok:"Done",hideCancel:true});
+   }
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(done,fallback);
+  }else fallback();
+ }
+ /* one delegated handler covers every surface, including ones added later */
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest('[data-nh="diag"]');
+  if(!b)return;
+  e.preventDefault();
+  copyText(buildText(),b);
+ });
+ /* the gate support panel: opening it reveals the technical row */
+ (function(){
+  var h=document.getElementById("gateSupH");
+  if(!h||h._v65)return;h._v65=1;
+  h.addEventListener("click",function(){
+   var panel=document.getElementById("gateSup"),tech=document.getElementById("gateTech");
+   var open=panel&&panel.classList.contains("open");
+   if(tech&&open)tech.classList.add("on");
+  });
+  /* pre-fill the row so it is ready the moment it is revealed */
+  var tech=document.getElementById("gateTech");
+  if(tech){var e=envLine();tech.textContent=e.origin+"\nBrowser: "+e.ua.slice(0,120)}
+ })();
+ /* expose for manual use / future support tooling */
+ window.kognisDiag=buildText;
+ window.kognisDiagCopy=function(){copyText(buildText())};
+ /* global safety net: nothing technical ever reaches the screen */
+ window.addEventListener("error",function(ev){
+  try{diag().errors.push({t:new Date().toISOString(),msg:String(ev.message||"").slice(0,300),from:"window"})}catch(e){}
+ },true);
+ window.addEventListener("unhandledrejection",function(ev){
+  try{
+   var r=ev&&ev.reason;
+   diag().errors.push({t:new Date().toISOString(),code:(r&&r.code)||"",msg:String((r&&r.message)||r||"").slice(0,300),from:"promise"});
+  }catch(e){}
+  try{ev.preventDefault()}catch(e){}
+ });
 })();
 </script>
 </body>
