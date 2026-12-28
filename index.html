@@ -202,8 +202,14 @@ body.railcol .nb:hover::after,body.railcol .nb:focus-visible::after{opacity:1;tr
 body.railcol .railUser .ru-m{display:none}
 body.railcol .railUser{justify-content:center;padding:9px 0}
 
-.railScrim{display:none;position:fixed;inset:0;z-index:44;background:rgba(8,14,26,.5)}
-body.railopen .railScrim{display:block}
+.railScrim{display:none;position:fixed;inset:0;z-index:44;background:rgba(8,14,26,.5);pointer-events:none}
+body.railopen .railScrim{display:block;pointer-events:auto}
+/* v71 FIX: the scrim must only ever be interactive while the rail is open on a
+   narrow (off-canvas) viewport. On desktop the rail is docked, so a stale
+   "railopen" class used to leave a full-screen z-44 layer swallowing every
+   swipe and tap. */
+@media(min-width:1024px){body.railopen .railScrim{display:none!important;pointer-events:none!important}}
+body.locked .railScrim{display:none!important;pointer-events:none!important}
 .wrap{padding:18px 16px 70px;transition:margin-left .18s ease}
 header,footer{transition:margin-left .18s ease}
 @media(min-width:768px){
@@ -6907,7 +6913,7 @@ function toggleRail(){
  const sc=$("#railScrim");if(sc)sc.onclick=closeRail;
  const t=$("#railTog");if(t)t.onclick=toggleRail;
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&railOpenState())closeRail()});
- window.addEventListener("resize",function(){if(!isNarrow())closeRail()});
+ window.addEventListener("resize",function(){if(!isNarrow())closeRail();try{railScrollSync()}catch(e){}});
 })();
 function dispName(){return (S&&S.name)?S.name:"Student"}
 function renderChip(){/* v25: no rail gear button to paint */}
@@ -7932,6 +7938,28 @@ function restoreModules(){
  safe(function(){window.fmInit&&window.fmInit()},"formulas");
  safe(function(){window.pyqInit&&window.pyqInit()},"pyq");
 }
+/* v71 · OVERLAY SAFETY NET
+   Guarantees no full-screen layer can sit over the app and swallow swipes.
+   Runs on load, on visibility change and on resize. */
+(function(){
+ function clearStaleOverlays(){
+  try{
+   var sc=document.getElementById("railScrim");
+   var open=document.body.classList.contains("railopen");
+   var narrow=(window.matchMedia||function(){return{matches:false}}).call(window,"(max-width:1023px)").matches;
+   if(sc&&(open&&!narrow)){document.body.classList.remove("railopen");
+    var b=document.getElementById("railOpen");if(b)b.setAttribute("aria-expanded","false")}
+   if(!open&&sc)sc.style.pointerEvents="none";
+  }catch(e){}
+ }
+ window.clearStaleOverlays=clearStaleOverlays;
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clearStaleOverlays);
+ else clearStaleOverlays();
+ window.addEventListener("load",clearStaleOverlays);
+ setTimeout(clearStaleOverlays,400);setTimeout(clearStaleOverlays,1200);
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")clearStaleOverlays()});
+ window.addEventListener("resize",clearStaleOverlays);
+})();
 window.bootApp=bootApp;
 (function(){try{if(window.LB)LB.render()}catch(e){}})();
 /* expose helpers for the PYQ module (and any future module) */
@@ -9027,7 +9055,7 @@ const AuthUI={
   const g=document.getElementById("gate");if(g)g.classList.remove("hidden");
   this.stat("Sign in with your school Google account to continue.");
  },
- hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked")},
+ hide(){const g=document.getElementById("gate");if(g)g.classList.add("hidden");document.body.classList.remove("locked");try{closeRail()}catch(e){}},
  stat(m,kind){const e=document.getElementById("gateMsg");if(e){e.textContent=m;e.className="gmsg"+(kind?" "+kind:"")}},
  fail(m){this.show();this.stat(this.plain(m),"bad");this.diag(m)},
  /* v65 · plain(): every authentication failure is translated into one calm, non-technical sentence. Raw codes, origins, provider names and console-style text never reach the student. The original error is stashed on KognisDiag for support. */
