@@ -8862,6 +8862,10 @@ const Cloud={
     this.db=api.initializeFirestore(api.fbApp,{});
     try{await api.setPersistence(api.getAuth(),api.browserLocalPersistence)}catch(e){}
     this.auth=api.getAuth(api.fbApp);
+    /* v78 FIX: remember that we are mid-redirect so the transient null from
+       onAuthStateChanged cannot wipe the cached workspace before the
+       credential is exchanged. Cleared once a real user arrives. */
+    try{if(sessionStorage.getItem("cc_redirecting")==="1")this._redirecting=true}catch(e){}
     /* a redirect sign-in returns here: surface its error instead of a blank gate */
     try{
      if(api.getRedirectResult){
@@ -8873,14 +8877,22 @@ const Cloud={
      if(msg&&!/popup/i.test(msg))AuthUI.fail(msg);
     }
     api.onAuthStateChanged(this.auth,async u=>{
-     if(u){this.user=u;this.uid=u.uid;try{localStorage.setItem("cc_session_v20","1")}catch(e){}
+     if(u){this.user=u;this.uid=u.uid;this._redirecting=false;
+      try{sessionStorage.removeItem("cc_redirecting")}catch(e){}
+      try{localStorage.setItem("cc_session_v20","1")}catch(e){}
       try{AUTH.set("signed-in")}catch(e){}
       await this.begin(u)}
-     else{this.user=null;this.uid="";this.stop();try{localStorage.removeItem("cc_session_v20")}catch(e){}
+     else{this.user=null;this.uid="";this.stop();
+      /* v78 FIX: do NOT wipe the cached workspace on the transient null that
+         can arrive during a redirect handshake — it destroys the copy the
+         student is returning to. Only clear on a settled signed-out state. */
+      try{localStorage.removeItem("cc_session_v20")}catch(e){}
+      if(!this._redirecting){
 /* v56 · also drop the cached workspace + owner stamp, so the next
    Google account signing in on this browser starts clean. */
 try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
-try{Queue.clear()}catch(e){}AuthUI.show();try{AUTH.set("signed-out")}catch(e){}}
+try{Queue.clear()}catch(e){}}
+      AuthUI.show();try{AUTH.set("signed-out")}catch(e){}}
     });
     this.ready=true;
     /* drain anything left from a previous session */
@@ -8975,6 +8987,12 @@ try{Queue.clear()}catch(e){}AuthUI.show();try{AUTH.set("signed-out")}catch(e){}}
   else if(localHas){chosen=S;src="local"}
   else if(mirrorHas){chosen=mirror;src="mirror"}
 
+  /* v78 FIX — never strand an authenticated user with no workspace.
+     If the cloud read failed and there is no owned local/mirror copy, the old
+     code fell through with `chosen` null: the gate stayed up and the student
+     was stuck signed-in-but-empty. We now fall back to a fresh blank
+     workspace so the dashboard always loads, then let setup run. */
+  if(!chosen&&!readFailed){chosen=blank();src="cloud-empty"}
   if(chosen){
    S=Object.assign(blank(),chosen);window.S=S;
    S.stats=Object.assign(blank().stats,S.stats);
@@ -9523,6 +9541,8 @@ const AuthUI={
     try{
      if(api&&api.signInWithRedirect){
       this.stat("Popup unavailable \u2014 switching to redirect sign-in\u2026");
+      Cloud._redirecting=true;
+      try{sessionStorage.setItem("cc_redirecting","1")}catch(e){}
       await api.signInWithRedirect(auth,new api.GoogleAuthProvider());
       return;                       /* page navigates away */
      }
@@ -9960,17 +9980,30 @@ const AUTH={state:"pending",last:"",since:0,_t:null,
    const hidden=g.classList.contains("hidden");
    const shouldHide=(this.state==="signed-in");
    if(hidden!==shouldHide)this.paint();
-   /* a signed-in state that has not produced a workspace within 8 s is a
-      stalled begin(): surface the gate again with an actionable message
-      instead of leaving the student on a dead dashboard. */
-   if(this.state==="signed-in"&&!(window.S&&S.stream)&&Date.now()-this.since>8000){
-    this.state="pending";
-    g.classList.remove("hidden");
-    document.body.classList.add("locked");
-    try{
-     const m=document.getElementById("gateMsg");
-     if(m)m.textContent="We could not load your workspace. Tap Continue with Google to sign in again.";
-    }catch(e){}
+   /* v78 FIX — "redirects but never logs in".
+      The old guard bounced ANY signed-in session that had not produced a
+      workspace within 8 s back to the gate. On a cold redirect sign-in that
+      window is routinely blown by SDK init + the awaited getDoc(), so the
+      student authenticated successfully and was then thrown back to the
+      sign-in screen: exactly the reported symptom.
+      The session is now authoritative. If Firebase says we are signed in, we
+      STAY signed in — we show a loading state and let begin() finish. We only
+      return to the gate when the auth session itself is gone. */
+   if(this.state==="signed-in"&&!(window.S&&S.stream)){
+    const waited=Date.now()-this.since;
+    if(waited>8000&&!this._stallShown){
+     this._stallShown=true;
+     g.classList.remove("hidden");
+     document.body.classList.add("locked");
+     try{
+      const m=document.getElementById("gateMsg");
+      if(m)m.textContent="Signed in. Still loading your workspace\u2026";
+     }catch(e){}
+     /* keep trying: a late begin() will call AuthUI.hide() and clear this */
+     setTimeout(function(){try{Cloud&&Cloud.user&&Cloud.begin&&Cloud.begin(Cloud.user)}catch(e){}},1200);
+    }
+   }else if(this.state==="signed-in"){
+    this._stallShown=false;
    }
   }catch(e){}
  }
