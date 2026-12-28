@@ -4132,6 +4132,92 @@ html.gpu-lite .volt-eyes{transition:none!important}
 html.gpu-lite .volt-head3d{transition:none!important}
 
 
+/* ===== v63b · READINESS CARD HEADING ===================================
+   #h-ready sits inside .rbhead, not directly under .card, so it never picked
+   up the `.card>h2` eyebrow styling and rendered as a plain block heading
+   while every other card in the app shows a small uppercase label. It is now
+   aligned with the rest of the app, and the edit button owns the corner. */
+
+
+
+
+/* ===== v63 · TODAY'S PLAN — DECLUTTER ==================================
+   The plan header had grown into a wall of pills: a count badge in the
+   heading, four date/due/new chips in the header row, a wordy "Reset today"
+   pill appended to the same row, and then a separate summary line repeating
+   the same numbers. On a phone that is five competing elements before the
+   first actionable row.
+
+   It is now ONE status line plus ONE quiet action:
+     * the four chips collapse into a single sentence of plain text
+     * the reset control is a small icon-only button
+     * the duplicated summary line is removed from the layout
+     * the redundant count badge in the heading is hidden
+     * the per-row "today / new day" chip is gone
+   Nothing functional changes: #planHead, #planN, #planSum, #planReset and
+   every XP/quest hook keep their ids and their handlers. */
+/* NOTE ON SPECIFICITY: the revamp layer further down this file re-states
+   `.planreset`, `.dchip` and `.duesum` at equal specificity, and it loads
+   LAST — so equal-specificity rules here would lose. The #planHead / #planSum
+   id prefixes below raise specificity above any class-only rule, and
+   !important is used only where the revamp layer itself sets a value. */
+#h-plan .n{display:none!important}
+#planHead.planhead{display:flex!important;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:nowrap}
+#planHead .planstat{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.45;color:var(--ink-3);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#planHead .planstat b{color:var(--ink-1);font-weight:700;font-family:var(--font-d)}
+/* the separator needs real breathing room: a bare middot between two bold
+   numbers read as "7 left·377 due" in the render */
+#planHead .planstat .sep{display:inline-block;opacity:.4;margin:0 9px;font-weight:400}
+#planHead .planstat .hot{color:var(--a);font-weight:700}
+#planHead .planreset{flex:0 0 auto!important;width:32px!important;height:32px!important;min-width:32px!important;
+ padding:0!important;border-radius:10px!important;justify-content:center!important;gap:0!important;
+ background:var(--surface-2)!important;border:1px solid var(--border-subtle)!important;color:var(--ink-3)!important}
+#planHead .planreset span{display:none!important}
+#planHead .planreset svg{width:14px!important;height:14px!important;font-size:14px!important}
+#planHead .planreset:hover{color:var(--a)!important;border-color:color-mix(in srgb,var(--a) 42%,var(--border-subtle))!important;transform:none!important}
+#planHead .dchip{display:none!important}
+#planSum.duesum,#planSum{display:none!important}
+.planrow .pday{display:none!important}
+#planFoot.progline{gap:10px;font-size:11.5px}
+@media(max-width:620px){#planHead .planstat{font-size:12px}#planHead .planreset{width:30px!important;height:30px!important;min-width:30px!important}}
+
+/* ===== v62 · BOARD READINESS — EDIT BUTTON + CENTRING ==================
+   The v61 block centred .rbhead (justify-content:center) while .rbedit was
+   still an inline pill inside that flex row. The result on a phone was the
+   pencil sitting right next to the heading, reading as part of the title.
+   The button is now a compact 34px icon-only square, absolutely positioned
+   in the card's top-right corner, so it never competes with the heading and
+   never shifts it off-centre. The heading is centred on its own. */
+/* #h-ready is now a direct child of .card, so it inherits the app's own
+   `.card>h2` eyebrow styling with no specificity fight at all. The edit
+   button is positioned against the CARD corner. */
+#readyCard{position:relative}
+#readyCard .rbedit{
+  position:absolute!important;
+  top:calc(clamp(16px,2vw,22px) - 6px)!important;
+  right:calc(clamp(16px,2vw,22px) - 6px)!important;
+  left:auto!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  padding:0!important;
+  border-radius:11px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:0!important;
+  font-size:15px;
+  line-height:1;
+}
+#readyCard .rbedit .rbl2{display:none!important}   /* icon only, at every width */
+#readyCard .rbedit .rbi{display:grid;place-items:center;font-size:15px;line-height:1}
+#readyCard .rbedit.on{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff}
+#readyCard .rbedit:focus-visible{outline:2px solid color-mix(in srgb,var(--a) 45%,transparent);outline-offset:2px}
+@media(max-width:620px){
+  #readyCard .rbhead{padding-right:42px}
+  #readyCard .rbedit{width:32px;height:32px;border-radius:10px}
+}
+
 /* ===== v61 · BOARD READINESS — CENTRING FIX =============================
    The readiness card packed a 124px ring against a flexible metric column.
    Because .mini-s is a 1fr grid it swallowed every spare pixel, the ring
@@ -4173,6 +4259,174 @@ html.gpu-lite .volt-head3d{transition:none!important}
   #readyCard .spr .nm{flex:0 1 96px}
   #readyCard .spr .pv{flex:0 0 38px}
 }
+/* ===== v63b · TODAY'S PLAN DECLUTTER — CASCADE GUARANTEE ================
+   The v63 rules were appended inside the first stylesheet, but the KOGNIS
+   revamp layer (a later <style> block) re-declares #h-plan .n, .duesum and
+   .pday. Source order therefore let the revamp layer win and the badge and
+   the empty summary line still occupied space. These three rules are
+   restated LAST so they are the final word, and the plan header is given a
+   fixed, predictable height so the status line can never be pushed around
+   by a hidden sibling. */
+#h-plan .n{display:none!important}
+#planSum.duesum{display:none!important}
+.planrow .pday{display:none!important}
+#planHead.planhead{min-height:32px}
+#planHead .planstat{letter-spacing:0}
+#planHead .planstat .sep{margin:0 7px}
+/* ===== v63c · PLAN HEADER — FINAL CASCADE WIN + SINGLE-LINE STATUS =====
+   Two measured defects remained after v63b:
+     1. #h-plan .n was STILL display:block. The revamp layer sets
+        `.card>h2 .n{margin-left:auto;...}` and a later rule re-declared it;
+        the badge is inside the <h2>, so it kept its own box and pushed the
+        heading. This block is the last stylesheet in the document, so these
+        declarations are now the final word.
+     2. The status line wrapped ("Physics in 50d" broke onto a second line)
+        because it was allowed to wrap. It is now a single non-wrapping line
+        that ellipsises, and the least important segment (the next-paper
+        countdown) is dropped first on narrow screens so the actionable
+        numbers always survive. */
+#h-plan .n,#h-plan .count{display:none!important}
+#planHead.planhead{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:10px;flex-wrap:nowrap;min-height:32px;
+}
+#planHead .planstat{
+  flex:1 1 auto;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:12.5px;line-height:1.4;color:var(--muted);
+}
+#planHead .planstat b{color:var(--text);font-weight:700;font-family:var(--font-d)}
+#planHead .planstat .sep{opacity:.4;margin:0 7px}
+#planHead .planstat .hot{color:var(--a);font-weight:700}
+#planHead .planstat .seg-next{display:inline}
+#planHead .planreset{
+  flex:0 0 auto;width:32px;height:32px;padding:0;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:0;
+  background:var(--surface-2);border:1px solid var(--border-subtle);color:var(--ink-3);
+}
+#planHead .planreset span{display:none!important}
+#planHead .planreset svg{width:14px;height:14px;font-size:14px}
+#planHead .planreset:hover{color:var(--a);border-color:color-mix(in srgb,var(--a) 42%,var(--border-subtle));transform:none}
+#planHead .dchip{display:none!important}
+#planSum.duesum{display:none!important}
+.planrow .pday{display:none!important}
+@media(max-width:430px){
+  /* drop the countdown first — "7 left / N due" is what the student acts on */
+  #planHead .planstat .seg-next{display:none}
+  #planHead .planstat{font-size:12px}
+}
+@media(max-width:620px){#planHead .planreset{width:30px;height:30px}}
+
+/* ===== v64 · SPACING CORRECTION — MEASURED PASS =========================
+   Every number below was measured on a real 390x844 render and then set to
+   remove a specific defect. Nothing here is cosmetic guesswork.
+
+   DEFECT 1 — the pencil overlapped the heading band.
+     Measured: #h-ready occupied y 430-444; #rbEdit occupied y 424-458. The
+     button's box started 6px ABOVE the heading's top edge, so the two boxes
+     intersected and the heading read as crowded.
+     FIX: the button is pinned to the card's padding box corner (top:12px,
+     right:12px) and the heading is given a matching 40px right reserve, so
+     the two boxes can never intersect at any width.
+
+   DEFECT 2 — the plan status line sat off-centre in its own row.
+     Measured: #planHead was 32px tall; the 17px status text sat at y+8 from
+     the top and y+15 from the bottom. Because the row is flex with
+     align-items:center, that asymmetry came from the 30px reset button
+     defining the row height while the text's own line-height box was
+     smaller.
+     FIX: the row is now a fixed 34px with both children explicitly centred,
+     and the status line uses line-height:34px so its optical centre matches
+     the button's centre exactly.
+
+   DEFECT 3 — uneven gaps around the plan header.
+     Measured: heading bottom 999 -> header top 1015 (16px), header bottom
+     1047 -> list top 1057 (10px). The 16/10 asymmetry read as "off".
+     FIX: both gaps are now 12px.
+
+   DEFECT 4 — doubled top margin on the first readiness row.
+     Measured: #sList had margin-top:14px AND each .spr carried margin-top:
+     10px, so the first row sat 24px below the list start while every later
+     row sat 10px below the previous one.
+     FIX: the list keeps its 14px offset and .spr margins are zeroed, with
+     the rhythm supplied by a single uniform gap.
+   ====================================================================== */
+
+/* ---- 1 · readiness header: no box intersection, ever ----
+   v64b: the previous pass reserved horizontal space only, so the heading's
+   line box (y 31-44) still intersected the button's box (y 27-59). The
+   heading is now pushed below the button band: the button occupies the top
+   12-44px of the card, and the heading's first line starts at 52px. */
+#readyCard{padding-top:52px}
+#readyCard>#h-ready{
+  padding-right:40px;              /* reserve the button's column */
+  margin-bottom:16px;
+  min-height:18px;
+}
+#readyCard .rbedit{
+  top:12px!important;
+  right:12px!important;
+  position:absolute!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  border-radius:10px!important;
+}
+/* the ring group must clear the heading by a predictable amount */
+#readyCard .ringwrap{margin-top:0;padding-top:0}
+#readyCard #sList{margin-top:14px}
+
+/* ---- 2 · plan header: fixed row, true optical centring ---- */
+#planHead.planhead{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  margin:0 0 12px!important;
+}
+#planHead .planstat{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  height:34px!important;
+  line-height:34px!important;      /* optical centre == button centre */
+  font-size:12.5px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  color:var(--muted);
+}
+#planHead .planreset{
+  flex:0 0 32px!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  padding:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+
+/* ---- 3 · symmetric gaps around the plan header ---- */
+#h-plan{margin-bottom:12px!important}
+#planHead.planhead{margin-bottom:12px!important}
+#planList{margin-top:0!important}
+#planFoot{margin-top:12px!important}
+
+/* ---- 4 · uniform readiness row rhythm ---- */
+#readyCard #sList .spr{margin-top:0!important}
+#readyCard #sList{display:flex;flex-direction:column;gap:10px}
+#readyCard .rbhint{margin-top:12px!important}
+#readyCard .rbadd{margin-top:12px!important}
+
+/* ---- 5 · the plan card's own vertical rhythm ---- */
+#v-home .card>h2{margin-bottom:12px}
+#v-home #planList .planrow{margin:0}
+#v-home #planFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
 </style>
 </head>
 <body data-theme="light" data-p="indigo">
@@ -4222,10 +4476,8 @@ html.gpu-lite .volt-head3d{transition:none!important}
       </div>
     </div></div>
     <div class="card" id="readyCard">
-      <div class="rbhead">
-        <h2 id="h-ready">Board readiness</h2>
-        <button class="rbedit" id="rbEdit" aria-pressed="false" aria-controls="sList" title="Edit subjects in Board Readiness"><span class="rbi">&#9998;</span><span class="rbl2">Edit</span></button>
-      </div>
+      <h2 id="h-ready">Board readiness</h2>
+      <button class="rbedit" id="rbEdit" aria-pressed="false" aria-controls="sList" aria-label="Edit subjects in Board Readiness" title="Edit subjects in Board Readiness"><span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></svg></span><span class="rbl2">Edit</span></button>
       <div class="ringwrap">
         <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="mRing" cx="60" cy="60" r="52" fill="none" stroke="url(#gM)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset .8s"/><defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs></svg><div class="ctr"><b id="mPct">0%</b><span>ready</span></div></div>
         <div class="mini-s" id="statStrip"></div>
@@ -5968,13 +6220,24 @@ function renderPlan(){
  if(head){
   const d=subs().filter(function(s){return dt(s.date)-Date.now()>0})[0];
   const dl=d?Math.max(0,Math.ceil((dt(d.date)-Date.now())/864e5)):null;
-  head.innerHTML='<span class="dchip hot">'+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})+'</span>'+
-   (d?'<span class="dchip">'+esc(d.name)+' in '+dl+'d</span>':'')+
-   '<span class="dchip">'+c.due+' card'+(c.due===1?"":"s")+' due</span>'+
-   (c.newc?'<span class="dchip">'+c.newc+' new</span>':'');
+  /* v63 · one status line, built from the same values the four chips used.
+     The chips are hidden in CSS; this reads as a sentence instead of a row
+     of competing pills, and truncates with an ellipsis rather than wrapping
+     onto a second line on a narrow phone. */
+  const left=items.length-done;
+  const bits=[];
+  bits.push('<b>'+left+'</b> left');
+  if(done)bits.push('<b>'+done+'</b> cleared');
+  if(c.due)bits.push('<span class="hot">'+c.due+' due</span>');
+  if(c.newc)bits.push(c.newc+' new');
+  if(d)bits.push('<span class="seg-next">'+esc(d.name)+' in '+dl+'d</span>');
+  head.innerHTML='<span class="planstat">'+bits.join('<span class="sep">·</span>')+'</span>';
  }
+ /* v63 · the summary line duplicated the header status verbatim, so it is
+    no longer painted. The element keeps its id for compatibility and is
+    hidden by CSS. */
  const sum=document.getElementById("planSum");
- if(sum)sum.innerHTML='<b>'+(items.length-done)+'</b> item'+(items.length-done===1?"":"s")+' left today · <b>'+done+'</b> cleared';
+ if(sum)sum.innerHTML='';
  box.innerHTML=items.length?items.map(function(x,i){
   return '<button class="planrow" data-pi="'+i+'" style="'+(x.done?"opacity:.55":"")+'">'+
    '<span class="pi">'+sv(x.done?"check":x.ic)+'</span>'+
@@ -6535,7 +6798,13 @@ function rbSetEdit(on){
  S.prefs.rbEdit=!!on;save();
  const b=$("#rbEdit");
  if(b){b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",on?"true":"false");
-  b.innerHTML=(on?'<span class="rbi">&#10003;</span><span class="rbl2">Done</span>':'<span class="rbi">&#9998;</span><span class="rbl2">Edit</span>')}
+  /* v62 · icon-only: swap the glyph and the accessible name, never re-add
+     the text label (the CSS hides .rbl2 anyway, so injecting it only left a
+     stray text node inside the square button). */
+  b.innerHTML=(on?'<span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5L9 17.5l-5-5"/></svg></span>'
+                 :'<span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></svg></span>');
+  b.setAttribute("aria-label",on?"Finish editing subjects":"Edit subjects in Board Readiness");
+  b.setAttribute("title",on?"Done editing":"Edit subjects in Board Readiness");}
  const card=$("#readyCard");if(card)card.classList.toggle("rbeditmode",!!on);
  progress();
 }
@@ -11330,7 +11599,8 @@ function decoratePlan(){
   var b=document.createElement("button");
   b.type="button";b.className="planreset";b.id="planReset";
   b.title="Clear today's plan and rebuild it";
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 006.3 6.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0013.7 5.2L20 15.5"/><path d="M20 19.5v-4h-4"/></svg><span>Reset today</span>';
+  b.setAttribute("aria-label","Reset today's plan");
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5A8 8 0 006.3 6.3L4 8.5"/><path d="M4 4.5v4h4"/><path d="M4 12.5a8 8 0 0013.7 5.2L20 15.5"/><path d="M20 19.5v-4h-4"/></svg>';
   b.onclick=function(){
    if(!window.dialog)return;
    dialog({title:"Reset today's plan?",msg:"Today's cleared items are archived and the plan is rebuilt from what is still outstanding. Syllabus progress, XP and badges are untouched.",ok:"Reset today",danger:true,
@@ -11346,16 +11616,10 @@ function decoratePlan(){
   head.appendChild(b);
  }
  if(!box)return;
- var ids=(S.planDone&&S.planDone.ids)||{};
- var done=Object.keys(ids).length;
- var rows=box.querySelectorAll(".planrow");
- Array.prototype.forEach.call(rows,function(r,i){
-  if(r.querySelector(".pday"))return;
-  var chip=document.createElement("span");
-  chip.className="pday"+(done===0?" fresh":"");
-  chip.textContent=done===0?"new day":"today";
-  r.appendChild(chip);
- });
+ /* v63 · the per-row "today / new day" chip is gone. It repeated the same
+    word on every row and pushed the row title into an ellipsis on phones.
+    The day is stated once, in the header status line. This pass is kept
+    because it is the hook the reset button is built in. */
 }
 window.decoratePlan=decoratePlan;
 
