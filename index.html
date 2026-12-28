@@ -7285,15 +7285,7 @@ function renderRailUser(){
  if(so)so.onclick=function(e){
   e.stopPropagation();
   dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
-   onOk:function(){
-    try{localStorage.removeItem("cc_session_v20")}catch(x){}
-    /* v56 · also drop the cached workspace + owner stamp, so the next
-       Google account signing in on this browser starts clean. */
-    try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(x){}
-    try{Queue.clear()}catch(x){}
-    try{if(window.Cloud&&Cloud.user){Cloud.signOut().then(function(){location.reload()},function(){location.reload()});return}}catch(x){}
-    location.reload();
-   }});
+   onOk:function(){ signOutFlow(); }});
  };
  try{railScrollSync()}catch(e){}
 }
@@ -9454,10 +9446,137 @@ try{Queue.clear()}catch(e){}}
   });
   return rows;
  },
+ /* ======================================================================
+    v78 · SIGN OUT — SYNC FIRST, THEN CONFIRM, THEN RELOAD
+    ----------------------------------------------------------------------
+    MEASURED DEFECTS in the previous sign-out path:
+
+      1. THE FLUSH WAS BEST-EFFORT AND UNVERIFIED.
+         The old body was `try{await this.flush("signout")}catch(e){}` — a
+         single attempt whose result was thrown away. flush() returns
+         {ok:false,reason:"busy"} whenever a batch window is already open, and
+         returns {ok:false,reason:"offline"} when the network is down. In both
+         cases the await resolved immediately, signOut() proceeded, and the
+         page reloaded with the queue still holding unsent work. The local
+         cache was then cleared, so those writes were gone for good.
+
+      2. NO CONFIRMATION THAT THE SERVER ACCEPTED THE WRITES.
+         Even a successful flush only proves setDoc() resolved. Nothing read
+         the server document back, so a write that silently failed to persist
+         still looked like a clean sign-out.
+
+      3. THE RELOAD RACED THE AUTH TEARDOWN.
+         `Cloud.signOut().then(()=>location.reload())` reloaded as soon as the
+         promise settled, regardless of whether the workspace had been pushed.
+
+    THE CONTRACT NOW, in strict order:
+
+      A. STOP the batch window so no timer can fire mid-teardown.
+      B. DRAIN the queue with bounded retries until it is genuinely empty.
+      C. CONFIRM by reading users/{uid} back and checking the revision the
+         server holds matches (or exceeds) the revision we just wrote.
+      D. ONLY THEN clear auth, clear the local cache, and reload.
+
+    If any step cannot be completed — offline, permission denied, conflict,
+    or the confirmation read disagrees — the sign-out is ABORTED, nothing is
+    cleared, and the student is told what happened. Losing a day's work to a
+    silent sign-out is far worse than an extra tap.
+
+    Returns {ok:true,rev} | {ok:false,step,reason}.
+    ====================================================================== */
  async signOut(){
-  try{await this.flush("signout")}catch(e){}
+  if(this._deleting)return {ok:false,step:"busy",reason:"An account deletion is in progress."};
+  if(!this.user||!this.db||!this.api){
+   /* not signed in: nothing to push, so this is a clean local sign-out */
+   this.user=null;this.uid="";this.stop();
+   try{AuthUI.show()}catch(e){}
+   try{AUTH.set("signed-out")}catch(e){}
+   return {ok:true,rev:0,local:true};
+  }
+
+  /* ---- A · freeze the batch window ---- */
+  try{clearTimeout(this._windowTimer)}catch(e){}
+  this._windowOpen=false;
+
+  /* ---- B · drain with bounded retries ---- */
+  const MAX_PASS=6;
+  let pass=0,lastReason="";
+  while(pass<MAX_PASS){
+   pass++;
+   /* a flush already in flight: wait for it rather than racing it */
+   if(this.syncing){
+    const t0=Date.now();
+    while(this.syncing&&Date.now()-t0<8000){await new Promise(r=>setTimeout(r,120))}
+    if(this.syncing){lastReason="busy";break}
+   }
+   const c=Queue.count();
+   if(c.total===0)break;                       /* queue genuinely empty */
+   let r=null;
+   try{r=await this.flush("signout")}catch(e){r={ok:false,reason:this.errText(e)}}
+   if(r&&r.ok&&Queue.count().total===0)break;
+   lastReason=(r&&r.reason)||"unknown";
+   if(lastReason==="offline"||lastReason==="not-ready")break;
+   if(lastReason==="too-big")break;
+   if(lastReason==="stale"){                    /* adopt server copy, retry */
+    await new Promise(res=>setTimeout(res,400));
+    continue;
+   }
+   await new Promise(res=>setTimeout(res,500*pass));
+  }
+
+  const remaining=Queue.count();
+  if(remaining.total>0){
+   /* ---- ABORT: never destroy unsent work ---- */
+   this._windowOpen=false;
+   const why=(lastReason==="offline"||!this.online)
+    ? "You appear to be offline."
+    : (lastReason==="too-big"
+       ? "Your workspace is too large to upload."
+       : (lastReason==="stale"
+          ? "Another device changed your workspace while signing out."
+          : "The server did not accept your latest changes."));
+   this.err={code:"cc/signout-blocked",message:why};
+   this._emit();
+   return {ok:false,step:"flush",reason:why,
+    pending:remaining.total,
+    detail:remaining.total+" change"+(remaining.total===1?"":"s")+" still waiting to upload."};
+  }
+
+  /* ---- C · confirm the server holds what we just wrote ---- */
+  try{
+   const ss=await this.api.getDoc(this.api.doc(this.db,"users",this.uid));
+   if(!ss||!ss.exists()){
+    this._emit();
+    return {ok:false,step:"confirm",reason:"The server has no copy of your workspace yet."};
+   }
+   const sd=ss.data()||{};
+   const srvRev=typeof sd.rev==="number"?sd.rev:0;
+   const myRev=typeof this.rev==="number"?this.rev:0;
+   if(srvRev<myRev){
+    /* the document is behind what we believe we wrote: do not sign out */
+    this._emit();
+    return {ok:false,step:"confirm",
+     reason:"The server copy is behind your latest changes ("+srvRev+" of "+myRev+").",
+     detail:"Your work is still safe on this device. Try Sync now, then sign out."};
+   }
+   this.rev=srvRev;
+   try{STORE.set(REVKEY,String(srvRev))}catch(e){}
+  }catch(e){
+   const c=(e&&e.code)||"";
+   this._emit();
+   return {ok:false,step:"confirm",
+    reason:c.indexOf("permission-denied")>=0
+     ? "Firestore refused to read your workspace back."
+     : "Could not confirm the upload with the server."};
+  }
+
+  /* ---- D · confirmed: now tear down ---- */
+  const confirmedRev=this.rev;
   try{await this.api.signOut(this.auth)}catch(e){}
-  this.user=null;this.uid="";this.stop();AuthUI.show();try{AUTH.set("signed-out")}catch(e){}toast("Signed out","shield");
+  this.user=null;this.uid="";this.stop();
+  try{AuthUI.show()}catch(e){}
+  try{AUTH.set("signed-out")}catch(e){}
+  return {ok:true,rev:confirmedRev};
  },
 
  /* ======================================================================
@@ -10009,25 +10128,7 @@ window.LB=LB;
 const so=document.getElementById("setSignOut");
  if(so)so.onclick=()=>{
   dialog({title:"Sign out?",msg:"Your progress stays safely in the cloud and comes back when you sign in again.",ok:"Sign out",danger:true,
-   onOk:async()=>{
-    toast("Signing out…","shield");
-    try{
-     await Cloud.signOut();
-     try{localStorage.removeItem("cc_session_v20")}catch(e){}
-     /* v56 · also drop the cached workspace + owner stamp, so the next
-        Google account signing in on this browser starts clean. */
-     try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
-     try{Queue.clear()}catch(e){}
-     location.reload();
-    }catch(e){
-     try{localStorage.removeItem("cc_session_v20")}catch(x){}
-     /* v56 · also drop the cached workspace + owner stamp, so the next
-        Google account signing in on this browser starts clean. */
-     try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(x){}
-     try{Queue.clear()}catch(x){}
-     location.reload();
-    }
-   }});
+   onOk:async()=>{ signOutFlow(); }});
  };
  const so2=document.getElementById("setLbOpt");if(so2)so2.onchange=e=>LB.setOpt(e.target.value==="1");
  const sa=document.getElementById("setLbAnon");if(sa)sa.onchange=e=>{
@@ -12915,6 +13016,66 @@ function confirmSignOut(anchor){
   if(no&&no.focus)no.focus();
  },70);
 }
+/* ======================================================================
+   v78 · signOutFlow() — the ONE sign-out path every button now calls
+   ----------------------------------------------------------------------
+   Order is enforced here, not in the buttons:
+     1. Cloud.signOut() drains the queue and CONFIRMS the server copy.
+     2. Only on {ok:true} do we clear the local cache and reload.
+     3. On {ok:false} we clear NOTHING, keep the student signed in, and
+        explain exactly what blocked it.
+   ====================================================================== */
+function signOutFlow(){
+ const busy=function(on){
+  try{
+   var d=document.getElementById("dlgYes");
+   if(d){d.disabled=!!on;d.textContent=on?"Syncing…":"Sign out"}
+   var t=document.getElementById("toast");
+   if(on&&t){t.innerHTML=sv("cloud")+"<span>Syncing your work before signing out…</span>";t.classList.add("on");t.classList.remove("rbtoast")}
+  }catch(e){}
+ };
+ busy(true);
+ var done=function(res){
+  if(res&&res.ok){
+   /* ---- server confirmed: safe to clear and reload ---- */
+   try{localStorage.removeItem("cc_session_v20")}catch(e){}
+   try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
+   try{Queue.clear()}catch(e){}
+   try{var t=document.getElementById("toast");if(t){t.innerHTML=sv("check")+"<span>Synced. Signing out…</span>";t.classList.add("on")}}catch(e){}
+   setTimeout(function(){try{location.reload()}catch(e){}},420);
+   return;
+  }
+  /* ---- NOT confirmed: abort, keep everything ---- */
+  busy(false);
+  try{var t2=document.getElementById("toast");if(t2)t2.classList.remove("on")}catch(e){}
+  var why=(res&&res.reason)||"Could not reach the server.";
+  var det=(res&&res.detail)||"";
+  try{
+   dialog({
+    title:"Sign out cancelled",
+    msg:"<b>Your work was not uploaded, so you are still signed in.</b><br><br>"+esc(why)+(det?"<br><br>"+esc(det):"")+
+        "<br><br>Nothing has been deleted. Check your connection, tap <b>Sync now</b>, then try again.",
+    ok:"OK",hideCancel:true
+   });
+  }catch(e){toast("Sign out cancelled — "+why,"bulb")}
+  try{window.voltBubble&&voltBubble("Not synced yet — staying signed in.","shield")}catch(e){}
+ };
+ var run=function(){
+  try{
+   if(window.Cloud&&Cloud.signOut){
+    Promise.resolve(Cloud.signOut()).then(done,function(e){
+     done({ok:false,step:"error",reason:(Cloud&&Cloud.errText)?Cloud.errText(e):"Sign-out failed."});
+    });
+    return;
+   }
+  }catch(e){}
+  /* no cloud at all: a purely local sign-out is legitimate */
+  done({ok:true,rev:0,local:true});
+ };
+ run();
+}
+window.signOutFlow=signOutFlow;
+
 function doSignOut(){
  var finish=function(){
   try{if(window.localStorage)localStorage.removeItem("cc_session_v20")}catch(e){}
