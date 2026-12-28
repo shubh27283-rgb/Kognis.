@@ -9064,11 +9064,29 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   const items=Queue.all().filter(it=>!it.back||it.back<=Date.now());
   if(!items.length)return {ok:true,committed:0};
 
+  /* v76: a board-only flush must not be blocked by workspace validation, and a
+     board-only flush must not burn a workspace revision. */
+  const boardOnly=items.every(it=>it.col==="board");
   const v=validateState(S);
-  if(!v.ok){this.err={code:"cc/invalid",message:v.reason};this._emit();toast("Sync paused — "+v.reason,"bulb");return {ok:false,reason:v.reason}}
+  if(!v.ok&&!boardOnly){this.err={code:"cc/invalid",message:v.reason};this._emit();toast("Sync paused — "+v.reason,"bulb");return {ok:false,reason:v.reason}}
 
   this.syncing=true;this._emit();
   const api=this.api;
+  /* v76: if the only pending work is the leaderboard row, write it and stop —
+     no workspace revision bump, no 900 KB state encode. */
+  if(boardOnly){
+   let bw=0,bf=0;
+   for(const it of items){
+    try{await api.setDoc(api.doc(this.db,"board",it.id),it.data,{merge:true});Queue.drop(it.col,it.id);bw++}
+    catch(e){it.r=(it.r||0)+1;it.back=Date.now()+Math.min(900000,5000*Math.pow(2,it.r));bf++}
+   }
+   this.syncing=false;
+   if(bw)this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+   if(bf)this.err={code:"cc/board",message:"board write failed"};
+   this._emit();
+   if(this._queued){this._queued=false;setTimeout(()=>this.flush("queued"),1200)}
+   return {ok:bf===0,committed:bw,failed:bf,reason:reason};
+  }
   let enc=null;
   try{enc=await encodeState(S)}catch(e){enc=null}
   this.rev=(this.rev||0)+1;
@@ -9096,8 +9114,28 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
    await api.setDoc(api.doc(this.db,"users",this.uid),payload,{merge:true});
    this._lastWrittenRev=myRev;this._appliedRev=myRev;
    try{STORE.set(REVKEY,String(myRev))}catch(e){}
-   /* only now drop the queue entries we just wrote */
-   Queue.all().forEach(it=>Queue.drop(it.col,it.id));
+   /* v76 FIX — THE LEADERBOARD WAS NEVER WRITTEN.
+      publish() queued the board row with Queue.put("board",uid,...), but this
+      drain only ever wrote users/{uid} and then dropped EVERY queue entry,
+      board included. The board row was therefore discarded on every flush and
+      never reached Firestore, so the ranking only ever contained this device's
+      own local row — the "it's just me, like it's local" symptom.
+      The board items are now committed here, in the same batch window, and the
+      queue is drained per-collection so nothing is dropped without being written. */
+   let boardWritten=0,boardFailed=0;
+   const boardItems=items.filter(it=>it.col==="board");
+   for(const it of boardItems){
+    try{
+     await api.setDoc(api.doc(this.db,"board",it.id),it.data,{merge:true});
+     Queue.drop(it.col,it.id);
+     boardWritten++;
+    }catch(e){
+     it.r=(it.r||0)+1;it.back=Date.now()+Math.min(900000,5000*Math.pow(2,it.r));
+     boardFailed++;
+    }
+   }
+   /* only now drop the users entries we just wrote */
+   items.filter(it=>it.col!=="board").forEach(it=>Queue.drop(it.col,it.id));
    committed=items.length;
    this.dirty=false;this.err=null;
    this.lastSync=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
@@ -9169,11 +9207,20 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   const c=S.cloud||{};
   if(c.lbOptIn===false&&!opts.force)return;
   const p=this.lbPayload();
-  const fp=JSON.stringify([p.name,p.anon,p.optIn,p.xp,p.level,p.rank,p.streak,p.ready]);
+  /* v76: fingerprint now includes the ordering metrics so a change in any of
+     them re-queues the row. (xp was already in the fp, but ready/pyq were not,
+     so a readiness-only change never reached the board.) */
+  const fp=JSON.stringify([p.name,p.anon,p.optIn,p.xp,p.level,p.rank,p.streak,p.ready,
+   Math.round(total().p||0),(S.stats&&S.stats.pyq)||0]);
   if(fp===this._lbFp&&!opts.force)return;
   this._lbFp=fp;
   Queue.put("board",this.uid,p,"merge");
   this._armWindow();
+  /* v76: a board row is small and the board is the whole point of the view —
+     drain it promptly instead of waiting out the full 8 s window. */
+  if(!this._boardTimer){
+   this._boardTimer=setTimeout(()=>{this._boardTimer=null;try{this.flush("board")}catch(e){}},900);
+  }
  },
  async unpublish(){
   if(!this.user||!this.db)return;
@@ -9190,7 +9237,25 @@ try{Queue.clear()}catch(e){}AuthUI.show()}
   const q=api.query(api.collection(this.db,"board"),api.orderBy("xp","desc"),api.limit(100));
   const snap=await api.getDocs(q);
   const rows=[];
-  snap.forEach(d=>{const v=d.data();if(v&&v.optIn!==false)rows.push(Object.assign({uid:d.id},v))});
+  snap.forEach(d=>{
+   const v=d.data();
+   if(!v||v.optIn===false)return;
+   /* v77: normalise every field the board renders, so one malformed document
+      can never print "undefined" or crash the sort. */
+   rows.push({
+    uid:d.id,
+    name:lbName({name:v.name,uid:d.id}),
+    anon:!!v.anon,
+    xp:Number.isFinite(+v.xp)?Math.max(0,Math.floor(+v.xp)):0,
+    level:Number.isFinite(+v.level)?Math.max(1,Math.floor(+v.level)):1,
+    rank:(typeof v.rank==="string"&&v.rank.trim())?v.rank:"Rookie",
+    streak:Number.isFinite(+v.streak)?Math.max(0,Math.floor(+v.streak)):0,
+    ready:Number.isFinite(+v.ready)?Math.max(0,Math.min(100,Math.round(+v.ready))):0,
+    pyq:Number.isFinite(+v.pyq)?Math.max(0,Math.floor(+v.pyq)):0,
+    focus:Number.isFinite(+v.focus)?Math.max(0,Math.floor(+v.focus)):0,
+    srs:Number.isFinite(+v.srs)?Math.max(0,Math.floor(+v.srs)):0
+   });
+  });
   return rows;
  },
  async signOut(){
@@ -9490,6 +9555,21 @@ function metrics(){
     units:(st.units||0)
   };
 }
+/* v77 · BOARD ROW NAME GUARD.
+   A board document written by an older build (or by a client that crashed
+   mid-write) can exist with a missing/blank/non-string `name`. The renderer
+   called esc(r.name), and String(undefined) is the literal text "undefined" —
+   which is exactly what appeared on the live board. Every row now passes
+   through lbName(), so a malformed doc degrades to a stable anonymous handle
+   instead of printing "undefined". */
+function lbName(r){
+ let n=(r&&typeof r.name==="string")?r.name:(r&&r.name!=null?String(r.name):"");
+ n=n.trim();
+ if(!n||n==="undefined"||n==="null"||n==="NaN")n="";
+ if(!n)n=(r&&r.uid)?anonName(r.uid):"Scholar";
+ /* never let a name longer than the board limit through */
+ return n.slice(0,18);
+}
 /* rank: XP, then readiness, streak, PYQs, focus, SRS reviews */
 function metricCmp(a,b){
   return (b.xp||0)-(a.xp||0)
@@ -9563,7 +9643,7 @@ const LB={
   const head=document.getElementById("lbMe");
   if(head){
    head.innerHTML=mine?
-    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(mine.name))+'</div><div class="lbm"><b>'+esc(mine.name)+'</b><span>'+esc(mine.rank||rankFor(mine.xp||0).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
+    '<div class="lbme"><span class="lbrk">#'+(myIdx+1)+'</span><div class="lbi">'+esc(initials(lbName(mine)))+'</div><div class="lbm"><b>'+esc(lbName(mine))+'</b><span>'+esc(mine.rank||rankFor(mine.xp||0).n)+' · level '+(mine.level||1)+' · '+(mine.streak||0)+'d streak</span></div><div class="lbxp"><b>'+((mine.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>'
     :'<div class="empty">You are not on the board yet — turn visibility on below.</div>';
   }
   if(!rows.length){box.innerHTML='<div class="empty">'+(this.err?esc(this.err):"No one on the board yet. Be the first.")+'</div>';return}
@@ -9573,8 +9653,8 @@ const LB={
    const pos=i+1,cl=pos===1?"gold":(pos===2?"silver":(pos===3?"bronze":""));
    return '<div class="lbrow '+((r.me||r.uid===me)?"me ":"")+cl+'">'+
     '<span class="lbrk">'+(pos<=3?["🥇","🥈","🥉"][pos-1]:"#"+pos)+'</span>'+
-    '<span class="lbi">'+esc(initials(r.name))+'</span>'+
-    '<span class="lbm"><b>'+esc(r.name)+((r.me||r.uid===me)?' <span class="srsb due" style="font-size:9px">You</span>':'')+'</b><span>'+esc(r.rank||"Rookie")+' · Lv '+(r.level||1)+(r.anon?' · anonymous':'')+'</span></span>'+
+    '<span class="lbi">'+esc(initials(lbName(r)))+'</span>'+
+    '<span class="lbm"><b>'+esc(lbName(r))+((r.me||r.uid===me)?' <span class="srsb due" style="font-size:9px">You</span>':'')+'</b><span>'+esc(r.rank||"Rookie")+' · Lv '+(r.level||1)+(r.anon?' · anonymous':'')+'</span></span>'+
     '<span class="lbmeta"><span class="srsb due">'+(r.streak||0)+'d</span><span class="srsb">'+((r.ready||0))+'%</span><span class="srsb">'+((r.pyq||0))+' PYQ</span></span>'+
     '<span class="lbxp"><b>'+((r.xp||0).toLocaleString("en-IN"))+'</b><span>XP</span></div></div>';
   }).join("")+(rows.length>25&&!this.open?'<button class="btn gh sm" id="lbMore" style="width:100%;justify-content:center;margin-top:10px">Show all '+rows.length+'</button>':"");
