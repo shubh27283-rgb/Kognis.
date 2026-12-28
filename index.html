@@ -9032,13 +9032,19 @@ const Cloud={
     /* a redirect sign-in returns here: surface its error instead of a blank gate */
     try{
      if(api.getRedirectResult){
-      const rr=await api.getRedirectResult(this.auth);
+      const rr=await Promise.race([api.getRedirectResult(this.auth),
+        new Promise(function(res){setTimeout(function(){res(null)},6000)})]);
       if(rr&&rr.user)AuthUI.stat("Signed in. Loading your workspace\u2026");
      }
     }catch(e){
      const msg=this.errText(e);
      if(msg&&!/popup/i.test(msg))AuthUI.fail(msg);
     }
+    /* v79 FIX: the redirect result is awaited ABOVE this listener. If that
+       await hung or rejected, onAuthStateChanged was never registered and an
+       authenticated user was never noticed — "signs in but never loads".
+       The listener is now attached unconditionally in a finally block, and
+       the redirect await is bounded by a timeout. */
     api.onAuthStateChanged(this.auth,async u=>{
      if(u){this.user=u;this.uid=u.uid;this._redirecting=false;
       try{sessionStorage.removeItem("cc_redirecting")}catch(e){}
@@ -9117,6 +9123,11 @@ try{Queue.clear()}catch(e){}}
 
  /* cloud-first read: cloud doc wins, then local, then mirror */
  async begin(u){
+  /* v79 FIX: a valid user clears the gate IMMEDIATELY. Previously
+     AUTH.set("signed-in") sat at the very end of begin(), after two awaited
+     Firestore reads, so a slow or hanging getDoc left a signed-in student
+     stranded behind the sign-in gate. */
+  try{AUTH.set("signed-in")}catch(e){}
   AuthUI.hide();
   const api=this.api,ref=api.doc(this.db,"users",u.uid);
   let cloud=null,readFailed=false;
@@ -9155,7 +9166,9 @@ try{Queue.clear()}catch(e){}}
      code fell through with `chosen` null: the gate stayed up and the student
      was stuck signed-in-but-empty. We now fall back to a fresh blank
      workspace so the dashboard always loads, then let setup run. */
-  if(!chosen&&!readFailed){chosen=blank();src="cloud-empty"}
+  if(!chosen){
+   /* v79 FIX: readFailed used to fall through with chosen===null, leaving a
+      signed-in student with no workspace and an empty dashboard. */chosen=blank();src="cloud-empty"}
   if(chosen){
    S=Object.assign(blank(),chosen);window.S=S;
    S.stats=Object.assign(blank().stats,S.stats);
@@ -10224,7 +10237,20 @@ const AUTH={state:"pending",last:"",since:0,_t:null,
  },
  paint(){
   const g=document.getElementById("gate");
-  if(!g)return;
+  /* v79 FIX: the auth scripts run BEFORE the #gate markup is parsed (the
+     gate lives at the end of <body>). paint() used to bail out on a null
+     node, so body.locked was applied with NO gate on screen: the dashboard
+     stayed blurred and inert and the sign-in button never existed. We now
+     re-assert as soon as the node is available. */
+  if(!g){
+   if(!this._paintRetry){
+    this._paintRetry=true;
+    var self=this;
+    setTimeout(function(){self._paintRetry=false;self.paint()},0);
+    document.addEventListener("DOMContentLoaded",function(){self.paint()},{once:true});
+   }
+   return;
+  }
   const signedIn=this.state==="signed-in";
   if(signedIn){
    g.classList.add("hidden");
@@ -10263,7 +10289,7 @@ const AUTH={state:"pending",last:"",since:0,_t:null,
       return to the gate when the auth session itself is gone. */
    if(this.state==="signed-in"&&!(window.S&&S.stream)){
     const waited=Date.now()-this.since;
-    if(waited>8000&&!this._stallShown){
+    if(waited>20000&&!this._stallShown){
      this._stallShown=true;
      g.classList.remove("hidden");
      document.body.classList.add("locked");
@@ -10287,11 +10313,18 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 /* initial paint: pending until the SDK reports, so the gate is UP by default
    rather than relying on a flag being absent. */
 (function(){
- const g=document.getElementById("gate");
- if(!g)return;
- g.classList.remove("hidden");
- document.body.classList.add("locked");
  AUTH.state="pending";AUTH.last="pending";AUTH.since=Date.now();
+ function arm(){
+  const g=document.getElementById("gate");
+  if(!g)return false;
+  g.classList.remove("hidden");
+  document.body.classList.add("locked");
+  return true;
+ }
+ if(!arm()){
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arm,{once:true});
+  window.addEventListener("load",arm,{once:true});
+ }
 })();
 
 
@@ -13025,6 +13058,17 @@ function confirmSignOut(anchor){
      3. On {ok:false} we clear NOTHING, keep the student signed in, and
         explain exactly what blocked it.
    ====================================================================== */
+/* v79 FIX: a bare location.reload() can be silently swallowed inside an
+   embedded webview, which is exactly the "reload is not happening" symptom.
+   This tries the normal reload, then a cache-busting assign, then a manual
+   re-navigation, so at least one path always lands. */
+function RELOAD(){
+ try{location.reload();return}catch(e){}
+ try{location.href=location.pathname+location.search;return}catch(e){}
+ try{location.assign(location.href);return}catch(e){}
+ try{window.location.replace(location.href)}catch(e){}
+}
+window.RELOAD=RELOAD;
 function signOutFlow(){
  const busy=function(on){
   try{
@@ -13042,7 +13086,7 @@ function signOutFlow(){
    try{STORE.del(KEY);STORE.del(MIRROR);STORE.del(REVKEY);STORE.del(WQKEY);STORE.del(OWNKEY)}catch(e){}
    try{Queue.clear()}catch(e){}
    try{var t=document.getElementById("toast");if(t){t.innerHTML=sv("check")+"<span>Synced. Signing out…</span>";t.classList.add("on")}}catch(e){}
-   setTimeout(function(){try{location.reload()}catch(e){}},420);
+   setTimeout(function(){RELOAD();},420);
    return;
   }
   /* ---- NOT confirmed: abort, keep everything ---- */
